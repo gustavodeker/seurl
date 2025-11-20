@@ -34,7 +34,7 @@ if (isset($_POST['url'])) {
         $insert->execute([$codigo, $url]);
 
         // URL encurtada final
-        $linkGerado = "http://localhost" . rtrim(dirname($_SERVER['PHP_SELF']), "/\\") . "/" . $codigo;
+        $linkGerado = "https://deker.ddns.net" . rtrim(dirname($_SERVER['PHP_SELF']), "/\\") . "/" . $codigo;
     }
 }
 
