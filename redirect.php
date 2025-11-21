@@ -10,7 +10,7 @@ if (!$codigo) {
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT urldestino FROM urlanonima WHERE url = ?");
+$stmt = $pdo->prepare("SELECT urldestino FROM urls WHERE url = ?");
 $stmt->execute([$codigo]);
 
 $dados = $stmt->fetch(PDO::FETCH_ASSOC);

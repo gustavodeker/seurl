@@ -2,8 +2,9 @@
 include("auth.php"); // aqui fica seu PDO
 $linkGerado = null;
 $base62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-
-function gerarCodigo($tamanho = 6) {
+$pais = $estado = $cidade = $ip = $so = $dispositivo = $navegador = "Desconhecido";
+function gerarCodigo($tamanho = 6)
+{
     global $base62;
     $max = strlen($base62) - 1;
     $codigo = '';
@@ -13,6 +14,54 @@ function gerarCodigo($tamanho = 6) {
     }
 
     return $codigo;
+}
+
+function coletaDados()
+{
+    global $pais;
+    global $estado;
+    global $cidade;
+    global $ip;
+    global $so;
+    global $dispositivo;
+    global $navegador;
+
+    $ip = $_SERVER['REMOTE_ADDR'];
+
+    $ip = $_SERVER['REMOTE_ADDR'];
+    $geo = json_decode(file_get_contents("http://ip-api.com/json/{$ip}?fields=status,country,city,regionName"), true);
+
+    if ($geo['status'] === 'success') {
+        $pais = $geo['country'];
+        $cidade = $geo['city'];
+        $estado = $geo['regionName'];
+    } else {
+        $pais = $cidade = $estado = "Desconhecido";
+    }
+
+    // USER AGENT
+    $ua = $_SERVER['HTTP_USER_AGENT'];
+
+    // Navegador
+    $navegador = 'Desconhecido';
+    if (strpos($ua, 'Chrome') !== false && strpos($ua, 'Edg') === false) $navegador = 'Chrome';
+    elseif (strpos($ua, 'Firefox') !== false) $navegador = 'Firefox';
+    elseif (strpos($ua, 'Safari') !== false && strpos($ua, 'Chrome') === false) $navegador = 'Safari';
+    elseif (strpos($ua, 'Edg') !== false) $navegador = 'Edge';
+    elseif (strpos($ua, 'OPR') !== false) $navegador = 'Opera';
+
+    // SO
+    $so = 'Desconhecido';
+    if (preg_match('/Windows/i', $ua)) $so = 'Windows';
+    elseif (preg_match('/Android/i', $ua)) $so = 'Android';
+    elseif (preg_match('/iPhone|iPad|iOS/i', $ua)) $so = 'iOS';
+    elseif (preg_match('/Mac OS/i', $ua)) $so = 'Mac OS';
+    elseif (preg_match('/Linux/i', $ua)) $so = 'Linux';
+
+    // Dispositivo
+    $dispositivo = 'Desktop';
+    if (preg_match('/Mobile|Android|iPhone|IEMobile/i', $ua)) $dispositivo = 'Mobile';
+    if (preg_match('/iPad|Tablet/i', $ua)) $dispositivo = 'Tablet';
 }
 
 if (isset($_POST['url'])) {
@@ -25,55 +74,24 @@ if (isset($_POST['url'])) {
         // Gerar código único
         do {
             $codigo = gerarCodigo();
-            $consulta = $pdo->prepare("SELECT url FROM urlanonima WHERE url = ?");
+            $consulta = $pdo->prepare("SELECT url FROM urls WHERE url = ?");
             $consulta->execute([$codigo]);
         } while ($consulta->rowCount() > 0);
 
+        // Dados
+        coletaDados();
+        $tipo = $nome = $categoria = "Anônimo";
+        $usuario = 0;
+
         // Inserir no banco
-        $insert = $pdo->prepare("INSERT INTO urlanonima (url, urldestino, created_at) VALUES (?, ?, NOW())");
-        $insert->execute([$codigo, $url]);
+        $insert = $pdo->prepare("INSERT INTO urls VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+        $insert->execute(array($codigo, $url, $tipo, $usuario, $nome, $categoria, $pais, $estado, $cidade, $so, $dispositivo, $navegador));
 
         // URL encurtada final
-        $linkGerado = "https://deker.ddns.net" . rtrim(dirname($_SERVER['PHP_SELF']), "/\\") . "/" . $codigo;
+        $linkGerado = "https://seurl.com.br" . rtrim(dirname($_SERVER['PHP_SELF']), "/\\") . "/" . $codigo;
     }
 }
 
-$ip = $_SERVER['REMOTE_ADDR'];
-
-$ip = $_SERVER['REMOTE_ADDR'];
-$geo = json_decode(file_get_contents("http://ip-api.com/json/{$ip}?fields=status,country,city,regionName"), true);
-
-if ($geo['status'] === 'success') {
-    $pais = $geo['country'];
-    $cidade = $geo['city'];
-    $estado = $geo['regionName'];
-} else {
-    $pais = $cidade = $estado = "Desconhecido";
-}
-
-// USER AGENT
-$ua = $_SERVER['HTTP_USER_AGENT'];
-
-// Navegador
-$navegador = 'Desconhecido';
-if (strpos($ua, 'Chrome') !== false && strpos($ua, 'Edg') === false) $navegador = 'Chrome';
-elseif (strpos($ua, 'Firefox') !== false) $navegador = 'Firefox';
-elseif (strpos($ua, 'Safari') !== false && strpos($ua, 'Chrome') === false) $navegador = 'Safari';
-elseif (strpos($ua, 'Edg') !== false) $navegador = 'Edge';
-elseif (strpos($ua, 'OPR') !== false) $navegador = 'Opera';
-
-// SO
-$so = 'Desconhecido';
-if (preg_match('/Windows/i', $ua)) $so = 'Windows';
-elseif (preg_match('/Android/i', $ua)) $so = 'Android';
-elseif (preg_match('/iPhone|iPad|iOS/i', $ua)) $so = 'iOS';
-elseif (preg_match('/Mac OS/i', $ua)) $so = 'Mac OS';
-elseif (preg_match('/Linux/i', $ua)) $so = 'Linux';
-
-// Dispositivo
-$dispositivo = 'Desktop';
-if (preg_match('/Mobile|Android|iPhone|IEMobile/i', $ua)) $dispositivo = 'Mobile';
-if (preg_match('/iPad|Tablet/i', $ua)) $dispositivo = 'Tablet';
 
 echo $ip;
 echo "<br>";
@@ -93,23 +111,26 @@ echo "<br>";
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <title>Encurtador com MariaDB</title>
 </head>
+
 <body>
 
-<h2>Encurtar URL</h2>
+    <h2>Encurtar URL</h2>
 
-<form method="POST">
-    <input type="text" name="url" placeholder="Digite a URL" style="width:300px" required>
-    <button type="submit">Encurtar</button>
-</form>
+    <form method="POST">
+        <input type="text" name="url" placeholder="Digite a URL" style="width:300px" required>
+        <button type="submit">Encurtar</button>
+    </form>
 
-<?php if ($linkGerado): ?>
-    <p>Sua URL curta:</p>
-    <a href="<?= $linkGerado ?>" target="_blank"><?= $linkGerado ?></a>
-<?php endif; ?>
+    <?php if ($linkGerado): ?>
+        <p>Sua URL curta:</p>
+        <a href="<?= $linkGerado ?>" target="_blank"><?= $linkGerado ?></a>
+    <?php endif; ?>
 
 </body>
+
 </html>
