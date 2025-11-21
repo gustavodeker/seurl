@@ -116,6 +116,8 @@ echo "<br>";
 <head>
     <meta charset="utf-8">
     <title>Encurtador com MariaDB</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+     crossorigin="anonymous"></script>
 </head>
 
 <body>
