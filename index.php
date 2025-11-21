@@ -63,6 +63,7 @@ function coletaDados()
     if (preg_match('/Mobile|Android|iPhone|IEMobile/i', $ua)) $dispositivo = 'Mobile';
     if (preg_match('/iPad|Tablet/i', $ua)) $dispositivo = 'Tablet';
 }
+coletaDados();
 
 if (isset($_POST['url'])) {
     $url = trim($_POST['url']);
