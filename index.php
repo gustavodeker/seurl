@@ -63,7 +63,6 @@ function coletaDados()
     if (preg_match('/Mobile|Android|iPhone|IEMobile/i', $ua)) $dispositivo = 'Mobile';
     if (preg_match('/iPad|Tablet/i', $ua)) $dispositivo = 'Tablet';
 }
-coletaDados();
 
 if (isset($_POST['url'])) {
     $url = trim($_POST['url']);
@@ -93,21 +92,6 @@ if (isset($_POST['url'])) {
     }
 }
 
-
-echo $ip;
-echo "<br>";
-echo $pais;
-echo "<br>";
-echo $cidade;
-echo "<br>";
-echo $estado;
-echo "<br>";
-echo $navegador;
-echo "<br>";
-echo $so;
-echo "<br>";
-echo $dispositivo;
-echo "<br>";
 ?>
 
 <!DOCTYPE html>
@@ -115,14 +99,15 @@ echo "<br>";
 
 <head>
     <meta charset="utf-8">
-    <title>Encurtador com MariaDB</title>
+    <title>Seurl - Seu encurtador de URLS grátis</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
      crossorigin="anonymous"></script>
 </head>
 
 <body>
 
-    <h2>Encurtar URL</h2>
+    <h1>Encurtador de URL</h1>
+    <h2>Encurte seurl</h2>
 
     <form method="POST">
         <input type="text" name="url" placeholder="Digite a URL" style="width:300px" required>
