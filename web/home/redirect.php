@@ -1,5 +1,5 @@
 <?php
-include("auth.php");
+include("config/auth.php");
 
 
 $codigo = $_GET['c'] ?? null;
