@@ -92,6 +92,7 @@ if (isset($_POST['url'])) {
     }
 }
 
+$h1 = "Seurl"
 ?>
 
 <!DOCTYPE html>
@@ -99,25 +100,43 @@ if (isset($_POST['url'])) {
 
 <head>
     <meta charset="utf-8">
+    <link rel="stylesheet" href="web/home/home.css">
     <title>Seurl - Seu encurtador de URLS grátis</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
-     crossorigin="anonymous"></script>
+        crossorigin="anonymous"></script>
 </head>
 
 <body>
-    
-    <h1>Encurtador de URL</h1>
-    <h2>Encurte seurl</h2>
+    <?php include("web/header.php"); ?>
+    <main>
+        <section id="section-titulo">
+            <h1>Encurte Seurl</h1>
+            <h2>Transforme links longos em links curtos e fáceis de compartilhar com seu melhor encurtador de url disponível</h2>
+        </section>
 
-    <form method="POST">
-        <input type="text" name="url" placeholder="Digite a URL" style="width:300px" required>
-        <button type="submit">Encurtar</button>
-    </form>
+        <section id="section-encurtador">
+            <form method="POST">
+                <input type="text" name="url" placeholder="Digite ou cole a URL para encurtar" required>
+                <button type="submit">Encurtar</button>
+            </form>
 
-    <?php if ($linkGerado): ?>
-        <p>Sua URL curta:</p>
-        <a href="<?= $linkGerado ?>" target="_blank"><?= $linkGerado ?></a>
-    <?php endif; ?>
+            <div id="url-curta">
+                <?php if ($linkGerado): ?>
+                    <p>Sua URL curta: <a href="<?= $linkGerado ?>" target="_blank"><?= $linkGerado ?></a></p>
+                    
+            </div>
+
+        <?php endif; ?>
+        </section>
+
+        <section id="section-informativo">
+
+        </section>
+
+
+
+    </main>
+
 
 </body>
 

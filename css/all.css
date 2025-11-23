@@ -1,0 +1,18 @@
+:root {
+  font-size: 16px;
+  --verde-militar-1: #5A6230;
+  --verde-militar-2: #748268;
+  --verde-militar-3: #6b8e23;
+  --cinza-militar: #708090;
+  --white: #fff;
+  --backgroud-claro: #e2e3e9;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+  border: none;
+}
