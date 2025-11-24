@@ -4,4 +4,4 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
-RewriteRule ^([^/]+)$ redirect.php?c=$1 [L,QSA]
+RewriteRule ^([^/]+)$ index.php?page=redirect&c=$1 [L,QSA]
