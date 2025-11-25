@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <title>Como encurtar links corretamente | Blog Seurl</title>
     <meta name="description" content="Aprenda a encurtar links da forma correta, garantindo segurança, estabilidade e compatibilidade.">
-    <link rel="stylesheet" href="/web/blog/posts/posts.css">
+    <link rel="stylesheet" href="web/blog/posts/posts.css">
 
 </head>
 
