@@ -20,10 +20,14 @@ switch ($page) {
         break;
     
     #Blog
-        case 'blog':
+    case 'blog':
         include 'web/blog/index.php';
         break;
 
+    case 'blogpost':
+        include 'web/blog/post.php';
+        break;
+        
     default:
         include 'web/404/404.php'; // Página não encontrada
         break;
