@@ -1,7 +1,8 @@
 <?php
 $post = $_GET["post"] ?? "";
 
-$arquivo = "posts/" . $post . ".php";
+// Caminho absoluto para garantir que sempre funciona
+$arquivo = __DIR__ . "/posts/" . $post . ".php";
 
 if (!file_exists($arquivo)) {
     http_response_code(404);

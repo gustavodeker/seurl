@@ -23,15 +23,6 @@ switch ($page) {
         case 'blog':
         include 'web/blog/index.php';
         break;
-    case 'como-encurtar-links-corretamente':
-        include 'web/blog/posts/como-encurtar-links-corretamente.php';
-        break;
-    case 'o-que-e-um-encurtador-de-url':
-        include 'web/blog/posts/o-que-e-um-encurtador-de-url.php';
-        break;
-    case 'urls-curtas-no-marketing-digital':
-        include 'web/blog/posts/urls-curtas-no-marketing-digital.php';
-        break;
 
     default:
         include 'web/404/404.php'; // Página não encontrada
