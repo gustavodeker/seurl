@@ -7,6 +7,8 @@
     <title>Links curtos nas redes sociais | Blog Seurl</title>
     <meta name="description" content="Aprenda como usar links curtos para aumentar o engajamento no Instagram, TikTok, WhatsApp e outras redes sociais.">
     <link rel="stylesheet" href="/web/blog/posts/posts.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
 </head>
 
 <body>

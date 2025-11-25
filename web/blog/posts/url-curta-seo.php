@@ -7,6 +7,8 @@
     <title>URLs curtas ajudam no SEO? | Blog Seurl</title>
     <meta name="description" content="Descubra se links curtos influenciam no SEO e como afetam seus resultados de busca.">
     <link rel="stylesheet" href="/web/blog/posts/posts.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
 </head>
 
 <body>

@@ -7,13 +7,14 @@
     <title>Como encurtar links corretamente | Blog Seurl</title>
     <meta name="description" content="Aprenda a encurtar links da forma correta, garantindo segurança, estabilidade e compatibilidade.">
     <link rel="stylesheet" href="/web/blog/posts/posts.css">
-
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
 </head>
 
 <body>
     <div class="blog-container">
         <a href="/blog" class="blog-voltar">← Início</a>
-        
+
         <h1>Como encurtar links corretamente e evitar erros comuns</h1>
 
         <p>Encurtar links parece simples, mas existem boas práticas que ajudam a evitar problemas como links inválidos, redirecionamentos quebrados ou incompatibilidades. Aqui estão os principais cuidados ao criar sua URL curta.</p>

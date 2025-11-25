@@ -7,6 +7,8 @@
     <title>URLs curtas no marketing digital | Blog Seurl</title>
     <meta name="description" content="Entenda como URLs curtas ajudam em campanhas, anúncios e redes sociais, aumentando o engajamento e a taxa de cliques.">
     <link rel="stylesheet" href="/web/blog/posts/posts.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
 
 </head>
 
