@@ -58,30 +58,34 @@ $posts = [
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <title>Blog do Seurl – Dicas sobre URLs, Marketing e Tecnologia</title>
     <meta name="description" content="Artigos e conteúdos sobre encurtadores de URL, marketing digital e uso de links curtos.">
     <link rel="stylesheet" href="/web/blog/blog.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
 </head>
 
 <body>
 
-<div class="blog-container">
+    <div class="blog-container">
 
-    <h1>Blog do Seurl</h1>
-    <p>Conteúdos sobre links, tecnologia, produtividade e marketing digital.</p>
+        <h1>Blog do Seurl</h1>
+        <p>Conteúdos sobre links, tecnologia, produtividade e marketing digital.</p>
 
-    <ul class="blog-list">
-        <?php foreach ($posts as $p): ?>
-        <li>
-            <h2><a href="/blog/<?= $p["slug"] ?>"><?= $p["titulo"] ?></a></h2>
-            <p><?= $p["descricao"] ?></p>
-        </li>
-        <?php endforeach; ?>
-    </ul>
+        <ul class="blog-list">
+            <?php foreach ($posts as $p): ?>
+                <li>
+                    <h2><a href="/blog/<?= $p["slug"] ?>"><?= $p["titulo"] ?></a></h2>
+                    <p><?= $p["descricao"] ?></p>
+                </li>
+            <?php endforeach; ?>
+        </ul>
 
-</div>
+    </div>
 
 </body>
+
 </html>
