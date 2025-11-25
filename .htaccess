@@ -1,7 +1,21 @@
 RewriteEngine On
 
-# Se o arquivo ou diretório não existir, envia para redirect.php
+# ============================================
+# BLOG – precisa vir antes da regra de encurtamento
+# ============================================
+
+# Página inicial do blog
+RewriteRule ^blog/?$ web/blog/index.php [L]
+
+# Página de post
+RewriteRule ^blog/([^/]+)/?$ web/blog/post.php?post=$1 [L,QSA]
+
+
+# ============================================
+# LINK CURTO — redirecionamento
+# Só roda se NÃO existir arquivo ou diretório
+# ============================================
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-
 RewriteRule ^([^/]+)$ index.php?page=redirect&c=$1 [L,QSA]

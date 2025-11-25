@@ -96,22 +96,44 @@ $h1 = "Seurl"
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
     <meta charset="utf-8">
     <link rel="stylesheet" href="web/home/home.css">
-    <title>Seurl - Seu encurtador de URLS grátis</title>
+
+    <title>Seurl - Encurtador de URL grátis, rápido e fácil | Short URL</title>
+
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
         crossorigin="anonymous"></script>
+
+    <meta name="description"
+        content="Use o Seurl para encurtar links longos gratuitamente. Gere URLs curtas, estáveis e rápidas, perfeitas para redes sociais, marketing digital e compartilhamento seguro.">
+
+    <meta name="keywords"
+        content="encurtador de url, encurtar link, url curta, criar link curto, short url, encurtador grátis, reduzir link, link curto">
+
+    <meta property="og:title" content="Seurl - Encurtador de URL grátis e rápido">
+    <meta property="og:description" content="Transforme links longos em URLs curtas com um clique. Simples, rápido e gratuito.">
+    <meta property="og:url" content="https://seurl.com.br">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://seurl.com.br/img/preview.png">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Seurl - Encurtador de URL rápido e gratuito">
+    <meta name="twitter:description" content="Crie links curtos com facilidade. Ideal para redes sociais e marketing.">
+    <meta name="twitter:image" content="https://seurl.com.br/img/preview.png">
+
+    <link rel="canonical" href="https://seurl.com.br/">
 </head>
 
 <body>
     <?php include("web/header.php"); ?>
+
     <main>
         <section id="section-titulo">
-            <h1>Encurte Seurl</h1>
-            <h2>Transforme links longos em links curtos e fáceis de compartilhar com seu melhor encurtador de url disponível</h2>
+            <h1>Encurtador de URL Seurl</h1>
+            <h2>Encurte links longos gratuitamente e transforme URLs extensas em versões curtas, rápidas e simples de compartilhar.</h2>
         </section>
 
         <section id="section-encurtador">
@@ -123,21 +145,34 @@ $h1 = "Seurl"
             <div id="url-curta">
                 <?php if ($linkGerado): ?>
                     <p>Sua URL curta: <a href="<?= $linkGerado ?>" target="_blank"><?= $linkGerado ?></a></p>
-                    
+                <?php endif; ?>
             </div>
-
-        <?php endif; ?>
         </section>
 
         <section id="section-informativo">
+            <div>
 
+                <h3>O que é um encurtador de URL?</h3>
+                <p>Um encurtador de URL é uma ferramenta que converte links longos em versões menores e mais simples.
+                    Isso facilita o compartilhamento em redes sociais, campanhas de marketing, QR Codes ou qualquer situação em que a praticidade seja importante.</p>
+
+                <h3>Por que usar o Seurl para encurtar links?</h3>
+                <p>O Seurl foi desenvolvido para oferecer velocidade, estabilidade e simplicidade. Nossos links curtos são ideais para quem precisa compartilhar URLs rapidamente e com segurança, seja em perfis pessoais, páginas corporativas ou anúncios.</p>
+
+                <h3>Vantagens de usar um link curto</h3>
+                <p>Links curtos tornam o conteúdo mais limpo visualmente, ajudam a aumentar a taxa de cliques (CTR) e deixam qualquer publicação mais profissional. Além disso, são perfeitos para otimizar espaço em redes como Instagram, TikTok ou WhatsApp.</p>
+
+                <h3>O Seurl é seguro?</h3>
+                <p>Sim. O Seurl mantém o destino original do link de forma íntegra, garantindo redirecionamento seguro, sem alteração de conteúdo ou riscos ao usuário final.</p>
+
+                <h3>Como funciona o encurtamento?</h3>
+                <p>Para encurtar um link, basta colar a URL no campo acima, clicar em “Encurtar” e pronto: sua URL curta é gerada instantaneamente e pode ser compartilhada onde quiser.</p>
+
+                <h3>Quando usar URLs curtas?</h3>
+                <p>Você pode usar URLs curtas em campanhas digitais, descrições de vídeos, e-mails, envio por WhatsApp, publicações em redes sociais, cartões de visita, formulários, QR Codes e muito mais.</p>
+
+            </div>
         </section>
-
-
-
     </main>
-
-
 </body>
-
 </html>

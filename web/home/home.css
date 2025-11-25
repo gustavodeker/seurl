@@ -66,3 +66,63 @@ h2 {
     color: var(--verde-militar-1);
     font-weight: bolder;
 }
+/**/
+#section-informativo {
+    padding: 40px 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    line-height: 1.7;
+    color: #333;
+}
+
+#section-informativo div {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+#section-informativo h3 {
+    margin-top: 25px;
+    color: #222;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#section-informativo p {
+    margin-top: 8px;
+    color: #555;
+    font-size: 1rem;
+}
+
+#section-informativo h3::before {
+    font-size: 1.4rem;
+    display: inline-block;
+}
+
+/* Ícones por categoria */
+#section-informativo h3:nth-of-type(1)::before { content: "🔗"; }
+#section-informativo h3:nth-of-type(2)::before { content: "🚀"; }
+#section-informativo h3:nth-of-type(3)::before { content: "✨"; }
+#section-informativo h3:nth-of-type(4)::before { content: "🔐"; }
+#section-informativo h3:nth-of-type(5)::before { content: "⚙️"; }
+#section-informativo h3:nth-of-type(6)::before { content: "📌"; }
+
+/* Responsividade */
+@media (max-width: 600px) {
+    #section-informativo div {
+        padding: 20px;
+    }
+
+    #section-informativo h3 {
+        font-size: 1.15rem;
+    }
+
+    #section-informativo p {
+        font-size: 0.95rem;
+    }
+}
+/**/

@@ -7,6 +7,8 @@
 <header class="header">
     <nav class="nav">
         <ul class="menu" id="menu" role="menu">
+            <a class="hvr-forward" href='/' disabled>Encurtar</a>
+            <a class="hvr-forward" href='/blog' disabled>Blog</a>
             <a class="hvr-forward" href='#' disabled>Login (Em breve)</a>
         </ul>
     </nav>

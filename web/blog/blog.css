@@ -1,0 +1,75 @@
+/* Container principal do blog */
+.blog-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Título da página */
+.blog-container h1 {
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+    color: #222;
+}
+
+/* Descrição do topo */
+.blog-container > p {
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    color: #555;
+}
+
+/* Lista de posts */
+.blog-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Cada post */
+.blog-list li {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 25px;
+    transition: 0.2s;
+}
+
+.blog-list li:hover {
+    border-color: #c9c9c9;
+    transform: translateY(-2px);
+}
+
+/* Título do post */
+.blog-list h2 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.blog-list h2 a {
+    text-decoration: none;
+    color: #0073e6;
+    transition: 0.2s;
+}
+
+.blog-list h2 a:hover {
+    color: #005fcc;
+}
+
+/* Descrição do post */
+.blog-list p {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .blog-container h1 {
+        font-size: 1.9rem;
+    }
+
+    .blog-list h2 {
+        font-size: 1.3rem;
+    }
+}

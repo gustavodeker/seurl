@@ -1,0 +1,232 @@
+:root {
+  font-size: 16px;
+  --verde-militar-1: #5A6230;
+  --verde-militar-2: #748268;
+  --verde-militar-3: #6b8e23;
+  --cinza-militar: #708090;
+  --white: #fff;
+  --backgroud-claro: #e2e3e9;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+  border: none;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    height: 50px;
+    background-color: var(--verde-militar-1);
+}
+
+.header .nav {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: right;
+}
+.header ul {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.header ul a {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0px 30px;
+    color: white;
+    background-color: var(--verde-militar-2);
+}
+.header ul a:hover {
+    background-color: var(--cinza-militar);
+}
+
+/* ======== ESTILO BASE DO BLOG ======== */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.7;
+    color: #222;
+    background: #f9f9f9;
+    margin: 0;
+    padding: 0;
+}
+
+/* ======== CONTAINER ======== */
+
+.blog-container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+/* ======== TITULOS ======== */
+
+.blog-container h1,
+.blog-container h2,
+.blog-container h3 {
+    color: #222;
+    margin-top: 25px;
+}
+
+.blog-container h1 {
+    font-size: 2.2rem;
+    margin-bottom: 15px;
+}
+
+.blog-container h2 {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+}
+
+.blog-container h3 {
+    font-size: 1.3rem;
+}
+
+/* ======== PARÁGRAFOS ======== */
+
+.blog-container p {
+    margin: 12px 0;
+    font-size: 1.05rem;
+}
+
+.blog-container ul,
+.blog-container ol {
+    margin-left: 20px;
+    margin-top: 10px;
+}
+
+.blog-container li {
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+}
+
+/* ======== LINKS ======== */
+
+.blog-container a {
+    color: #0066cc;
+    text-decoration: none;
+}
+
+.blog-container a:hover {
+    text-decoration: underline;
+}
+
+/* ======== IMAGENS ======== */
+
+.blog-container img {
+    width: 100%;
+    border-radius: 10px;
+    margin: 25px 0;
+}
+
+/* ======== CAIXAS DE DESTAQUE ======== */
+
+.blog-highlight {
+    background: #eef6ff;
+    border-left: 5px solid #1a73e8;
+    padding: 15px;
+    border-radius: 4px;
+    margin: 20px 0;
+    color: #0d2a4d;
+}
+
+/* ======== NAVEGAÇÃO ENTRE POSTAGENS ======== */
+
+.post-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+}
+
+.post-nav a {
+    padding: 10px 15px;
+    border-radius: 6px;
+    background: #f1f1f1;
+}
+
+.post-nav a:hover {
+    background: #e6e6e6;
+}
+
+/* ======== LISTA DO BLOG (INDEX) ======== */
+
+.blog-list {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.blog-list h1 {
+    margin-bottom: 25px;
+}
+
+.blog-list .post-item {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    transition: 0.2s;
+}
+
+.blog-list .post-item:hover {
+    transform: translateY(-3px);
+}
+
+.post-item h2 {
+    margin: 0 0 10px 0;
+}
+
+.post-item p {
+    margin: 0;
+    color: #555;
+}
+
+.post-item a {
+    display: block;
+    margin-top: 12px;
+    color: #0066cc;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .blog-container {
+        padding: 20px;
+    }
+
+    .post-nav {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+.blog-voltar {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 14px;
+    background: #f3f3f3;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #333;
+    font-size: 0.95rem;
+    transition: 0.2s;
+}
+
+.blog-voltar:hover {
+    background: #e7e7e7;
+    border-color: #c6c6c6;
+}
+
