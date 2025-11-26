@@ -4,11 +4,11 @@ RewriteEngine On
 # BLOG – precisa vir antes da regra de encurtamento
 # ============================================
 
-# Página inicial do blog
-RewriteRule ^blog/?$ web/blog/index.php [L]
+# /blog e /blog/
+RewriteRule ^blog/?$ index.php?page=blog [L,QSA]
 
-# Página de post
-RewriteRule ^blog/([^/]+)/?$ web/blog/post.php?post=$1 [L,QSA]
+# /blog/slug-do-post
+RewriteRule ^blog/([^/]+)/?$ index.php?page=blogpost&post=$1 [L,QSA]
 
 
 # ============================================

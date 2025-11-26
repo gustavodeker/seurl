@@ -1,3 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <title>Blog do Seurl – Dicas sobre URLs, Marketing e Tecnologia</title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Artigos e conteúdos sobre encurtadores de URL, marketing digital e uso de links curtos.">
+    <meta name="keywords" content="encurtador de url, encurtar link, url curta, criar link curto, short url, encurtador grátis, reduzir link, link curto">
+    <meta property="og:title" content="Seurl - Encurtador de URL grátis e rápido">
+    <meta property="og:description" content="Transforme links longos em URLs curtas com um clique. Simples, rápido e gratuito.">
+    <meta property="og:url" content="https://seurl.com.br">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://seurl.com.br/img/preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Seurl - Encurtador de URL rápido e gratuito">
+    <meta name="twitter:description" content="Crie links curtos com facilidade. Ideal para redes sociais e marketing.">
+    <meta name="twitter:image" content="https://seurl.com.br/img/preview.png">
+    <link rel="canonical" href="https://seurl.com.br/">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="/web/blog/blog.css">
+</head>
+
 <?php include($_SERVER["DOCUMENT_ROOT"] . "/web/header.php"); ?>
 
 <?php
@@ -55,18 +81,6 @@ $posts = [
 ];
 
 ?>
-
-<!DOCTYPE html>
-<html>
-
-<head>
-    <meta charset="utf-8">
-    <title>Blog do Seurl – Dicas sobre URLs, Marketing e Tecnologia</title>
-    <meta name="description" content="Artigos e conteúdos sobre encurtadores de URL, marketing digital e uso de links curtos.">
-    <link rel="stylesheet" href="/web/blog/blog.css">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
-        crossorigin="anonymous"></script>
-</head>
 
 <body>
 

@@ -1,3 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <title>Seurl - Encurtador de URL grátis, rápido e fácil | Short URL</title>
+    <meta name="description" content="Use o Seurl para encurtar links longos gratuitamente. Gere URLs curtas, estáveis e rápidas, perfeitas para redes sociais, marketing digital e compartilhamento seguro.">
+
+    <link rel="stylesheet" href="web/home/home.css">
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
+        crossorigin="anonymous"></script>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="encurtador de url, encurtar link, url curta, criar link curto, short url, encurtador grátis, reduzir link, link curto">
+    <meta property="og:title" content="Seurl - Encurtador de URL grátis e rápido">
+    <meta property="og:description" content="Transforme links longos em URLs curtas com um clique. Simples, rápido e gratuito.">
+    <meta property="og:url" content="https://seurl.com.br">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://seurl.com.br/img/preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Seurl - Encurtador de URL rápido e gratuito">
+    <meta name="twitter:description" content="Crie links curtos com facilidade. Ideal para redes sociais e marketing.">
+    <meta name="twitter:image" content="https://seurl.com.br/img/preview.png">
+    <link rel="canonical" href="https://seurl.com.br/">
+</head>
+
 <?php
 include("config/auth.php"); // aqui fica seu PDO
 $linkGerado = null;
@@ -95,38 +123,6 @@ if (isset($_POST['url'])) {
 $h1 = "Seurl"
 ?>
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-
-<head>
-    <meta charset="utf-8">
-    <link rel="stylesheet" href="web/home/home.css">
-
-    <title>Seurl - Encurtador de URL grátis, rápido e fácil | Short URL</title>
-
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
-        crossorigin="anonymous"></script>
-
-    <meta name="description"
-        content="Use o Seurl para encurtar links longos gratuitamente. Gere URLs curtas, estáveis e rápidas, perfeitas para redes sociais, marketing digital e compartilhamento seguro.">
-
-    <meta name="keywords"
-        content="encurtador de url, encurtar link, url curta, criar link curto, short url, encurtador grátis, reduzir link, link curto">
-
-    <meta property="og:title" content="Seurl - Encurtador de URL grátis e rápido">
-    <meta property="og:description" content="Transforme links longos em URLs curtas com um clique. Simples, rápido e gratuito.">
-    <meta property="og:url" content="https://seurl.com.br">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="https://seurl.com.br/img/preview.png">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Seurl - Encurtador de URL rápido e gratuito">
-    <meta name="twitter:description" content="Crie links curtos com facilidade. Ideal para redes sociais e marketing.">
-    <meta name="twitter:image" content="https://seurl.com.br/img/preview.png">
-
-    <link rel="canonical" href="https://seurl.com.br/">
-</head>
-
 <body>
     <?php include("web/header.php"); ?>
 
@@ -175,4 +171,5 @@ $h1 = "Seurl"
         </section>
     </main>
 </body>
+
 </html>
