@@ -92,6 +92,24 @@ function coletaDados()
     if (preg_match('/iPad|Tablet/i', $ua)) $dispositivo = 'Tablet';
 }
 
+function contagemUrl()
+{
+    global $pdo;
+    $sql = $pdo->prepare("SELECT COUNT(url) AS url FROM urls");
+    $sql->execute();
+    $cont = $sql->fetch(PDO::FETCH_ASSOC);
+    echo $cont['url'];
+}
+
+function contagemClick()
+{
+    global $pdo;
+    $sql = $pdo->prepare("SELECT COUNT(url) AS url FROM clicks");
+    $sql->execute();
+    $countClick = $sql->fetch(PDO::FETCH_ASSOC);
+    echo $countClick['url'];
+}
+
 if (isset($_POST['url'])) {
     $url = trim($_POST['url']);
 
@@ -146,7 +164,17 @@ $h1 = "Seurl"
         </section>
 
         <section id="section-informativo">
-            <div>
+            <div id="div-contagem">
+                <div id="div-contagem-title">
+                    <p>Urls encurtadas</p>
+                    <p>Clicks: </p>
+                </div>
+                <div id="div-contagem-num">
+                    <p><?php contagemUrl(); ?></p>
+                    <p><?php contagemClick(); ?></p>
+                </div>
+            </div>
+            <div id="div-texto">
 
                 <h3>O que é um encurtador de URL?</h3>
                 <p>Um encurtador de URL é uma ferramenta que converte links longos em versões menores e mais simples.

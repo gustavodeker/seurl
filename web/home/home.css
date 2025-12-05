@@ -75,7 +75,7 @@ h2 {
     color: #333;
 }
 
-#section-informativo div {
+#section-informativo #div-texto {
     background: #ffffff;
     border: 1px solid #e5e5e5;
     padding: 30px;
@@ -126,3 +126,23 @@ h2 {
     }
 }
 /**/
+
+#div-contagem{
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+#div-contagem #div-contagem-title, #div-contagem #div-contagem-num{
+    width: 100%;
+    display: flex;
+}
+#div-contagem #div-contagem-title p, #div-contagem #div-contagem-num p{
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    font-weight: bolder;
+}
