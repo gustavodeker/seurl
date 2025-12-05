@@ -130,8 +130,8 @@ if (isset($_POST['url'])) {
         $usuario = 0;
 
         // Inserir no banco
-        $insert = $pdo->prepare("INSERT INTO urls VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-        $insert->execute(array($codigo, $url, $tipo, $usuario, $nome, $categoria, $pais, $estado, $cidade, $so, $dispositivo, $navegador));
+        $insert = $pdo->prepare("INSERT INTO urls VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+        $insert->execute(array($codigo, $url, $tipo, $usuario, $nome, $ip, $categoria, $pais, $estado, $cidade, $so, $dispositivo, $navegador));
 
         // URL encurtada final
         $linkGerado = "https://seurl.com.br" . rtrim(dirname($_SERVER['PHP_SELF']), "/\\") . "/" . $codigo;

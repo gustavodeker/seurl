@@ -1,6 +1,6 @@
 <?php
 include("config/auth.php");
-
+$pais = $estado = $cidade = $ip = $so = $dispositivo = $navegador = "Desconhecido";
 function coletaDados()
 {
     global $pais;
@@ -71,8 +71,8 @@ if (!$dados) {
     coletaDados();
 
     // Inserir no banco
-    $insert = $pdo->prepare("INSERT INTO clicks VALUES (null, ?, ?, ?, ?, ?, ?, ?, NOW())");
-    $insert->execute(array($codigo, $pais, $estado, $cidade, $so, $dispositivo, $navegador));
+    $insert = $pdo->prepare("INSERT INTO clicks VALUES (null, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+    $insert->execute(array($codigo, $ip, $pais, $estado, $cidade, $so, $dispositivo, $navegador));
 
     header("Location: " . $dados['urldestino']);
     exit;
