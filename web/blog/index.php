@@ -18,8 +18,6 @@
     <meta name="twitter:description" content="Crie links curtos com facilidade. Ideal para redes sociais e marketing.">
     <meta name="twitter:image" content="https://seurl.com.br/img/preview.png">
     <link rel="canonical" href="https://seurl.com.br/">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
-        crossorigin="anonymous"></script>
 
     <link rel="stylesheet" href="/web/blog/blog.css">
 </head>

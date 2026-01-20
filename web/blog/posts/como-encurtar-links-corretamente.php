@@ -6,9 +6,6 @@
     <meta name="description" content="Aprenda a encurtar links da forma correta, garantindo segurança, estabilidade e compatibilidade.">
     
     <link rel="stylesheet" href="/web/blog/posts/posts.css">
-    
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
-        crossorigin="anonymous"></script>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

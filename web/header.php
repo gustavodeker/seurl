@@ -7,7 +7,7 @@
         <ul class="menu" id="menu">
             <li><a class="hvr-forward" href="/">Encurtar</a></li>
             <li><a class="hvr-forward" href="/blog">Blog</a></li>
-            <li><a class="hvr-forward" href="#">Login (Em breve)</a></li>
+            <!--<li><a class="hvr-forward" href="#">Login</a></li>-->
         </ul>
     </nav>
 </header>
