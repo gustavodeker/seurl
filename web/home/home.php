@@ -6,6 +6,9 @@
     <meta name="description" content="Use o Seurl para encurtar links longos gratuitamente. Gere URLs curtas, estáveis e rápidas, perfeitas para redes sociais, marketing digital e compartilhamento seguro.">
 
     <link rel="stylesheet" href="web/home/home.css">
+    <link rel="stylesheet" href="web/home/css.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3466347027463110"
@@ -163,17 +166,41 @@ $h1 = "Seurl"
             </div>
         </section>
 
+        <section id="section-seurl">
+            <div class="div-canvas">
+                <p>Clicks: <b id="total_clicks"></b></p>
+                <canvas id="seurl_cc7" height="300"></canvas>
+            </div>
+
+            <div class="div-canvas">
+                <p>Clicks/País</p>
+                <canvas id="seurl_cp"></canvas>
+            </div>
+
+            <div class="div-canvas">
+                <p>Encurtamentos: <b id="total_encurt"></b></p>
+                <canvas id="seurl_e7" height="300"></canvas>
+            </div>
+
+            <div class="div-canvas">
+                <p>Encurt. por País</p>
+                <canvas id="seurl_ep"></canvas>
+            </div>
+        </section>
+
         <section id="section-informativo">
+            <!--
             <div id="div-contagem">
                 <div id="div-contagem-title">
                     <p>Urls encurtadas</p>
                     <p>Clicks: </p>
                 </div>
                 <div id="div-contagem-num">
-                    <p><?php contagemUrl(); ?></p>
-                    <p><?php contagemClick(); ?></p>
+                    <p><?php /* contagemUrl(); */?></p>
+                    <p><?php /* contagemClick(); */?></p>
                 </div>
             </div>
+                -->
             <div id="div-texto">
 
                 <h3>O que é um encurtador de URL?</h3>
@@ -201,3 +228,196 @@ $h1 = "Seurl"
 </body>
 
 </html>
+
+<script>
+Chart.register(ChartDataLabels);
+
+const chart_cc7 = new Chart(document.getElementById('seurl_cc7'), {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'Cliques',
+            data: [],
+            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            datalabels: {
+                color: '#fff',
+                anchor: 'end',
+                align: 'top',
+                font: {
+                    weight: 'bold',
+                    size: 12
+                },
+                textStrokeColor: '#000',
+                textStrokeWidth: 3,
+                formatter: (value) => value
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+
+const chart_cp = new Chart(document.getElementById('seurl_cp'), {
+    type: 'doughnut',
+    data: {
+        labels: [],
+        datasets: [{
+            data: [],
+            backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0'],
+            borderColor: '#fff',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'top'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(ctx_cp) {
+                        return `${ctx_cp.label}: ${ctx_cp.raw}`;
+                    }
+                }
+            },
+            datalabels: {
+                color: '#fff',
+                textStrokeColor: '#000',
+                textStrokeWidth: 3,
+                font: {
+                    weight: 'bold',
+                    size: 14
+                },
+                formatter: function(valor) {
+                    return valor;
+                }
+            }
+        }
+    }
+});
+
+const chart_e7 = new Chart(document.getElementById('seurl_e7'), {
+    type: 'bar',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'Encurtamentos',
+            data: [],
+            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            datalabels: {
+                color: '#fff',
+                anchor: 'end',
+                align: 'top',
+                font: {
+                    weight: 'bold',
+                    size: 12
+                },
+                textStrokeColor: '#000',
+                textStrokeWidth: 3,
+                formatter: (value) => value
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+
+const chart_ep = new Chart(document.getElementById('seurl_ep'), {
+    type: 'pie',
+    data: {
+        labels: [],
+        datasets: [{
+            data: [],
+            backgroundColor: ['green','#36A2EB','#FFCE56','#4BC0C0'],
+            borderColor: '#fff',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'top'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(ctx_ep) {
+                        return `${ctx_ep.label}: ${ctx_ep.raw}`;
+                    }
+                }
+            },
+            datalabels: {
+                color: '#fff',
+                textStrokeColor: '#000',
+                textStrokeWidth: 3,
+                font: {
+                    weight: 'bold',
+                    size: 14
+                },
+                formatter: function(valor) {
+                    return valor;
+                }
+            }
+        }
+    }
+});
+
+async function atualizarGraficos() {
+    const res = await fetch('web/home/charts_data.php');
+    if (!res.ok) return;
+
+    const dados = await res.json();
+
+    document.getElementById('total_clicks').innerText = dados.total_clicks;
+    
+    document.getElementById('total_encurt').innerText = dados.total_encurt;
+
+    chart_cc7.data.labels = dados.cc7.datas;
+    chart_cc7.data.datasets[0].data = dados.cc7.contagens;
+    chart_cc7.update();
+
+    chart_cp.data.labels = dados.cp.paises;
+    chart_cp.data.datasets[0].data = dados.cp.contagens;
+    chart_cp.update();
+
+    chart_e7.data.labels = dados.e7.datas;
+    chart_e7.data.datasets[0].data = dados.e7.contagens;
+    chart_e7.update();
+
+    chart_ep.data.labels = dados.ep.paises;
+    chart_ep.data.datasets[0].data = dados.ep.contagens;
+    chart_ep.update();
+}
+
+atualizarGraficos();
+setInterval(atualizarGraficos, 5000);
+</script>

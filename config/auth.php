@@ -1,4 +1,3 @@
-<link rel="stylesheet" href="css/all.css">
 <?php
 session_start();
 date_default_timezone_set('America/Sao_Paulo');
