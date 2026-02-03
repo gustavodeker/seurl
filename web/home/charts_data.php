@@ -12,7 +12,10 @@ function seurl_cc7() {
     $contagens = [];
 
     while($row = $sql->fetch(PDO::FETCH_ASSOC)){
-        $datas[] = $row['data'];
+        /*Formatando a data*/
+        $dataFormatada = DateTime::createFromFormat('Y-m-d', $row['data'])->format('d/m');
+
+        $datas[] = $dataFormatada;
         $contagens[] = (int)$row['contagem'];
     }
 
@@ -27,7 +30,7 @@ $dados['total_clicks'] = (int) $sql->fetchColumn();
 /* Contagem por pais */
 function seurl_cp() {
     global $pdo;
-    $sql = $pdo->prepare("SELECT pais, COUNT(*) as contagem FROM clicks GROUP BY pais ORDER BY contagem DESC LIMIT 3");
+    $sql = $pdo->prepare("SELECT pais, COUNT(*) as contagem FROM clicks GROUP BY pais ORDER BY contagem DESC LIMIT 5");
     $sql->execute();
 
     $sqlTotal = $pdo->prepare("SELECT COUNT(*) as total FROM clicks");
@@ -66,7 +69,9 @@ function seurl_e7(){
     $contagens = [];
 
     while($row = $sql->fetch(PDO::FETCH_ASSOC)){
-        $datas[] = $row['data'];
+        $dataFormatada = DateTime::createFromFormat('Y-m-d', $row['data'])->format('d/m');
+
+        $datas[] = $dataFormatada;
         $contagens[] = (int)$row['contagem'];
     }
 
@@ -81,7 +86,7 @@ $dados['total_encurt'] = (int) $sql->fetchColumn();
 /* Encurtamentos por pais */
 function seurl_ep() {
     global $pdo;
-    $sql = $pdo->prepare("SELECT pais, COUNT(*) as contagem FROM urls GROUP BY pais ORDER BY contagem DESC LIMIT 3");
+    $sql = $pdo->prepare("SELECT pais, COUNT(*) as contagem FROM urls GROUP BY pais ORDER BY contagem DESC LIMIT 5");
     $sql->execute();
 
     $sqlTotal = $pdo->prepare("SELECT COUNT(*) as total FROM urls");

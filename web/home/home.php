@@ -173,7 +173,7 @@ $h1 = "Seurl"
             </div>
 
             <div class="div-canvas">
-                <p>Clicks/País</p>
+                <p>Clicks/País:</p>
                 <canvas id="seurl_cp"></canvas>
             </div>
 
@@ -183,7 +183,7 @@ $h1 = "Seurl"
             </div>
 
             <div class="div-canvas">
-                <p>Encurt. por País</p>
+                <p>Encurtamentos/País:</p>
                 <canvas id="seurl_ep"></canvas>
             </div>
         </section>
@@ -239,8 +239,9 @@ const chart_cc7 = new Chart(document.getElementById('seurl_cc7'), {
         datasets: [{
             label: 'Cliques',
             data: [],
-            backgroundColor: 'rgba(54, 162, 235, 0.7)',
-            borderColor: 'rgba(54, 162, 235, 1)',
+            fill: true,
+            backgroundColor: 'rgba(54, 235, 84, 0.8)',
+            borderColor: 'gray',
             borderWidth: 1,
             tension: 0.3
         }]
@@ -261,11 +262,24 @@ const chart_cc7 = new Chart(document.getElementById('seurl_cc7'), {
                 formatter: (value) => value
             }
         },
+        animations: {
+            tension: {
+                duration: 1000,
+                easing: 'linear',
+                from: 0.3,
+                to: 0,
+                loop: true
+            }
+        },
         scales: {
+            x: {
+                grid: {
+                    display: false
+                }
+            },
             y: {
-                beginAtZero: true,
-                ticks: {
-                    precision: 0
+                grid: {
+                    display: false
                 }
             }
         }
@@ -278,7 +292,7 @@ const chart_cp = new Chart(document.getElementById('seurl_cp'), {
         labels: [],
         datasets: [{
             data: [],
-            backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0'],
+            backgroundColor: ['red','green','#FFCE56','#4BC0C0', '#FF6384', '#0795f3'],
             borderColor: '#fff',
             borderWidth: 2
         }]
@@ -319,7 +333,7 @@ const chart_e7 = new Chart(document.getElementById('seurl_e7'), {
         datasets: [{
             label: 'Encurtamentos',
             data: [],
-            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+            backgroundColor: 'rgba(54, 163, 235, 0.8)',
             borderColor: 'rgba(54, 162, 235, 1)',
             borderWidth: 1
         }]
@@ -341,10 +355,14 @@ const chart_e7 = new Chart(document.getElementById('seurl_e7'), {
             }
         },
         scales: {
+            x: {
+                grid: {
+                    display: false
+                }
+            },
             y: {
-                beginAtZero: true,
-                ticks: {
-                    precision: 0
+                grid: {
+                    display: false
                 }
             }
         }
@@ -357,7 +375,7 @@ const chart_ep = new Chart(document.getElementById('seurl_ep'), {
         labels: [],
         datasets: [{
             data: [],
-            backgroundColor: ['green','#36A2EB','#FFCE56','#4BC0C0'],
+            backgroundColor: ['green', '#f7764f', '#36A2EB','#FFCE56','#4BC0C0', '#ad56ff'],
             borderColor: '#fff',
             borderWidth: 2
         }]

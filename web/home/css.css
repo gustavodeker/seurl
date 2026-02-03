@@ -11,6 +11,8 @@
     flex-wrap: wrap;
     width: 350px;
     /*border: 1px solid red;*/
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
 }
 #section-seurl .div-canvas p{
     display: flex;
@@ -18,8 +20,10 @@
     justify-content: center;
     color: white;
     font-weight: bolder;
-    background-color: gray;
+    background-color: var(--verde-militar-1);
     padding: 10px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
 }
 
 #section-seurl .div-canvas canvas{
@@ -29,9 +33,4 @@
 
 b{
     margin: 0px 5px;
-    text-shadow: 
-    -1px -1px 0 #000, 
-     1px -1px 0 #000, 
-    -1px  1px 0 #000, 
-     1px  1px 0 #000;
 }
