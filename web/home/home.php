@@ -113,13 +113,38 @@ function contagemClick()
     echo $countClick['url'];
 }
 
+function verificaBan($url){
+    global $pdo;
+    $ip = $_SERVER['REMOTE_ADDR'];
+    $sql = $pdo->prepare("SELECT ip FROM ban_ip WHERE ip = ?");
+    $sql->execute(array($ip));
+
+    if($sql->rowCount() > 0){
+        $_SESSION['mensagemerro'] = "IP Banido!";
+    }
+
+    $sql = $pdo->prepare("SELECT urldestino FROM ban_urldestino WHERE ? LIKE CONCAT('%', urldestino, '%');");
+    $sql->execute(array($url));
+
+    if($sql->rowCount() > 0){
+        $row = $sql->fetch(PDO::FETCH_ASSOC);
+        $_SESSION['mensagemerro'] = "Domínio ou termo banido:". $row['urldestino'];
+    }
+
+}
+
 if (isset($_POST['url'])) {
     $url = trim($_POST['url']);
 
     //Verificar se é uma url válida
     if (!filter_var($url, FILTER_VALIDATE_URL)) {
         $_SESSION['mensagemerro'] = "URL inválida.";
-    } else {
+    }
+    
+    verificaBan($url);
+
+    if(!isset($_SESSION['mensagemerro']))
+    {
         // Gerar código único
         do {
             $codigo = gerarCodigo();
