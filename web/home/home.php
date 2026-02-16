@@ -142,6 +142,11 @@ if (isset($_POST['url'])) {
     }
     
     verificaBan($url);
+    coletaDados();
+    //Verificando país
+    if ($pais != 'Brazil'){
+        $_SESSION['mensagemerro'] = "Região não permitida.";
+    }
 
     if(!isset($_SESSION['mensagemerro']))
     {
@@ -153,7 +158,6 @@ if (isset($_POST['url'])) {
         } while ($consulta->rowCount() > 0);
 
         // Dados
-        coletaDados();
         $tipo = $nome = $categoria = "Anônimo";
         $usuario = 0;
 
