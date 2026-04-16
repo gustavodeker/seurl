@@ -1,7 +1,12 @@
-﻿<?php
+<?php
 include __DIR__ . '/../../config/auth.php';
 
 $usuario = current_user();
+if ($usuario) {
+    include __DIR__ . '/home-logado.php';
+    return;
+}
+
 $linkGerado = null;
 
 if (is_post()) {
@@ -33,7 +38,7 @@ $messages = consume_flash();
                 <p>Encurte links longos gratuitamente e transforme URLs extensas em versões curtas, rápidas e simples de compartilhar.</p>
             </div>
             <div class="card">
-                <h2>Link simples</h2>
+                <h2>Link anônimo simples</h2>
                 <?php foreach ($messages as $message): ?>
                     <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
                 <?php endforeach; ?>
@@ -53,10 +58,59 @@ $messages = consume_flash();
             </div>
         </section>
 
-        <section class="grid grid-3">
-            <div class="card"><p class="muted">Plano grátis</p><p>10 links com acompanhamento, expiração, senha e QR Code.</p></div>
-            <div class="card"><p class="muted">Plano premium</p><p>Links rastreáveis ilimitados, categorias, slug customizada, edição e métricas extras.</p></div>
-            <div class="card"><p class="muted">Sessão única</p><p>Novo login encerra a sessão anterior do mesmo usuário.</p></div>
+        <section class="grid grid-3 plans-comparison">
+            <div class="card plan-card">
+                <h3>Anônimo</h3>
+                <p class="plan-group">Encurtamento</p>
+                <ul class="plan-list">
+                    <li>Links simples ilimitados</li>
+                    <li>Links sem acompanhamento</li>
+                </ul>
+            </div>
+            <div class="card plan-card">
+                <h3>Conta grátis</h3>
+                <p class="plan-price">R$ 0,00</p>
+                <a class="button plan-cta" href="index.php?page=cadastro">Cadastrar-se</a>
+                <p class="plan-group">Encurtamento</p>
+                <ul class="plan-list">
+                    <li>Links simples ilimitados</li>
+                    <li>10 links com acompanhamento</li>
+                    <li>Definir data de expiração</li>
+                    <li>Definir senha de acesso</li>
+                    <li>Gerar QRCODE</li>
+                </ul>
+                <p class="plan-group">Acompanhamento</p>
+                <ul class="plan-list">
+                    <li>Número total de acessos</li>
+                    <li>Número de acessos por aplicativos (WhatsApp, YouTube, Facebook, Instagram e outros)</li>
+                    <li>Número de acessos por dia, semana e mês</li>
+                </ul>
+            </div>
+            <div class="card plan-card">
+                <h3>Conta premium</h3>
+                <p class="plan-price">R$ 4,99</p>
+                <a class="button plan-cta" href="index.php?page=cadastro&plano=premium">Comprar</a>
+                <p class="plan-group">Encurtamento</p>
+                <ul class="plan-list">
+                    <li>Links simples ilimitados</li>
+                    <li>Links ilimitados com acompanhamento</li>
+                    <li>Definir data de expiração</li>
+                    <li>Definir senha de acesso</li>
+                    <li>Gerar QRCODE</li>
+                    <li>Definir categorias para organização</li>
+                    <li>Links personalizados</li>
+                    <li>Edição de URL destino mantendo o URL encurtado</li>
+                </ul>
+                <p class="plan-group">Acompanhamento</p>
+                <ul class="plan-list">
+                    <li>Número total de acessos</li>
+                    <li>Número de acessos por aplicativos (WhatsApp, YouTube, Facebook, Instagram e outros)</li>
+                    <li>Número de acessos por dia, semana e mês</li>
+                    <li>Gráficos de números de acesso</li>
+                    <li>Gráfico de picos de acesso por horário</li>
+                    <li>Métricas por categorias</li>
+                </ul>
+            </div>
         </section>
 
         <section class="panel grid grid-2 public-charts">
@@ -117,4 +171,3 @@ loadPublicCharts();
 </script>
 </body>
 </html>
-

@@ -6,23 +6,6 @@ $usuario = current_user();
 if (is_post()) {
     $action = input('action', '');
 
-    if ($action === 'create_link') {
-        [$link, $error] = create_link([
-            'urldestino' => input('urldestino', ''),
-            'slug' => input('slug', ''),
-            'senha_link' => input('senha_link', ''),
-            'expira_em' => input('expira_em', ''),
-            'categoria_id' => input('categoria_id', ''),
-            'tracking_ativo' => input('tracking_ativo', ''),
-        ], $usuario);
-        if ($error) {
-            flash('error', $error);
-        } else {
-            flash('success', 'Link criado: ' . build_short_url($link['url']));
-        }
-        redirect_to('dashboard');
-    }
-
     if ($action === 'create_category') {
         $error = create_category($usuario, input('nome_categoria', ''));
         flash($error ? 'error' : 'success', $error ?: 'Categoria criada.');
@@ -82,55 +65,7 @@ $summary = dashboard_summary($usuario, $filters);
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
-        <section class="panel grid grid-2">
-            <div class="card">
-                <h2>Novo link</h2>
-                <form method="post" class="grid">
-                    <input type="hidden" name="action" value="create_link">
-                    <div>
-                        <label>URL destino</label>
-                        <input type="url" name="urldestino" required>
-                    </div>
-                    <div>
-                        <label>Acompanhamento</label>
-                        <select name="tracking_ativo">
-                            <option value="1">Com tracking</option>
-                            <option value="0">Simples</option>
-                        </select>
-                    </div>
-                    <?php if (plan_can('custom_slug', $usuario)): ?>
-                        <div>
-                            <label>Slug personalizada</label>
-                            <input type="text" name="slug">
-                        </div>
-                    <?php endif; ?>
-                    <?php if (plan_can('password', $usuario)): ?>
-                        <div>
-                            <label>Senha no link</label>
-                            <input type="text" name="senha_link">
-                        </div>
-                    <?php endif; ?>
-                    <?php if (plan_can('expiration', $usuario)): ?>
-                        <div>
-                            <label>Expira em</label>
-                            <input type="datetime-local" name="expira_em">
-                        </div>
-                    <?php endif; ?>
-                    <?php if (plan_can('categories', $usuario)): ?>
-                        <div>
-                            <label>Categoria</label>
-                            <select name="categoria_id">
-                                <option value="">Sem categoria</option>
-                                <?php foreach ($categorias as $categoria): ?>
-                                    <option value="<?= e($categoria['id']) ?>"><?= e($categoria['nome']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    <?php endif; ?>
-                    <button type="submit">Salvar link</button>
-                </form>
-            </div>
-
+        <section class="panel">
             <div class="card">
                 <h2>Filtros</h2>
                 <form method="get" class="grid">
@@ -169,6 +104,7 @@ $summary = dashboard_summary($usuario, $filters);
                     <button type="submit">Aplicar</button>
                 </form>
                 <div class="actions" style="margin-top: 12px;">
+                    <a class="button" href="/index.php?page=home">Novo link com personalizações</a>
                     <a class="button secondary" href="index.php?page=export_csv&periodo=<?= e($filters['periodo']) ?>&categoria_id=<?= e($filters['categoria_id']) ?>&app=<?= e($filters['app']) ?>&pais=<?= e($filters['pais']) ?>">Exportar CSV</a>
                 </div>
                 <?php if (plan_can('categories', $usuario)): ?>
