@@ -1,79 +1,59 @@
 <?php
-include("config/auth.php");
-$pais = $estado = $cidade = $ip = $so = $dispositivo = $navegador = "Desconhecido";
-function coletaDados()
-{
-    global $pais;
-    global $estado;
-    global $cidade;
-    global $ip;
-    global $so;
-    global $dispositivo;
-    global $navegador;
+include __DIR__ . '/../../config/auth.php';
 
-    $ip = $_SERVER['REMOTE_ADDR'];
+$slug = query('c', '');
+$link = $slug ? find_redirect_link($slug) : null;
 
-    $ip = $_SERVER['REMOTE_ADDR'];
-    $geo = json_decode(file_get_contents("http://ip-api.com/json/{$ip}?fields=status,country,city,regionName"), true);
+if (!$link) {
+    http_response_code(404);
+    exit('URL não encontrada.');
+}
 
-    if ($geo['status'] === 'success') {
-        $pais = $geo['country'];
-        $cidade = $geo['city'];
-        $estado = $geo['regionName'];
-    } else {
-        $pais = $cidade = $estado = "Desconhecido";
+if (!empty($link['expira_em']) && strtotime($link['expira_em']) < time()) {
+    http_response_code(410);
+    exit('Link expirado.');
+}
+
+if (!empty($link['senha_hash']) && !has_password_link_access($slug)) {
+    if (is_post()) {
+        $senha = input('senha', '');
+        if (password_verify($senha, $link['senha_hash'])) {
+            authorize_password_link($slug);
+            register_click($link);
+            redirect_absolute($link['urldestino']);
+        }
+        $erro = 'Senha inválida.';
     }
-
-    // USER AGENT
-    $ua = $_SERVER['HTTP_USER_AGENT'];
-
-    // Navegador
-    $navegador = 'Desconhecido';
-    if (strpos($ua, 'Chrome') !== false && strpos($ua, 'Edg') === false) $navegador = 'Chrome';
-    elseif (strpos($ua, 'Firefox') !== false) $navegador = 'Firefox';
-    elseif (strpos($ua, 'Safari') !== false && strpos($ua, 'Chrome') === false) $navegador = 'Safari';
-    elseif (strpos($ua, 'Edg') !== false) $navegador = 'Edge';
-    elseif (strpos($ua, 'OPR') !== false) $navegador = 'Opera';
-
-    // SO
-    $so = 'Desconhecido';
-    if (preg_match('/Windows/i', $ua)) $so = 'Windows';
-    elseif (preg_match('/Android/i', $ua)) $so = 'Android';
-    elseif (preg_match('/iPhone|iPad|iOS/i', $ua)) $so = 'iOS';
-    elseif (preg_match('/Mac OS/i', $ua)) $so = 'Mac OS';
-    elseif (preg_match('/Linux/i', $ua)) $so = 'Linux';
-
-    // Dispositivo
-    $dispositivo = 'Desktop';
-    if (preg_match('/Mobile|Android|iPhone|IEMobile/i', $ua)) $dispositivo = 'Mobile';
-    if (preg_match('/iPad|Tablet/i', $ua)) $dispositivo = 'Tablet';
-}
-
-$codigo = $_GET['c'] ?? null;
-
-if (!$codigo) {
-    http_response_code(404);
-    echo "CÃ³digo nÃ£o encontrado.";
+    ?>
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Link protegido</title>
+    </head>
+    <body>
+    <?php include __DIR__ . '/../header.php'; ?>
+    <main class="main">
+        <div class="container">
+            <section class="panel" style="max-width: 520px; margin: 0 auto;">
+                <h1>Link protegido</h1>
+                <?php if (!empty($erro)): ?><div class="flash error"><?= e($erro) ?></div><?php endif; ?>
+                <form method="post" class="grid">
+                    <div>
+                        <label>Senha</label>
+                        <input type="password" name="senha" required>
+                    </div>
+                    <button type="submit">Acessar</button>
+                </form>
+            </section>
+        </div>
+    </main>
+    </body>
+    </html>
+    <?php
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT urldestino FROM urls WHERE url = ?");
-$stmt->execute([$codigo]);
-
-$dados = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$dados) {
-    http_response_code(404);
-    echo "URL invÃ¡lida.";
-    exit;
-} else {
-    // Dados
-    coletaDados();
-
-    // Inserir no banco
-    $insert = $pdo->prepare("INSERT INTO clicks VALUES (null, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-    $insert->execute(array($codigo, $ip, $pais, $estado, $cidade, $so, $dispositivo, $navegador));
-
-    header("Location: " . $dados['urldestino']);
-    exit;
-}
+register_click($link);
+redirect_absolute($link['urldestino']);

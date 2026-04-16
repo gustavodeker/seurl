@@ -1,436 +1,2086 @@
 <?php
-session_start();
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+
+    session_start();
+
+}
+
+
+
 date_default_timezone_set('America/Sao_Paulo');
 
-/*R2ti*/
-/*$servidor = "89.117.7.103";
-$usuario = 'u429749241_teste';
-$senha = '8038375Gg?';
-$banco = 'u429749241_teste';*/
 
-/*Infinity*/
-$servidor = "191.252.38.111:3333";
+
+const APP_ENV = 'dev';
+
+const APP_BASE_URL = 'http://localhost';
+
+const APP_NAME = 'Seurl';
+
+const RESEND_API_KEY = 're_cw4nD2fb_FFDcC9QZRP3117wmPe5QTtkA';
+
+const RESEND_FROM = 'Seurl <no-reply@dataleave.com.br>';
+
+const TRACKING_FREE_LIMIT = 10;
+
+
+
+$servidor = '191.252.38.111';
+
+$porta = 3333;
+
 $usuario = 'externo';
+
 $senha = 'Sistema@123';
-$banco = 'seurl';
+
+$banco = 'seurl_dev';
+
+
 
 try {
-    $pdo = new PDO("mysql:host=$servidor;dbname=$banco;charset=utf8", $usuario, $senha);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    ///echo "Conectado";
-} catch (PDOException $erro) {
-    echo "Falha ao conectar." . $erro;
-}
-function gerarID()
-{
-    // Gera um UUID v4
-    $id = sprintf(
-        '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0x0fff) | 0x4000,
-        mt_rand(0, 0x3fff) | 0x8000,
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0xffff),
-        mt_rand(0, 0xffff)
+
+    $pdo = new PDO(
+
+        "mysql:host={$servidor};port={$porta};dbname={$banco};charset=utf8mb4",
+
+        $usuario,
+
+        $senha,
+
+        [
+
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+
+        ]
+
     );
-    return $id;
+
+} catch (PDOException $erro) {
+
+    http_response_code(500);
+
+    exit('Falha ao conectar ao banco.');
+
 }
-function gerarID10()
+
+
+
+function db()
+
 {
+
+    global $pdo;
+
+    return $pdo;
+
+}
+
+
+
+function app_url($path = '')
+
+{
+
+    return rtrim(APP_BASE_URL, '/') . '/' . ltrim($path, '/');
+
+}
+
+
+
+function e($value)
+
+{
+
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+
+}
+
+
+
+function is_post()
+
+{
+
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+
+}
+
+
+
+function current_datetime()
+
+{
+
+    return date('Y-m-d H:i:s');
+
+}
+
+
+
+function current_page()
+
+{
+
+    return $_GET['page'] ?? 'home';
+
+}
+
+
+
+function input($key, $default = null)
+
+{
+
+    return isset($_POST[$key]) ? trim((string) $_POST[$key]) : $default;
+
+}
+
+
+
+function query($key, $default = null)
+
+{
+
+    return isset($_GET[$key]) ? trim((string) $_GET[$key]) : $default;
+
+}
+
+
+
+function flash($type, $message)
+
+{
+
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+
+}
+
+
+
+function consume_flash()
+
+{
+
+    $messages = $_SESSION['flash'] ?? [];
+
+    unset($_SESSION['flash']);
+
+    return $messages;
+
+}
+
+
+
+function redirect_to($page, $params = [])
+
+{
+
+    $query = http_build_query(array_merge(['page' => $page], $params));
+
+    header('Location: index.php?' . $query);
+
+    exit;
+
+}
+
+
+
+function redirect_absolute($url)
+
+{
+
+    header('Location: ' . $url);
+
+    exit;
+
+}
+
+
+
+function random_token($length = 32)
+
+{
+
+    return bin2hex(random_bytes((int) ceil($length / 2)));
+
+}
+
+
+
+function uuid_v4()
+
+{
+
+    $data = random_bytes(16);
+
+    $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+
+    $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+
+}
+
+
+
+function client_ip()
+
+{
+
+    $keys = ['HTTP_X_FORWARDED_FOR', 'HTTP_CLIENT_IP', 'REMOTE_ADDR'];
+
+    foreach ($keys as $key) {
+
+        if (!empty($_SERVER[$key])) {
+
+            $value = explode(',', $_SERVER[$key])[0];
+
+            return trim($value);
+
+        }
+
+    }
+
+    return '0.0.0.0';
+
+}
+
+
+
+function client_user_agent()
+
+{
+
+    return substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255);
+
+}
+
+
+
+function client_referer()
+
+{
+
+    return substr($_SERVER['HTTP_REFERER'] ?? '', 0, 255);
+
+}
+
+
+
+function password_is_strong($password)
+
+{
+
+    return (bool) preg_match('/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d\W_]{8,}$/', $password);
+
+}
+
+
+
+function detect_browser($ua)
+
+{
+
+    $ua = (string) $ua;
+
+    if (stripos($ua, 'Edg') !== false) return 'Edge';
+
+    if (stripos($ua, 'OPR') !== false || stripos($ua, 'Opera') !== false) return 'Opera';
+
+    if (stripos($ua, 'Chrome') !== false) return 'Chrome';
+
+    if (stripos($ua, 'Firefox') !== false) return 'Firefox';
+
+    if (stripos($ua, 'Safari') !== false) return 'Safari';
+
+    return 'Desconhecido';
+
+}
+
+
+
+function detect_os($ua)
+
+{
+
+    $ua = (string) $ua;
+
+    if (preg_match('/Windows/i', $ua)) return 'Windows';
+
+    if (preg_match('/Android/i', $ua)) return 'Android';
+
+    if (preg_match('/iPhone|iPad|iOS/i', $ua)) return 'iOS';
+
+    if (preg_match('/Mac OS/i', $ua)) return 'Mac OS';
+
+    if (preg_match('/Linux/i', $ua)) return 'Linux';
+
+    return 'Desconhecido';
+
+}
+
+
+
+function detect_device($ua)
+
+{
+
+    $ua = (string) $ua;
+
+    if (preg_match('/iPad|Tablet/i', $ua)) return 'Tablet';
+
+    if (preg_match('/Mobile|Android|iPhone|IEMobile/i', $ua)) return 'Mobile';
+
+    return 'Desktop';
+
+}
+
+
+
+function detect_origin_app($utmSource, $referer, $ua)
+
+{
+
+    $haystack = strtolower(trim(($utmSource ?? '') . ' ' . ($referer ?? '') . ' ' . ($ua ?? '')));
+
+    if ($haystack === '') return 'outros';
+
+    if (strpos($haystack, 'whatsapp') !== false) return 'whatsapp';
+
+    if (strpos($haystack, 'youtube') !== false || strpos($haystack, 'youtu.be') !== false) return 'youtube';
+
+    if (strpos($haystack, 'facebook') !== false || strpos($haystack, 'fb') !== false) return 'facebook';
+
+    if (strpos($haystack, 'instagram') !== false || strpos($haystack, 'igshid') !== false) return 'instagram';
+
+    return 'outros';
+
+}
+
+
+
+function is_private_ip($ip)
+
+{
+
+    return !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+
+}
+
+
+
+function geo_data($ip)
+
+{
+
+    $fallback = ['pais' => 'Desconhecido', 'estado' => 'Desconhecido', 'cidade' => 'Desconhecido'];
+
+    if (!$ip || is_private_ip($ip)) {
+
+        return $fallback;
+
+    }
+
+
+
+    $context = stream_context_create([
+
+        'http' => [
+
+            'method' => 'GET',
+
+            'timeout' => 2,
+
+            'ignore_errors' => true,
+
+        ],
+
+    ]);
+
+
+
+    $response = @file_get_contents('http://ip-api.com/json/' . urlencode($ip) . '?fields=status,country,city,regionName', false, $context);
+
+    if (!$response) {
+
+        return $fallback;
+
+    }
+
+
+
+    $payload = json_decode($response, true);
+
+    if (!is_array($payload) || ($payload['status'] ?? '') !== 'success') {
+
+        return $fallback;
+
+    }
+
+
+
+    return [
+
+        'pais' => $payload['country'] ?? 'Desconhecido',
+
+        'estado' => $payload['regionName'] ?? 'Desconhecido',
+
+        'cidade' => $payload['city'] ?? 'Desconhecido',
+
+    ];
+
+}
+
+
+
+function fetch_one($sql, $params = [])
+
+{
+
+    $stmt = db()->prepare($sql);
+
+    $stmt->execute($params);
+
+    return $stmt->fetch();
+
+}
+
+
+
+function fetch_all($sql, $params = [])
+
+{
+
+    $stmt = db()->prepare($sql);
+
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+
+}
+
+
+
+function execute_sql($sql, $params = [])
+
+{
+
+    $stmt = db()->prepare($sql);
+
+    return $stmt->execute($params);
+
+}
+
+
+
+function log_action($acao, $entidade, $entidadeId = null, $detalhes = null, $usuarioId = null)
+
+{
+
+    $payload = $detalhes;
+
+    if (is_array($payload)) {
+
+        $payload = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    }
+
+
+
+    execute_sql(
+
+        'INSERT INTO logs_sistema (usuario_id, acao, entidade, entidade_id, detalhes, ip, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+
+        [
+
+            $usuarioId,
+
+            $acao,
+
+            $entidade,
+
+            $entidadeId,
+
+            $payload,
+
+            client_ip(),
+
+            client_user_agent(),
+
+            current_datetime(),
+
+        ]
+
+    );
+
+}
+
+
+
+function resend_email($to, $subject, $html)
+{
+    $from = RESEND_FROM;
+    $body = json_encode([
+        'from' => $from,
+        'to' => [$to],
+        'subject' => $subject,
+        'html' => $html,
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+    $response = false;
+    $statusLine = '';
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://api.resend.com/emails');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . RESEND_API_KEY,
+            ],
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_TIMEOUT => 15,
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+        $statusLine = 'HTTP ' . $httpCode . ($curlError ? ' CURL ' . $curlError : '');
+        $ok = $response !== false && $httpCode >= 200 && $httpCode < 300;
+    } else {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/json
+Authorization: Bearer " . RESEND_API_KEY . "
+",
+                'content' => $body,
+                'timeout' => 15,
+                'ignore_errors' => true,
+            ],
+        ]);
+        $response = @file_get_contents('https://api.resend.com/emails', false, $context);
+        $statusLine = $http_response_header[0] ?? '';
+        $ok = $response !== false && strpos($statusLine, '200') !== false;
+    }
+
+    if (!$ok) {
+        log_action('falha_envio_email', 'emails', null, [
+            'to' => $to,
+            'subject' => $subject,
+            'from' => $from,
+            'status' => $statusLine,
+            'response' => $response,
+        ]);
+    }
+
+    return $ok;
+}
+
+
+function create_email_token($usuarioId, $tipo, $minutes)
+
+{
+
+    execute_sql('UPDATE tokens_email SET usado_em = COALESCE(usado_em, ?) WHERE usuario_id = ? AND tipo = ? AND usado_em IS NULL', [current_datetime(), $usuarioId, $tipo]);
+
+
+
+    $token = random_token(64);
+
+    $expiresAt = date('Y-m-d H:i:s', time() + ($minutes * 60));
+
+
+
+    execute_sql(
+
+        'INSERT INTO tokens_email (usuario_id, tipo, token, expira_em, created_at) VALUES (?, ?, ?, ?, ?)',
+
+        [$usuarioId, $tipo, $token, $expiresAt, current_datetime()]
+
+    );
+
+
+
+    return $token;
+
+}
+
+
+
+function send_confirmation_email($usuario)
+
+{
+
+    $token = create_email_token($usuario['id'], 'confirmacao', 1440);
+
+    $link = app_url('index.php?page=confirmar&token=' . urlencode($token));
+
+    $html = '<p>Confirme seu cadastro clicando no link abaixo:</p><p><a href="' . e($link) . '">' . e($link) . '</a></p>';
+
+    return resend_email($usuario['email'], 'Confirme seu cadastro', $html);
+
+}
+
+
+
+function send_password_reset_email($usuario)
+
+{
+
+    $token = create_email_token($usuario['id'], 'recuperacao', 30);
+
+    $link = app_url('index.php?page=redefinir&token=' . urlencode($token));
+
+    $html = '<p>Redefina sua senha clicando no link abaixo:</p><p><a href="' . e($link) . '">' . e($link) . '</a></p>';
+
+    return resend_email($usuario['email'], 'Redefinir senha', $html);
+
+}
+
+
+
+function resend_confirmation_for_user($usuario, $actorId = null)
+
+{
+
+    if (!$usuario) {
+
+        return 'Usuario nao encontrado.';
+
+    }
+
+
+
+    if (!empty($usuario['email_confirmado_em'])) {
+
+        return 'E-mail ja confirmado.';
+
+    }
+
+
+
+    if (!send_confirmation_email($usuario)) {
+
+        return 'Falha ao reenviar e-mail de confirmacao.';
+
+    }
+
+
+
+    log_action('reenviar_confirmacao', 'usuarios', $usuario['id'], ['email' => $usuario['email']], $actorId ?: $usuario['id']);
+
+    return null;
+
+}
+
+
+
+function resend_confirmation_request($email)
+
+{
+
+    $usuario = find_user_by_email($email);
+
+    if (!$usuario || !empty($usuario['email_confirmado_em'])) {
+
+        return null;
+
+    }
+
+
+
+    resend_confirmation_for_user($usuario, $usuario['id']);
+
+    return null;
+
+}
+
+
+
+function find_user_by_email($email)
+
+{
+
+    return fetch_one('SELECT * FROM usuarios WHERE email = ? LIMIT 1', [mb_strtolower(trim($email))]);
+
+}
+
+
+
+function find_user_by_id($id)
+
+{
+
+    return fetch_one('SELECT * FROM usuarios WHERE id = ? LIMIT 1', [$id]);
+
+}
+
+
+
+function active_token($token, $tipo)
+
+{
+
+    return fetch_one(
+
+        'SELECT * FROM tokens_email WHERE token = ? AND tipo = ? AND usado_em IS NULL AND expira_em >= ? LIMIT 1',
+
+        [$token, $tipo, current_datetime()]
+
+    );
+
+}
+
+
+
+function ensure_admin_bootstrap($usuarioId)
+
+{
+
+    $admin = fetch_one("SELECT id FROM usuarios WHERE nivel = 'admin' LIMIT 1");
+
+    if (!$admin) {
+
+        execute_sql('UPDATE usuarios SET nivel = ? WHERE id = ?', ['admin', $usuarioId]);
+
+        log_action('bootstrap_admin', 'usuarios', $usuarioId, 'Primeiro admin promovido automaticamente', $usuarioId);
+
+    }
+
+}
+
+
+
+function confirm_user_email($token)
+
+{
+
+    $record = active_token($token, 'confirmacao');
+
+    if (!$record) {
+
+        return false;
+
+    }
+
+
+
+    execute_sql('UPDATE usuarios SET email_confirmado_em = COALESCE(email_confirmado_em, ?), updated_at = ? WHERE id = ?', [current_datetime(), current_datetime(), $record['usuario_id']]);
+
+    execute_sql('UPDATE tokens_email SET usado_em = ? WHERE id = ?', [current_datetime(), $record['id']]);
+
+    ensure_admin_bootstrap($record['usuario_id']);
+
+    log_action('confirmacao_email', 'usuarios', $record['usuario_id'], null, $record['usuario_id']);
+
+    return true;
+
+}
+
+
+
+function register_user($nome, $email, $password)
+
+{
+
+    $nome = trim($nome);
+
+    $email = mb_strtolower(trim($email));
+
+
+
+    if ($nome === '' || mb_strlen($nome) < 3) {
+
+        return 'Nome inv�lido.';
+
+    }
+
+
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        return 'E-mail inv�lido.';
+
+    }
+
+
+
+    if (!password_is_strong($password)) {
+
+        return 'Senha deve ter ao menos 8 caracteres com letras e n�meros.';
+
+    }
+
+
+
+    if (find_user_by_email($email)) {
+
+        return 'E-mail j� cadastrado.';
+
+    }
+
+
+
+    $id = uuid_v4();
+
+    execute_sql(
+
+        'INSERT INTO usuarios (id, nome, email, senha_hash, created_at, updated_at, plano, plano_status, plano_origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+
+        [$id, $nome, $email, password_hash($password, PASSWORD_DEFAULT), current_datetime(), current_datetime(), 'gratis', 'ativo', 'manual']
+
+    );
+
+
+
+    $usuario = find_user_by_id($id);
+
+    send_confirmation_email($usuario);
+
+    log_action('cadastro', 'usuarios', $id, ['email' => $email], $id);
+
+    return null;
+
+}
+
+
+
+function login_user($email, $password)
+
+{
+
+    $usuario = find_user_by_email($email);
+
+    if (!$usuario || !password_verify($password, $usuario['senha_hash'])) {
+
+        return [null, 'Dados inv�lidos.'];
+
+    }
+
+
+
+    if (empty($usuario['email_confirmado_em'])) {
+
+        return [null, 'Confirmar cadastro no e-mail informado.'];
+
+    }
+
+
+
+    if (($usuario['plano_status'] ?? 'ativo') !== 'ativo') {
+
+        return [null, 'Plano inativo.'];
+
+    }
+
+
+
+    $sessionToken = random_token(64);
+
+    execute_sql('UPDATE usuarios SET sessao_token = ?, ultimo_login_em = ?, updated_at = ? WHERE id = ?', [$sessionToken, current_datetime(), current_datetime(), $usuario['id']]);
+
+    execute_sql('UPDATE sessoes_ativas SET encerrada_em = ? WHERE usuario_id = ? AND encerrada_em IS NULL', [current_datetime(), $usuario['id']]);
+
+    execute_sql(
+
+        'INSERT INTO sessoes_ativas (usuario_id, session_id, sessao_token, ip, user_agent, created_at, ultimo_ping_em) VALUES (?, ?, ?, ?, ?, ?, ?)',
+
+        [$usuario['id'], session_id(), $sessionToken, client_ip(), client_user_agent(), current_datetime(), current_datetime()]
+
+    );
+
+
+
+    $_SESSION['usuario_id'] = $usuario['id'];
+
+    $_SESSION['sessao_token'] = $sessionToken;
+
+    unset($_SESSION['link_access']);
+
+
+
+    log_action('login', 'usuarios', $usuario['id'], null, $usuario['id']);
+
+    return [find_user_by_id($usuario['id']), null];
+
+}
+
+
+
+function logout_user($log = true)
+
+{
+
+    $usuario = current_user(false);
+
+    if ($usuario) {
+
+        execute_sql('UPDATE sessoes_ativas SET encerrada_em = ?, ultimo_ping_em = ? WHERE session_id = ? AND encerrada_em IS NULL', [current_datetime(), current_datetime(), session_id()]);
+
+        execute_sql('UPDATE usuarios SET sessao_token = NULL, updated_at = ? WHERE id = ?', [current_datetime(), $usuario['id']]);
+
+        if ($log) {
+
+            log_action('logout', 'usuarios', $usuario['id'], null, $usuario['id']);
+
+        }
+
+    }
+
+
+
+    $_SESSION = [];
+
+    if (session_status() === PHP_SESSION_ACTIVE && ini_get('session.use_cookies')) {
+
+        $params = session_get_cookie_params();
+
+        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+
+    }
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+
+        session_destroy();
+
+    }
+
+}
+
+
+
+function current_user($touch = true)
+
+{
+
+    static $user = null;
+
+    static $loaded = false;
+
+
+
+    if ($loaded) {
+
+        return $user;
+
+    }
+
+
+
+    $loaded = true;
+
+    $userId = $_SESSION['usuario_id'] ?? null;
+
+    $sessionToken = $_SESSION['sessao_token'] ?? null;
+
+    if (!$userId || !$sessionToken) {
+
+        return null;
+
+    }
+
+
+
+    $usuario = fetch_one('SELECT * FROM usuarios WHERE id = ? LIMIT 1', [$userId]);
+
+    if (!$usuario || ($usuario['sessao_token'] ?? null) !== $sessionToken || empty($usuario['email_confirmado_em'])) {
+
+        $_SESSION = [];
+
+        return null;
+
+    }
+
+
+
+    if ($touch) {
+
+        execute_sql('UPDATE sessoes_ativas SET ultimo_ping_em = ? WHERE session_id = ? AND encerrada_em IS NULL', [current_datetime(), session_id()]);
+
+    }
+
+
+
+    $user = $usuario;
+
+    return $user;
+
+}
+
+
+
+function require_auth()
+
+{
+
+    if (!current_user()) {
+
+        flash('error', 'Fa�a login para continuar.');
+
+        redirect_to('login');
+
+    }
+
+}
+
+
+
+function require_admin()
+
+{
+
+    $usuario = current_user();
+
+    if (!$usuario || ($usuario['nivel'] ?? 'cliente') !== 'admin') {
+
+        http_response_code(403);
+
+        exit('Acesso negado.');
+
+    }
+
+}
+
+
+
+function current_plan($usuario = null)
+
+{
+
+    if (!$usuario) {
+
+        return 'anonimo';
+
+    }
+
+
+
+    if (($usuario['plano_status'] ?? 'ativo') !== 'ativo') {
+
+        return 'anonimo';
+
+    }
+
+
+
+    if (!empty($usuario['plano_fim']) && strtotime($usuario['plano_fim']) < time()) {
+
+        return 'gratis';
+
+    }
+
+
+
+    return $usuario['plano'] ?: 'gratis';
+
+}
+
+
+
+function plan_can($feature, $usuario = null)
+
+{
+
+    $plan = current_plan($usuario);
+
+    $matrix = [
+
+        'anonimo' => [
+
+            'tracking' => false,
+
+            'expiration' => false,
+
+            'password' => false,
+
+            'qrcode' => false,
+
+            'categories' => false,
+
+            'custom_slug' => false,
+
+            'edit_destination' => false,
+
+            'category_metrics' => false,
+
+            'peak_hours' => false,
+
+        ],
+
+        'gratis' => [
+
+            'tracking' => true,
+
+            'expiration' => true,
+
+            'password' => true,
+
+            'qrcode' => true,
+
+            'categories' => false,
+
+            'custom_slug' => false,
+
+            'edit_destination' => false,
+
+            'category_metrics' => false,
+
+            'peak_hours' => false,
+
+        ],
+
+        'premium' => [
+
+            'tracking' => true,
+
+            'expiration' => true,
+
+            'password' => true,
+
+            'qrcode' => true,
+
+            'categories' => true,
+
+            'custom_slug' => true,
+
+            'edit_destination' => true,
+
+            'category_metrics' => true,
+
+            'peak_hours' => true,
+
+        ],
+
+    ];
+
+
+
+    return $matrix[$plan][$feature] ?? false;
+
+}
+
+
+
+function tracked_links_count($usuarioId)
+
+{
+
+    $row = fetch_one('SELECT COUNT(*) AS total FROM urls WHERE usuario_id = ? AND tracking_ativo = 1 AND ativo = 1', [$usuarioId]);
+
+    return (int) ($row['total'] ?? 0);
+
+}
+
+
+
+function validate_slug($slug)
+
+{
+
+    return (bool) preg_match('/^[A-Za-z0-9_-]{3,40}$/', $slug);
+
+}
+
+
+
+function slug_exists($slug)
+
+{
+
+    return (bool) fetch_one('SELECT url FROM urls WHERE url = ? LIMIT 1', [$slug]);
+
+}
+
+
+
+function generate_slug($length = 6)
+
+{
+
     $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-    $id = '';
-    for ($i = 0; $i < 10; $i++) {
-        $id .= $chars[mt_rand(0, strlen($chars) - 1)];
-    }
-    return $id;
-}
 
-function logGeral($descr)
-{
-    global $pdo;
-    $data = date('Y-m-d H:i:s');
-    $id = gerarID10();
-    $sql = $pdo->prepare("INSERT INTO logGeral VALUES (?, ?, ?)");
-    $sql->execute(array($id, $descr, $data));
-}
+    $max = strlen($chars) - 1;
 
-function logLeilao($leilao_id, $descr)
-{
-    global $pdo;
-    $data = date('Y-m-d H:i:s');
-    $id = gerarID10();
-    $sql = $pdo->prepare("INSERT INTO logLeilao VALUES (?, ?, ?, ?)");
-    $sql->execute(array($id, $leilao_id, $descr, $data));
-}
+    do {
 
-function cadastro()
-{
-    global $pdo;
-    //Receber e limpar dados do post
-    $nome = limpaPost($_POST['nome']);
-    $classe = limpaPost($_POST['classe']);
-    $discord = limpaPost(strtolower($_POST['discord']));
-    $usuario = limpaPost(strtolower($_POST['usuario']));
-    $senha = limpaPost($_POST['senha']);
-    $senha_cript = password_hash($senha, PASSWORD_ARGON2ID);
+        $slug = '';
 
-    //Verificação individual de campos
-    // Nome
-    if (!preg_match('/^[\p{L}\p{N}\s]+$/u', $nome)) {
-        $_SESSION['mensagemerro'] = "Apenas letras, números e espaços são permitidos.";
-    }
-    //Classe
-    if (!preg_match('/^[A-Za-z\s]+$/', $classe)) {
-        $_SESSION['mensagemerro'] = "Apenas letras e espaços são permitidos.";
-    }
-    //Usuario
-    if (!preg_match('/^[A-Za-z0-9.]+$/', $usuario)) {
-        $_SESSION['mensagemerro'] = "Apenas letras, números e pontos são permitidos.";
-    }
-    //Senha
-    if (strlen($senha) < 6) {
-        $_SESSION['mensagemerro'] = "Senha devo ter 6 caracteres ou mais!";
-    }
+        for ($i = 0; $i < $length; $i++) {
 
-    if (!isset($_SESSION['mensagemerro'])) {
-        $pdo->beginTransaction();
-        try {
-            //Verificar se o usuário já está cadastrado
-            $sql = $pdo->prepare("SELECT * FROM usuario WHERE nome=? or usuario=? or discord=?");
-            $sql->execute(array($nome, $usuario, $discord));
-            $user = $sql->fetch();
+            $slug .= $chars[random_int(0, $max)];
 
-            if ($user) {
-                $_SESSION['mensagemerro'] = "Usuário, nome ou discord já cadastrados!";
-            }
-
-            if (!isset($_SESSION['mensagemerro'])) {
-                $id = gerarID();
-                $nivel = 'user';
-                $estado = 'pendente';
-
-                $sql = $pdo->prepare("INSERT INTO usuario VALUES (?,null,?,?,?,?,?,?,null,?,0,0,0)"); //pontos zerados
-                $sql->execute(array($id, $nome, $classe, $discord, $usuario, $senha_cript, $nivel, $estado));
-                $_SESSION['mensagem'] = "Cadastrado com sucesso, aguarde ativação do acesso pela liderança !";
-
-                //Log
-                logGeral("Cadastro do usuário $usuario");
-            }
-
-            //Commit
-            $pdo->commit();
-        } catch (PDOException $erro) {
-            // Rollback em caso de erro
-            $pdo->rollBack();
-            $_SESSION['mensagemerro'] = "[04] Erro no sistema: " . $erro->getMessage();
-        }
-    }
-}
-
-function verificaLogin()
-{
-    global $pdo;
-    //Receber os dados vindos do post e limpa
-    $name = limpaPost(strtolower($_POST['usuario']));
-    $senha = limpaPost($_POST['senha']);
-
-    // Iniciar a transação
-    $pdo->beginTransaction();
-
-    try {
-        //Verificar se existe o usuário no banco
-        $sql = $pdo->prepare("SELECT * FROM usuario WHERE usuario =? LIMIT 1");
-        $sql->execute(array($name));
-        $usuario = $sql->fetch(PDO::FETCH_ASSOC); //Para vir como matriz associativa, como tabela
-
-        // Se não retornou resultado
-        if (!$usuario && !is_array($usuario)) {
-            $_SESSION['mensagemerro'] = "[01] Dados incorretos, tente novamente!";
         }
 
-        // Se aconsulta deu resultado (Encontrou usuário), pega senha e estado para mais verificações
-        if ($usuario && is_array($usuario)) {
-            $senha_banco = $usuario['senha'];
-            $estado = $usuario['estado'];
-        }
+    } while (slug_exists($slug));
 
-        // Se senha incorreta
-        if (!password_verify($senha, $senha_banco)) {
-            $_SESSION['mensagemerro'] = "[02] Dados incorretos, tente novamente!";
-        }
 
-        // Se não ativo
-        if ($estado == 'pendente') {
-            $_SESSION['mensagemerro'] = "[03] Aguarde a ativação do usuário!";
-        }
 
-        // Se não houver nenhum erro
-        if (!isset($_SESSION['mensagemerro'])) {
-            //Criar um token
-            $token = sha1(uniqid() . date('d-m-Y-H-i-s'));
+    return $slug;
 
-            //Atualizar o token deste usuario no banco
-            $sql = $pdo->prepare("UPDATE usuario SET token=? WHERE usuario=?");
-            $sql->execute(array($token, $name));
+}
 
-            //Armazenar este token na sessão
-            $_SESSION['TOKEN'] = $token;
 
-            //Log
-            $usr = $usuario['nome'];
-            logGeral("Login de $usr");
 
-            //Redirecionamento
-            header('location: index.php?page=home');
-        }
+function build_short_url($slug)
 
-        //Commit
-        $pdo->commit();
-    } catch (PDOException $erro) {
-        // Rollback em caso de erro
-        $pdo->rollBack();
-        $_SESSION['mensagemerro'] = "[04] Erro no sistema: " . $erro->getMessage();
+{
+
+    return app_url($slug);
+
+}
+
+
+
+function build_qr_code_url($slug)
+
+{
+
+    return 'https://quickchart.io/qr?size=220&text=' . rawurlencode(build_short_url($slug));
+
+}
+
+
+
+function ensure_not_banned_url($url)
+
+{
+
+    $ip = client_ip();
+
+    $ipBlocked = fetch_one('SELECT id FROM ban_ip WHERE ip = ? LIMIT 1', [$ip]);
+
+    if ($ipBlocked) {
+
+        return 'IP banido.';
+
     }
-}
 
-function limpaPost($dados)
-{
-    $dados = trim($dados);
-    $dados = stripslashes($dados);
-    $dados = htmlspecialchars($dados);
-    return $dados;
-}
 
-function auth($tokenSessao)
-{
-    global $pdo;
-    try {
-        $sql = $pdo->prepare("SELECT * FROM usuario WHERE token=? LIMIT 1");
-        $sql->execute(array($tokenSessao));
-        $usuario = $sql->fetch(PDO::FETCH_ASSOC);
-        //Se não encontrar o usuario
-        if (!$usuario) {
-            return false;
-        } else {
-            return $usuario;
-        }
-    } catch (PDOException $erro) {
-        $_SESSION['mensagemerro'] = "[05] Erro no sistema: " . $erro->getMessage();
+
+    $term = fetch_one('SELECT urldestino FROM ban_urldestino WHERE ? LIKE CONCAT("%", urldestino, "%") LIMIT 1', [$url]);
+
+    if ($term) {
+
+        return 'Destino bloqueado.';
+
     }
+
+
+
+    return null;
+
 }
 
-function sessionVerif()
+
+
+function create_link($payload, $usuario = null)
+
 {
-    global $usuario;
-    try {
-        $usuario = auth($_SESSION['TOKEN']);
-        if (!$usuario) {
-            header('location: index.php?page=login');
-        } else {
-            $estado = $usuario['estado'];
-            if ($estado != 'ativo') {
-                header('location: index.php?page=login');
-            }
-        }
-    } catch (PDOException $erro) {
-        $_SESSION['mensagemerro'] = "[06] Erro no sistema: " . $erro->getMessage();
+
+    $destino = trim($payload['urldestino'] ?? '');
+
+    $customSlug = trim($payload['slug'] ?? '');
+
+    $password = trim($payload['senha_link'] ?? '');
+
+    $expiresAt = trim($payload['expira_em'] ?? '');
+
+    $categoryId = trim($payload['categoria_id'] ?? '');
+
+    $tracking = !empty($payload['tracking_ativo']);
+
+    $plan = current_plan($usuario);
+
+
+
+    if (!filter_var($destino, FILTER_VALIDATE_URL)) {
+
+        return [null, 'URL inv�lida.'];
+
     }
-}
 
-function sessionVerifAdmin()
-{
-    global $usuario;
-    try {
-        $usuario = auth($_SESSION['TOKEN']);
-        if ($usuario['nivel'] != "admin") {
-            header('location: index.php?page=login');
-        }
-    } catch (PDOException $erro) {
-        $_SESSION['mensagemerro'] = "[07] Erro no sistema: " . $erro->getMessage();
+
+
+    $banError = ensure_not_banned_url($destino);
+
+    if ($banError) {
+
+        return [null, $banError];
+
     }
-}
 
-function atualizaPontos()
-{
-    global $pdo;
-    global $usuario;
-    $usuario = auth($_SESSION['TOKEN']);
 
-    try {
-        $sqlu = $pdo->prepare("SELECT id, nome, pontos FROM usuario");
-        $sqlu->execute();
 
-        while ($rowu = $sqlu->fetch(PDO::FETCH_ASSOC)) {
-            $nome = $rowu['nome']; /* Cada um dos usuários */
+    if (!$usuario) {
 
-            /* Buscando cada usuário em todos os leilões que não estão concluídos */
-            /* Se tiver ganhando algum leilao */
-            $sql = $pdo->prepare("SELECT * FROM leilao WHERE estado != 'concluido' AND licitante =?");
-            $sql->execute(array($nome));
+        $tracking = false;
 
-            $pontos_usuario = $rowu['pontos'];
-            $pontosblock = 0;
-            $id_usuario = $rowu['id'];
+        $customSlug = '';
 
-            while ($rowl = $sql->fetch(PDO::FETCH_ASSOC)) {
-                $bid = $rowl['bid'];
-                $pontosblock = $pontosblock + $bid;
-            }
+        $password = '';
 
-            $pontosdisp = $pontos_usuario - $pontosblock;
+        $expiresAt = '';
 
-            $sqlup = $pdo->prepare("UPDATE usuario SET pontos_blocked=?, pontos_dispo=? WHERE id =?");
-            $sqlup->execute(array($pontosblock, $pontosdisp, $id_usuario));
+        $categoryId = '';
 
-            //Listando pontos atualizados
-            $sqlatt = $pdo->prepare("SELECT * FROM usuario WHERE id=?");
-            $sqlatt->execute(array($usuario['id']));
-            $rowatt = $sqlatt->fetch();
-        }
-    } catch (PDOException $erro) {
-        $_SESSION['mensagemerro'] = "[08] Erro no sistema: " . $erro->getMessage();
     }
-}
 
-function debitaPontos()
-{
-    global $pdo;
-    global $usuario;
-    $usuario = auth($_SESSION['TOKEN']);
 
-    try {
-        $sqll = $pdo->prepare("SELECT * FROM leilao WHERE estado = 'concluido' AND ganhador is null");
-        $sqll->execute();
 
-        while ($rowl = $sqll->fetch(PDO::FETCH_ASSOC)) {
-            $idleilao = $rowl['id'];
-            $licitante = $rowl['licitante'];
-            $bidganhador = $rowl['bid'];
+    if ($tracking && !plan_can('tracking', $usuario)) {
 
-            if ($bidganhador == 0) {
-                $sqlzero = $pdo->prepare("UPDATE leilao SET licitante = '-', ganhador = '-' WHERE id =?");
-                $sqlzero->execute(array($idleilao));
-                logLeilao($idleilao, "Leilão concluído sem ganhador");
-            } else {
-                $sqlzero = $pdo->prepare("UPDATE leilao SET ganhador =? WHERE id =?");
-                $sqlzero->execute(array($licitante, $idleilao));
+        return [null, 'Plano atual n�o permite rastreamento.'];
 
-                $sqls = $pdo->prepare("SELECT pontos FROM usuario WHERE nome =?");
-                $sqls->execute(array($licitante));
-                $rows = $sqls->fetch();
+    }
 
-                $pontosatuais = $rows['pontos'];
-                $pontosdebitados = $pontosatuais - $bidganhador;
 
-                $uppontos = $pdo->prepare("UPDATE usuario SET pontos =? WHERE nome=?");
-                $uppontos->execute(array($pontosdebitados, $licitante));
 
-                logLeilao($idleilao, "Leilão concluído - Ganhador: $licitante, Antes: $pontosatuais, Bid: $bidganhador, Depois: $pontosdebitados");
-            }
+    if ($tracking && $plan === 'gratis' && tracked_links_count($usuario['id']) >= TRACKING_FREE_LIMIT) {
+
+        return [null, 'Limite do plano gr�tis atingido para links com acompanhamento.'];
+
+    }
+
+
+
+    if ($password !== '' && !plan_can('password', $usuario)) {
+
+        return [null, 'Plano atual n�o permite senha no link.'];
+
+    }
+
+
+
+    if ($expiresAt !== '' && !plan_can('expiration', $usuario)) {
+
+        return [null, 'Plano atual n�o permite expira��o.'];
+
+    }
+
+
+
+    if ($categoryId !== '' && !plan_can('categories', $usuario)) {
+
+        return [null, 'Plano atual n�o permite categorias.'];
+
+    }
+
+
+
+    if ($customSlug !== '') {
+
+        if (!plan_can('custom_slug', $usuario)) {
+
+            return [null, 'Plano atual n�o permite URL personalizada.'];
+
         }
 
-    } catch (PDOException $erro) {
-        $_SESSION['mensagemerro'] = "[08] Erro no sistema: " . $erro->getMessage();
-    }
-}
+        if (!validate_slug($customSlug)) {
 
-function atualizaEstado()
-{
-    global $pdo;
-    global $usuario;
+            return [null, 'Slug inv�lida.'];
 
-    try {
-        $usuario = auth($_SESSION['TOKEN']);
-        $sql = $pdo->prepare("SELECT * FROM leilao WHERE estado != 'concluido'");
-        $sql->execute();
-        while ($row = $sql->fetch(PDO::FETCH_ASSOC)) {
-            $datai = $row['dataini'];
-            $dataf = $row['datafim'];
-            $dataatual = date("Y-m-d H:i:s");
-            $state = $row['estado'];
-            $ganhador = $row['ganhador'];
-
-            $id = $row['id'];
-
-            if ($dataatual < $datai) {
-                $estado = 'programado';
-            } elseif ($dataatual > $datai && $dataatual < $dataf && $state != 'andamento') {
-                $estado = 'andamento';
-                $updatesql = $pdo->prepare("UPDATE leilao SET estado =? WHERE id=?"); //sql tem que ser com nome diferente para não dar conflito, porque é em loop
-                $updatesql->execute(array($estado, $id));
-                atualizaPontos();
-                logLeilao($id, "Leilão em andamento");
-            } elseif ($dataatual >= $dataf && $state != 'concluido') {
-                $estado = 'concluido';
-                if ($ganhador == null) {
-                    $updatesql = $pdo->prepare("UPDATE leilao SET estado =? WHERE id=?"); //sql tem que ser com nome diferente para não dar conflito, porque é em loop
-                    $updatesql->execute(array($estado, $id));
-                    /*atualizaPontos();*/
-                    debitaPontos();
-                }
-            }
         }
-    } catch (PDOException $erro) {
-        $_SESSION['mensagemerro'] = "[09] Erro no sistema: " . $erro;
+
+        if (slug_exists($customSlug)) {
+
+            return [null, 'Slug j� em uso.'];
+
+        }
+
+        $slug = $customSlug;
+
+        $customFlag = 1;
+
+    } else {
+
+        $slug = generate_slug();
+
+        $customFlag = 0;
+
     }
+
+
+
+    $category = null;
+
+    $categoryName = 'Sem categoria';
+
+    if ($categoryId !== '') {
+
+        $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$categoryId, $usuario['id']]);
+
+        if (!$category) {
+
+            return [null, 'Categoria inv�lida.'];
+
+        }
+
+        $categoryName = $category['nome'];
+
+    }
+
+
+
+    $ip = client_ip();
+
+    $ua = client_user_agent();
+
+    $geo = geo_data($ip);
+
+    $senhaHash = $password !== '' ? password_hash($password, PASSWORD_DEFAULT) : null;
+
+    $expireSql = $expiresAt !== '' ? date('Y-m-d H:i:s', strtotime($expiresAt)) : null;
+
+    $usuarioId = $usuario['id'] ?? null;
+
+    $nome = $usuario['nome'] ?? 'An�nimo';
+
+    $tipo = $tracking ? 'rastreavel' : 'simples';
+
+    $qrCode = plan_can('qrcode', $usuario) ? build_qr_code_url($slug) : null;
+
+
+
+    execute_sql(
+
+        'INSERT INTO urls (url, urldestino, tipo, usuario, nome, ip, categoria, pais, estado, cidade, so, dispositivo, navegador, created_at, usuario_id, tracking_ativo, slug_customizada, senha_hash, expira_em, categoria_id, ativo, qr_code_url, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+
+        [
+
+            $slug,
+
+            $destino,
+
+            $tipo,
+
+            0,
+
+            $nome,
+
+            $ip,
+
+            $categoryName,
+
+            $geo['pais'],
+
+            $geo['estado'],
+
+            $geo['cidade'],
+
+            detect_os($ua),
+
+            detect_device($ua),
+
+            detect_browser($ua),
+
+            current_datetime(),
+
+            $usuarioId,
+
+            $tracking ? 1 : 0,
+
+            $customFlag,
+
+            $senhaHash,
+
+            $expireSql,
+
+            $category['id'] ?? null,
+
+            1,
+
+            $qrCode,
+
+            current_datetime(),
+
+        ]
+
+    );
+
+
+
+    log_action('criar_link', 'urls', $slug, ['tracking_ativo' => $tracking, 'plano' => $plan], $usuarioId);
+
+    return [fetch_one('SELECT * FROM urls WHERE url = ? LIMIT 1', [$slug]), null];
+
 }
 
 
-// INICIO --- Notificações //
-function notyfOK() //NOTIFICAÇÃO OK
+
+function list_user_categories($usuarioId)
+
 {
-    if (isset($_SESSION['mensagem'])) {
-        $mensagem = $_SESSION['mensagem'];
-?>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-        <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
-        <script type="text/javascript">
-            var mensagem = <?php echo json_encode($mensagem); ?>;
-            var notyf = new Notyf();
-            notyf.success(mensagem);
-            <?php unset($_SESSION['mensagem']); ?>
-        </script>
-    <?php }
-}
-register_shutdown_function('notyfOK'); // Realizar a verificação após o carregamento de tudo
 
-function notyfERRO() //NOTIFICAÇÃO ERRO
+    return fetch_all('SELECT * FROM categorias WHERE usuario_id = ? ORDER BY nome ASC', [$usuarioId]);
+
+}
+
+
+
+function create_category($usuario, $nome)
+
 {
-    if (isset($_SESSION['mensagemerro'])) {
-        $mensagemerro = $_SESSION['mensagemerro'];
-    ?>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-        <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
-        <style>
-            /* Remove o ícone de erro padrão */
-            .notyf__icon {
-                display: none !important;
-            }
 
-            /* Mover o botão de fechar para a esquerda */
-            .notyf__dismiss {
-                left: 0px !important;
-                right: auto !important;
-            }
+    if (!plan_can('categories', $usuario)) {
 
-            /* Ajustar o padding da mensagem para compensar o botão de fechar */
-            .notyf__message {
-                padding-left: 50px !important;
-                /* Evita sobreposição */
-            }
-        </style>
-        <script type="text/javascript">
-            var mensagemerro = <?php echo json_encode($mensagemerro); ?>;
-            var notyf = new Notyf({
-                duration: 5000, //Tempo de duração
-                dismissible: true, //Permite clicar pra fechar logo
-            });
-            notyf.error(mensagemerro);
-            <?php unset($_SESSION['mensagemerro']); ?>
-        </script>
-<?php }
+        return 'Plano atual n�o permite categorias.';
+
+    }
+
+
+
+    $nome = trim($nome);
+
+    if ($nome === '') {
+
+        return 'Nome da categoria � obrigat�rio.';
+
+    }
+
+
+
+    $exists = fetch_one('SELECT id FROM categorias WHERE usuario_id = ? AND nome = ? LIMIT 1', [$usuario['id'], $nome]);
+
+    if ($exists) {
+
+        return 'Categoria j� existe.';
+
+    }
+
+
+
+    $id = uuid_v4();
+
+    execute_sql('INSERT INTO categorias (id, usuario_id, nome, created_at) VALUES (?, ?, ?, ?)', [$id, $usuario['id'], $nome, current_datetime()]);
+
+    log_action('criar_categoria', 'categorias', $id, ['nome' => $nome], $usuario['id']);
+
+    return null;
+
 }
-register_shutdown_function('notyfERRO'); // Realizar a verificação após o carregamento de tudo
-// FIM --- Notificações //
+
+
+
+function list_user_links($usuario, $filters = [])
+
+{
+
+    $where = ['usuario_id = ?'];
+
+    $params = [$usuario['id']];
+
+
+
+    if (!empty($filters['periodo'])) {
+
+        if ($filters['periodo'] === '7d') {
+
+            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)';
+
+        } elseif ($filters['periodo'] === '30d') {
+
+            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+
+        } elseif ($filters['periodo'] === '90d') {
+
+            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY)';
+
+        }
+
+    }
+
+
+
+    if (!empty($filters['categoria_id'])) {
+
+        $where[] = 'categoria_id = ?';
+
+        $params[] = $filters['categoria_id'];
+
+    }
+
+
+
+    return fetch_all('SELECT * FROM urls WHERE ' . implode(' AND ', $where) . ' ORDER BY created_at DESC LIMIT 200', $params);
+
+}
+
+
+
+function user_link($usuarioId, $slug)
+
+{
+
+    return fetch_one('SELECT * FROM urls WHERE url = ? AND usuario_id = ? LIMIT 1', [$slug, $usuarioId]);
+
+}
+
+
+
+function update_link_destination($usuario, $slug, $destino)
+
+{
+
+    if (!plan_can('edit_destination', $usuario)) {
+
+        return 'Plano atual n�o permite editar destino mantendo slug.';
+
+    }
+
+
+
+    if (!filter_var($destino, FILTER_VALIDATE_URL)) {
+
+        return 'URL inv�lida.';
+
+    }
+
+
+
+    $link = user_link($usuario['id'], $slug);
+
+    if (!$link) {
+
+        return 'Link n�o encontrado.';
+
+    }
+
+
+
+    execute_sql('UPDATE urls SET urldestino = ?, updated_at = ? WHERE url = ? AND usuario_id = ?', [$destino, current_datetime(), $slug, $usuario['id']]);
+
+    log_action('editar_destino', 'urls', $slug, ['urldestino' => $destino], $usuario['id']);
+
+    return null;
+
+}
+
+
+
+function update_link_category($usuario, $slug, $categoryId)
+
+{
+
+    $link = user_link($usuario['id'], $slug);
+
+    if (!$link) {
+
+        return 'Link n�o encontrado.';
+
+    }
+
+
+
+    $category = null;
+
+    $categoryName = 'Sem categoria';
+
+    if ($categoryId !== '') {
+
+        $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$categoryId, $usuario['id']]);
+
+        if (!$category) {
+
+            return 'Categoria inv�lida.';
+
+        }
+
+        $categoryName = $category['nome'];
+
+    }
+
+
+
+    execute_sql('UPDATE urls SET categoria_id = ?, categoria = ?, updated_at = ? WHERE url = ? AND usuario_id = ?', [$category['id'] ?? null, $categoryName, current_datetime(), $slug, $usuario['id']]);
+
+    log_action('trocar_categoria', 'urls', $slug, ['categoria_id' => $category['id'] ?? null], $usuario['id']);
+
+    return null;
+
+}
+
+
+
+function delete_link($usuario, $slug)
+
+{
+
+    $link = user_link($usuario['id'], $slug);
+
+    if (!$link) {
+
+        return 'Link n�o encontrado.';
+
+    }
+
+
+
+    execute_sql('UPDATE urls SET ativo = 0, updated_at = ? WHERE url = ? AND usuario_id = ?', [current_datetime(), $slug, $usuario['id']]);
+
+    log_action('excluir_link', 'urls', $slug, null, $usuario['id']);
+
+    return null;
+
+}
+
+
+
+function authorize_password_link($slug)
+
+{
+
+    $_SESSION['link_access'][$slug] = true;
+
+}
+
+
+
+function has_password_link_access($slug)
+
+{
+
+    return !empty($_SESSION['link_access'][$slug]);
+
+}
+
+
+
+function find_redirect_link($slug)
+
+{
+
+    return fetch_one('SELECT * FROM urls WHERE url = ? AND ativo = 1 LIMIT 1', [$slug]);
+
+}
+
+
+
+function register_click($link)
+
+{
+
+    if ((int) $link['tracking_ativo'] !== 1) {
+
+        return;
+
+    }
+
+
+
+    $ip = client_ip();
+
+    $ua = client_user_agent();
+
+    $geo = geo_data($ip);
+
+    $utmSource = query('utm_source', '');
+
+    $referer = client_referer();
+
+    $origem = detect_origin_app($utmSource, $referer, $ua);
+
+
+
+    execute_sql(
+
+        'INSERT INTO clicks (url, ip, pais, estado, cidade, so, dispositivo, navegador, click_at, referer, user_agent, utm_source, origem_app, categoria_id, usuario_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+
+        [
+
+            $link['url'],
+
+            $ip,
+
+            $geo['pais'],
+
+            $geo['estado'],
+
+            $geo['cidade'],
+
+            detect_os($ua),
+
+            detect_device($ua),
+
+            detect_browser($ua),
+
+            current_datetime(),
+
+            $referer,
+
+            $ua,
+
+            $utmSource,
+
+            $origem,
+
+            $link['categoria_id'],
+
+            $link['usuario_id'],
+
+        ]
+
+    );
+
+}
+
+
+
+function dashboard_summary($usuario, $filters = [])
+
+{
+
+    $params = [$usuario['id']];
+
+    $clickParams = [$usuario['id']];
+
+    $whereUrl = ['u.usuario_id = ? AND u.ativo = 1'];
+
+    $whereClick = ['c.usuario_id = ?'];
+
+
+
+    if (!empty($filters['periodo'])) {
+
+        $periodMap = [
+
+            '7d' => '7 DAY',
+
+            '30d' => '30 DAY',
+
+            '90d' => '90 DAY',
+
+        ];
+
+        if (isset($periodMap[$filters['periodo']])) {
+
+            $whereUrl[] = 'u.created_at >= DATE_SUB(NOW(), INTERVAL ' . $periodMap[$filters['periodo']] . ')';
+
+            $whereClick[] = 'c.click_at >= DATE_SUB(NOW(), INTERVAL ' . $periodMap[$filters['periodo']] . ')';
+
+        }
+
+    }
+
+
+
+    if (!empty($filters['categoria_id'])) {
+
+        $whereUrl[] = 'u.categoria_id = ?';
+
+        $whereClick[] = 'c.categoria_id = ?';
+
+        $params[] = $filters['categoria_id'];
+
+        $clickParams[] = $filters['categoria_id'];
+
+    }
+
+
+
+    if (!empty($filters['app'])) {
+
+        $whereClick[] = 'c.origem_app = ?';
+
+        $clickParams[] = $filters['app'];
+
+    }
+
+
+
+    if (!empty($filters['pais'])) {
+
+        $whereClick[] = 'c.pais = ?';
+
+        $clickParams[] = $filters['pais'];
+
+    }
+
+
+
+    $links = fetch_one('SELECT COUNT(*) AS total FROM urls u WHERE ' . implode(' AND ', $whereUrl), $params);
+
+    $clicks = fetch_one('SELECT COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick), $clickParams);
+
+    $apps = fetch_all('SELECT origem_app, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY origem_app ORDER BY total DESC', $clickParams);
+
+    $countries = fetch_all('SELECT pais, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY pais ORDER BY total DESC LIMIT 10', $clickParams);
+
+    $byDay = fetch_all('SELECT DATE(c.click_at) AS dia, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY DATE(c.click_at) ORDER BY dia ASC', $clickParams);
+
+    $byWeek = fetch_all('SELECT YEARWEEK(c.click_at, 1) AS semana, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY YEARWEEK(c.click_at, 1) ORDER BY semana ASC', $clickParams);
+
+    $byMonth = fetch_all('SELECT DATE_FORMAT(c.click_at, "%Y-%m") AS mes, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY DATE_FORMAT(c.click_at, "%Y-%m") ORDER BY mes ASC', $clickParams);
+
+    $peak = fetch_all('SELECT HOUR(c.click_at) AS hora, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY HOUR(c.click_at) ORDER BY hora ASC', $clickParams);
+
+
+
+    $categoryMetrics = [];
+
+    if (plan_can('category_metrics', $usuario)) {
+
+        $categoryMetrics = fetch_all(
+
+            'SELECT COALESCE(cat.nome, "Sem categoria") AS categoria, COUNT(c.id) AS total FROM urls u LEFT JOIN categorias cat ON cat.id = u.categoria_id LEFT JOIN clicks c ON c.url = u.url WHERE u.usuario_id = ? AND u.ativo = 1 GROUP BY COALESCE(cat.nome, "Sem categoria") ORDER BY total DESC',
+
+            [$usuario['id']]
+
+        );
+
+    }
+
+
+
+    return [
+
+        'total_links' => (int) ($links['total'] ?? 0),
+
+        'total_clicks' => (int) ($clicks['total'] ?? 0),
+
+        'apps' => $apps,
+
+        'countries' => $countries,
+
+        'by_day' => $byDay,
+
+        'by_week' => $byWeek,
+
+        'by_month' => $byMonth,
+
+        'peak_hours' => $peak,
+
+        'category_metrics' => $categoryMetrics,
+
+    ];
+
+}
+
+
+
+function export_clicks_csv($usuario, $filters = [])
+
+{
+
+    $where = ['c.usuario_id = ?'];
+
+    $params = [$usuario['id']];
+
+
+
+    if (!empty($filters['categoria_id'])) {
+
+        $where[] = 'c.categoria_id = ?';
+
+        $params[] = $filters['categoria_id'];
+
+    }
+
+
+
+    if (!empty($filters['app'])) {
+
+        $where[] = 'c.origem_app = ?';
+
+        $params[] = $filters['app'];
+
+    }
+
+
+
+    if (!empty($filters['pais'])) {
+
+        $where[] = 'c.pais = ?';
+
+        $params[] = $filters['pais'];
+
+    }
+
+
+
+    if (!empty($filters['periodo'])) {
+
+        $periodMap = [
+
+            '7d' => '7 DAY',
+
+            '30d' => '30 DAY',
+
+            '90d' => '90 DAY',
+
+        ];
+
+        if (isset($periodMap[$filters['periodo']])) {
+
+            $where[] = 'c.click_at >= DATE_SUB(NOW(), INTERVAL ' . $periodMap[$filters['periodo']] . ')';
+
+        }
+
+    }
+
+
+
+    return fetch_all(
+
+        'SELECT c.url, u.urldestino, c.ip, c.pais, c.estado, c.cidade, c.so, c.dispositivo, c.navegador, c.referer, c.user_agent, c.utm_source, c.origem_app, c.categoria_id, c.usuario_id, c.click_at FROM clicks c INNER JOIN urls u ON u.url = c.url WHERE ' . implode(' AND ', $where) . ' ORDER BY c.click_at DESC',
+
+        $params
+
+    );
+
+}
+
+
+
+function admin_users()
+
+{
+
+    return fetch_all('SELECT * FROM usuarios ORDER BY created_at DESC');
+
+}
+
+
+
+function admin_logs()
+
+{
+
+    return fetch_all('SELECT l.*, u.email FROM logs_sistema l LEFT JOIN usuarios u ON u.id = l.usuario_id ORDER BY l.created_at DESC LIMIT 200');
+
+}
+
+
+
+function admin_update_plan($admin, $userId, $plano, $status)
+
+{
+
+    $allowedPlans = ['gratis', 'premium'];
+
+    $allowedStatus = ['ativo', 'inativo'];
+
+
+
+    if (!in_array($plano, $allowedPlans, true) || !in_array($status, $allowedStatus, true)) {
+
+        return 'Par�metros inv�lidos.';
+
+    }
+
+
+
+    $fim = $plano === 'premium' && $status === 'ativo' ? null : null;
+
+    execute_sql('UPDATE usuarios SET plano = ?, plano_status = ?, plano_origem = ?, plano_inicio = ?, plano_fim = ?, updated_at = ? WHERE id = ?', [$plano, $status, 'manual', current_datetime(), $fim, current_datetime(), $userId]);
+
+    log_action('alterar_plano', 'usuarios', $userId, ['plano' => $plano, 'status' => $status], $admin['id']);
+
+    return null;
+
+}
+
