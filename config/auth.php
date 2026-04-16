@@ -555,8 +555,10 @@ function resend_email($to, $subject, $html)
         $context = stream_context_create([
             'http' => [
                 'method' => 'POST',
-                'header' => "Content-Type: application/json
-Authorization: Bearer " . RESEND_API_KEY . "
+                'header' => "Content-Type: application/json
+
+Authorization: Bearer " . RESEND_API_KEY . "
+
 ",
                 'content' => $body,
                 'timeout' => 15,
@@ -796,7 +798,7 @@ function register_user($nome, $email, $password)
 
     if ($nome === '' || mb_strlen($nome) < 3) {
 
-        return 'Nome inv�lido.';
+        return 'Nome inválido.';
 
     }
 
@@ -804,7 +806,7 @@ function register_user($nome, $email, $password)
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-        return 'E-mail inv�lido.';
+        return 'E-mail inválido.';
 
     }
 
@@ -812,7 +814,7 @@ function register_user($nome, $email, $password)
 
     if (!password_is_strong($password)) {
 
-        return 'Senha deve ter ao menos 8 caracteres com letras e n�meros.';
+        return 'Senha deve ter ao menos 8 caracteres com letras e números.';
 
     }
 
@@ -820,7 +822,7 @@ function register_user($nome, $email, $password)
 
     if (find_user_by_email($email)) {
 
-        return 'E-mail j� cadastrado.';
+        return 'E-mail já cadastrado.';
 
     }
 
@@ -858,7 +860,7 @@ function login_user($email, $password)
 
     if (!$usuario || !password_verify($password, $usuario['senha_hash'])) {
 
-        return [null, 'Dados inv�lidos.'];
+        return [null, 'Dados inválidos.'];
 
     }
 
@@ -1020,7 +1022,7 @@ function require_auth()
 
     if (!current_user()) {
 
-        flash('error', 'Fa�a login para continuar.');
+        flash('error', 'Faça login para continuar.');
 
         redirect_to('login');
 
@@ -1300,7 +1302,7 @@ function create_link($payload, $usuario = null)
 
     if (!filter_var($destino, FILTER_VALIDATE_URL)) {
 
-        return [null, 'URL inv�lida.'];
+        return [null, 'URL inválida.'];
 
     }
 
@@ -1334,7 +1336,7 @@ function create_link($payload, $usuario = null)
 
     if ($tracking && !plan_can('tracking', $usuario)) {
 
-        return [null, 'Plano atual n�o permite rastreamento.'];
+        return [null, 'Plano atual não permite rastreamento.'];
 
     }
 
@@ -1342,7 +1344,7 @@ function create_link($payload, $usuario = null)
 
     if ($tracking && $plan === 'gratis' && tracked_links_count($usuario['id']) >= TRACKING_FREE_LIMIT) {
 
-        return [null, 'Limite do plano gr�tis atingido para links com acompanhamento.'];
+        return [null, 'Limite do plano grátis atingido para links com acompanhamento.'];
 
     }
 
@@ -1350,7 +1352,7 @@ function create_link($payload, $usuario = null)
 
     if ($password !== '' && !plan_can('password', $usuario)) {
 
-        return [null, 'Plano atual n�o permite senha no link.'];
+        return [null, 'Plano atual não permite senha no link.'];
 
     }
 
@@ -1358,7 +1360,7 @@ function create_link($payload, $usuario = null)
 
     if ($expiresAt !== '' && !plan_can('expiration', $usuario)) {
 
-        return [null, 'Plano atual n�o permite expira��o.'];
+        return [null, 'Plano atual não permite expiração.'];
 
     }
 
@@ -1366,7 +1368,7 @@ function create_link($payload, $usuario = null)
 
     if ($categoryId !== '' && !plan_can('categories', $usuario)) {
 
-        return [null, 'Plano atual n�o permite categorias.'];
+        return [null, 'Plano atual não permite categorias.'];
 
     }
 
@@ -1376,19 +1378,19 @@ function create_link($payload, $usuario = null)
 
         if (!plan_can('custom_slug', $usuario)) {
 
-            return [null, 'Plano atual n�o permite URL personalizada.'];
+            return [null, 'Plano atual não permite URL personalizada.'];
 
         }
 
         if (!validate_slug($customSlug)) {
 
-            return [null, 'Slug inv�lida.'];
+            return [null, 'Slug inválida.'];
 
         }
 
         if (slug_exists($customSlug)) {
 
-            return [null, 'Slug j� em uso.'];
+            return [null, 'Slug já em uso.'];
 
         }
 
@@ -1416,7 +1418,7 @@ function create_link($payload, $usuario = null)
 
         if (!$category) {
 
-            return [null, 'Categoria inv�lida.'];
+            return [null, 'Categoria inválida.'];
 
         }
 
@@ -1438,7 +1440,7 @@ function create_link($payload, $usuario = null)
 
     $usuarioId = $usuario['id'] ?? null;
 
-    $nome = $usuario['nome'] ?? 'An�nimo';
+    $nome = $usuario['nome'] ?? 'Anônimo';
 
     $tipo = $tracking ? 'rastreavel' : 'simples';
 
@@ -1528,7 +1530,7 @@ function create_category($usuario, $nome)
 
     if (!plan_can('categories', $usuario)) {
 
-        return 'Plano atual n�o permite categorias.';
+        return 'Plano atual não permite categorias.';
 
     }
 
@@ -1538,7 +1540,7 @@ function create_category($usuario, $nome)
 
     if ($nome === '') {
 
-        return 'Nome da categoria � obrigat�rio.';
+        return 'Nome da categoria é obrigatório.';
 
     }
 
@@ -1548,7 +1550,7 @@ function create_category($usuario, $nome)
 
     if ($exists) {
 
-        return 'Categoria j� existe.';
+        return 'Categoria já existe.';
 
     }
 
@@ -1628,7 +1630,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if (!plan_can('edit_destination', $usuario)) {
 
-        return 'Plano atual n�o permite editar destino mantendo slug.';
+        return 'Plano atual não permite editar destino mantendo slug.';
 
     }
 
@@ -1636,7 +1638,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if (!filter_var($destino, FILTER_VALIDATE_URL)) {
 
-        return 'URL inv�lida.';
+        return 'URL inválida.';
 
     }
 
@@ -1646,7 +1648,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if (!$link) {
 
-        return 'Link n�o encontrado.';
+        return 'Link não encontrado.';
 
     }
 
@@ -1670,7 +1672,7 @@ function update_link_category($usuario, $slug, $categoryId)
 
     if (!$link) {
 
-        return 'Link n�o encontrado.';
+        return 'Link não encontrado.';
 
     }
 
@@ -1686,7 +1688,7 @@ function update_link_category($usuario, $slug, $categoryId)
 
         if (!$category) {
 
-            return 'Categoria inv�lida.';
+            return 'Categoria inválida.';
 
         }
 
@@ -1714,7 +1716,7 @@ function delete_link($usuario, $slug)
 
     if (!$link) {
 
-        return 'Link n�o encontrado.';
+        return 'Link não encontrado.';
 
     }
 
@@ -2068,7 +2070,7 @@ function admin_update_plan($admin, $userId, $plano, $status)
 
     if (!in_array($plano, $allowedPlans, true) || !in_array($status, $allowedStatus, true)) {
 
-        return 'Par�metros inv�lidos.';
+        return 'Parâmetros inválidos.';
 
     }
 

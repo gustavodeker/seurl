@@ -15,7 +15,7 @@
 - Login por e-mail/senha
 - Recuperacao de senha por token
 - Sessao unica por usuario
-- Links simples, com tracking, expiração e senha
+- Links simples, com tracking, expiraÃ§Ã£o e senha
 - QR Code por URL remota
 - Slug personalizada no premium
 - Categorias no premium

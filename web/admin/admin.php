@@ -9,7 +9,7 @@ if (is_post()) {
     if ($action === 'resend_confirmation') {
         $targetUser = find_user_by_id(input('usuario_id', ''));
         $error = resend_confirmation_for_user($targetUser, $admin['id']);
-        flash($error ? 'error' : 'success', $error ?: 'Confirmacao reenviada.');
+        flash($error ? 'error' : 'success', $error ?: 'Confirmação reenviada.');
         redirect_to('admin');
     }
 
@@ -43,12 +43,12 @@ $logs = admin_logs();
                 <table>
                     <thead>
                         <tr>
-                            <th>Usuario</th>
-                            <th>Nivel</th>
+                            <th>Usuário</th>
+                            <th>Nível</th>
                             <th>Plano</th>
                             <th>Status</th>
-                            <th>Confirmacao</th>
-                            <th>Acoes</th>
+                            <th>Confirmação</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -64,7 +64,7 @@ $logs = admin_logs();
                                         <input type="hidden" name="action" value="update_plan">
                                         <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
                                         <select name="plano">
-                                            <option value="gratis" <?= $usuario['plano'] === 'gratis' ? 'selected' : '' ?>>Gratis</option>
+                                            <option value="gratis" <?= $usuario['plano'] === 'gratis' ? 'selected' : '' ?>>Grátis</option>
                                             <option value="premium" <?= $usuario['plano'] === 'premium' ? 'selected' : '' ?>>Premium</option>
                                         </select>
                                         <select name="status_plano">
@@ -77,7 +77,7 @@ $logs = admin_logs();
                                         <form method="post" class="inline-form" style="margin-top:8px;">
                                             <input type="hidden" name="action" value="resend_confirmation">
                                             <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
-                                            <button type="submit" class="secondary">Reenviar confirmacao</button>
+                                            <button type="submit" class="secondary">Reenviar confirmação</button>
                                         </form>
                                     <?php endif; ?>
                                 </td>
@@ -95,9 +95,9 @@ $logs = admin_logs();
                     <thead>
                         <tr>
                             <th>Data</th>
-                            <th>Acao</th>
+                            <th>Ação</th>
                             <th>Entidade</th>
-                            <th>Usuario</th>
+                            <th>Usuário</th>
                             <th>Detalhes</th>
                         </tr>
                     </thead>

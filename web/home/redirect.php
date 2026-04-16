@@ -6,7 +6,7 @@ $link = $slug ? find_redirect_link($slug) : null;
 
 if (!$link) {
     http_response_code(404);
-    exit('URL n„o encontrada.');
+    exit('URL n√£o encontrada.');
 }
 
 if (!empty($link['expira_em']) && strtotime($link['expira_em']) < time()) {
@@ -22,7 +22,7 @@ if (!empty($link['senha_hash']) && !has_password_link_access($slug)) {
             register_click($link);
             redirect_absolute($link['urldestino']);
         }
-        $erro = 'Senha inv·lida.';
+        $erro = 'Senha inv√°lida.';
     }
     ?>
     <!DOCTYPE html>
@@ -56,4 +56,4 @@ if (!empty($link['senha_hash']) && !has_password_link_access($slug)) {
 }
 
 register_click($link);
-redirect_absolute($link['urldestino']);
+redirect_absolute($link['urldestino']);

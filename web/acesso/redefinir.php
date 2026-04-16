@@ -5,7 +5,7 @@ $token = query('token', '');
 $registro = $token ? active_token($token, 'recuperacao') : null;
 
 if (!$registro) {
-    flash('error', 'Token inv·lido ou expirado.');
+    flash('error', 'Token inv√°lido ou expirado.');
     redirect_to('login');
 }
 
@@ -14,9 +14,9 @@ if (is_post()) {
     $confirmar = input('confirmar_senha', '');
 
     if ($senha !== $confirmar) {
-        flash('error', 'As senhas n„o conferem.');
+        flash('error', 'As senhas n√£o conferem.');
     } elseif (!password_is_strong($senha)) {
-        flash('error', 'Senha deve ter ao menos 8 caracteres com letras e n˙meros.');
+        flash('error', 'Senha deve ter ao menos 8 caracteres com letras e n√∫meros.');
     } else {
         execute_sql('UPDATE usuarios SET senha_hash = ?, updated_at = ?, sessao_token = NULL WHERE id = ?', [password_hash($senha, PASSWORD_DEFAULT), current_datetime(), $registro['usuario_id']]);
         execute_sql('UPDATE tokens_email SET usado_em = ? WHERE id = ?', [current_datetime(), $registro['id']]);
@@ -59,4 +59,4 @@ $messages = consume_flash();
     </div>
 </main>
 </body>
-</html>
+</html>

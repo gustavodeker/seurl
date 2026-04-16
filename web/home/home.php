@@ -20,7 +20,7 @@ $messages = consume_flash();
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Seurl</title>
+    <title>Seurl - Encurtador de URL</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -28,15 +28,15 @@ $messages = consume_flash();
 <main class="main">
     <div class="container grid">
         <section class="hero grid grid-2">
-            <div>
-                <p class="muted">Plano anÙnimo: links simples ilimitados</p>
-                <h1>Encurtador com planos gr·tis e premium manual</h1>
-                <p>Cadastre-se para rastreamento, expiraÁ„o, senha, QR Code, dashboard e administraÁ„o manual de plano.</p>
+            <div class="hero-intro">
+                <p class="muted">Plano an√¥nimo: links simples ilimitados</p>
+                <h1>Encurtador de URL Seurl</h1>
+                <p>Encurte links longos gratuitamente e transforme URLs extensas em vers√µes curtas, r√°pidas e simples de compartilhar.</p>
                 <div class="actions">
                     <?php if ($usuario): ?>
                         <a class="button" href="index.php?page=dashboard">Abrir dashboard</a>
                     <?php else: ?>
-                        <a class="button" href="index.php?page=cadastro">Criar conta gr·tis</a>
+                        <a class="button" href="index.php?page=cadastro">Criar conta gr√°tis</a>
                         <a class="button secondary" href="index.php?page=login">Entrar</a>
                     <?php endif; ?>
                 </div>
@@ -49,26 +49,45 @@ $messages = consume_flash();
                 <form method="post" class="grid">
                     <div>
                         <label>URL de destino</label>
-                        <input type="url" name="url" required>
+                        <input type="url" name="url" placeholder="Digite ou cole a URL para encurtar" required>
                     </div>
                     <button type="submit">Encurtar</button>
                 </form>
                 <?php if ($linkGerado): ?>
-                    <p>Resultado</p>
-                    <p><a class="code" href="<?= e(build_short_url($linkGerado['url'])) ?>" target="_blank"><?= e(build_short_url($linkGerado['url'])) ?></a></p>
+                    <div style="margin-top:12px;">
+                        <p>Sua URL curta:</p>
+                        <p><a class="code" href="<?= e(build_short_url($linkGerado['url'])) ?>" target="_blank"><?= e(build_short_url($linkGerado['url'])) ?></a></p>
+                    </div>
                 <?php endif; ?>
             </div>
         </section>
 
         <section class="grid grid-3">
-            <div class="card"><p class="muted">Plano gr·tis</p><p>10 links com acompanhamento, expiraÁ„o, senha e QR Code.</p></div>
-            <div class="card"><p class="muted">Plano premium</p><p>Links rastre·veis ilimitados, categorias, slug customizada, ediÁ„o e mÈtricas extras.</p></div>
-            <div class="card"><p class="muted">Sess„o ˙nica</p><p>Novo login encerra a sess„o anterior do mesmo usu·rio.</p></div>
+            <div class="card"><p class="muted">Plano gr√°tis</p><p>10 links com acompanhamento, expira√ß√£o, senha e QR Code.</p></div>
+            <div class="card"><p class="muted">Plano premium</p><p>Links rastre√°veis ilimitados, categorias, slug customizada, edi√ß√£o e m√©tricas extras.</p></div>
+            <div class="card"><p class="muted">Sess√£o √∫nica</p><p>Novo login encerra a sess√£o anterior do mesmo usu√°rio.</p></div>
         </section>
 
-        <section class="panel grid grid-2">
-            <div class="card canvas-wrap"><canvas id="publicClicks"></canvas></div>
-            <div class="card canvas-wrap"><canvas id="publicLinks"></canvas></div>
+        <section class="panel grid grid-2 public-charts">
+            <div class="card">
+                <p>Cliques recentes</p>
+                <div class="canvas-wrap"><canvas id="publicClicks"></canvas></div>
+            </div>
+            <div class="card">
+                <p>Encurtamentos recentes</p>
+                <div class="canvas-wrap"><canvas id="publicLinks"></canvas></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="card">
+                <h3>O que √© um encurtador de URL?</h3>
+                <p>Um encurtador de URL converte links longos em vers√µes menores, mais limpas e f√°ceis de compartilhar.</p>
+                <h3>Quando usar links curtos?</h3>
+                <p>Campanhas digitais, redes sociais, WhatsApp, v√≠deos, QR Codes, e-mails e materiais impressos.</p>
+                <h3>Como funciona no Seurl?</h3>
+                <p>Usu√°rios an√¥nimos criam links simples. Contas gr√°tis e premium liberam recursos extras conforme o plano.</p>
+            </div>
         </section>
     </div>
 </main>
@@ -82,7 +101,14 @@ async function loadPublicCharts() {
         type: 'line',
         data: {
             labels: data.cc7.datas,
-            datasets: [{ label: 'Cliques', data: data.cc7.contagens, borderColor: '#b44c2f', backgroundColor: 'rgba(180,76,47,.18)', fill: true }]
+            datasets: [{
+                label: 'Cliques',
+                data: data.cc7.contagens,
+                borderColor: '#5A6230',
+                backgroundColor: 'rgba(90,98,48,0.18)',
+                fill: true,
+                tension: 0.25
+            }]
         },
         options: { responsive: true }
     });
@@ -91,7 +117,7 @@ async function loadPublicCharts() {
         type: 'bar',
         data: {
             labels: data.e7.datas,
-            datasets: [{ label: 'Links', data: data.e7.contagens, backgroundColor: '#1f7a47' }]
+            datasets: [{ label: 'Links', data: data.e7.contagens, backgroundColor: '#748268' }]
         },
         options: { responsive: true }
     });
@@ -99,4 +125,4 @@ async function loadPublicCharts() {
 loadPublicCharts();
 </script>
 </body>
-</html>
+</html>

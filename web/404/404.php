@@ -11,9 +11,9 @@
     <div class="container">
         <section class="panel">
             <h1>404</h1>
-            <p>P·gina n„o encontrada.</p>
+            <p>P√°gina n√£o encontrada.</p>
         </section>
     </div>
 </main>
 </body>
-</html>
+</html>

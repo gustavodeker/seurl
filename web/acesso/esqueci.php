@@ -7,7 +7,7 @@ if (is_post()) {
         send_password_reset_email($usuario);
         log_action('solicitar_reset', 'usuarios', $usuario['id'], null, $usuario['id']);
     }
-    flash('success', 'Se o e-mail existir, o link de recuperação foi enviado.');
+    flash('success', 'Se o e-mail existir, o link de recuperaÃ§Ã£o foi enviado.');
     redirect_to('login');
 }
 $messages = consume_flash();
@@ -39,4 +39,4 @@ $messages = consume_flash();
     </div>
 </main>
 </body>
-</html>
+</html>

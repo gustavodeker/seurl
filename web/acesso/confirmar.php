@@ -3,8 +3,8 @@ include __DIR__ . '/../../config/auth.php';
 
 $token = query('token', '');
 if (!$token || !confirm_user_email($token)) {
-    flash('error', 'Token de confirmaÁ„o inv·lido ou expirado.');
+    flash('error', 'Token de confirma√ß√£o inv√°lido ou expirado.');
 } else {
-    flash('success', 'E-mail confirmado. FaÁa login.');
+    flash('success', 'E-mail confirmado. Fa√ßa login.');
 }
-redirect_to('login');
+redirect_to('login');

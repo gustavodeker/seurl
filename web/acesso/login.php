@@ -44,7 +44,7 @@ $messages = consume_flash();
                 <button type="submit">Entrar</button>
             </form>
             <p><a href="index.php?page=esqueci">Recuperar senha</a></p>
-            <p><a href="index.php?page=reenviar-confirmacao">Reenviar confirmacao</a></p>
+            <p><a href="index.php?page=reenviar-confirmacao">Reenviar confirmação</a></p>
         </section>
     </div>
 </main>
