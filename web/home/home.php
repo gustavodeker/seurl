@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include __DIR__ . '/../../config/auth.php';
 
 $usuario = current_user();
@@ -25,21 +25,12 @@ $messages = consume_flash();
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
-<main class="main">
+<main class="main home-main">
     <div class="container grid">
-        <section class="hero grid grid-2">
+        <section class="hero">
             <div class="hero-intro">
-                <p class="muted">Plano anônimo: links simples ilimitados</p>
                 <h1>Encurtador de URL Seurl</h1>
                 <p>Encurte links longos gratuitamente e transforme URLs extensas em versões curtas, rápidas e simples de compartilhar.</p>
-                <div class="actions">
-                    <?php if ($usuario): ?>
-                        <a class="button" href="index.php?page=dashboard">Abrir dashboard</a>
-                    <?php else: ?>
-                        <a class="button" href="index.php?page=cadastro">Criar conta grátis</a>
-                        <a class="button secondary" href="index.php?page=login">Entrar</a>
-                    <?php endif; ?>
-                </div>
             </div>
             <div class="card">
                 <h2>Link simples</h2>
@@ -125,4 +116,5 @@ async function loadPublicCharts() {
 loadPublicCharts();
 </script>
 </body>
-</html>
+</html>
+

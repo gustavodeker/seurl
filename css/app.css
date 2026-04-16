@@ -144,3 +144,11 @@ th { background: #f5f6f1; }
     .menu li { flex: 1 1 auto; }
     .menu a { justify-content: center; }
 }
+
+.home-main .container .hero-intro,
+.home-main .container .card {
+    width: 100%;
+}
+.hero-intro h1, .hero-intro p{
+    text-align: center;
+}
