@@ -11,7 +11,66 @@ if (!$link) {
 
 if (!empty($link['expira_em']) && strtotime($link['expira_em']) < time()) {
     http_response_code(410);
-    exit('Link expirado.');
+    ?>
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Link expirado</title>
+    </head>
+    <body>
+    <?php include __DIR__ . '/../header.php'; ?>
+    <main class="main">
+        <div class="container">
+            <section class="panel" style="max-width: 520px; margin: 0 auto;">
+                <h1>Link expirado</h1>
+                <div class="flash error">Este link nao esta mais disponivel.</div>
+                <p>
+                    Redirecionando para a pagina inicial em
+                    <strong id="expired-countdown" data-seconds="5">00:05</strong>.
+                </p>
+            </section>
+        </div>
+    </main>
+    <script>
+        (function () {
+            var countdown = document.getElementById('expired-countdown');
+            if (!countdown) {
+                return;
+            }
+
+            var seconds = parseInt(countdown.getAttribute('data-seconds') || '5', 10);
+            var targetUrl = <?= json_encode(app_url('index.php?page=home')) ?>;
+            var timer = null;
+
+            function format(value) {
+                var minutes = Math.floor(value / 60);
+                var secs = value % 60;
+                return String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            }
+
+            function tick() {
+                if (seconds <= 0) {
+                    if (timer) {
+                        clearInterval(timer);
+                    }
+                    window.location.href = targetUrl;
+                    return;
+                }
+
+                countdown.textContent = format(seconds);
+                seconds -= 1;
+            }
+
+            tick();
+            timer = setInterval(tick, 1000);
+        })();
+    </script>
+    </body>
+    </html>
+    <?php
+    exit;
 }
 
 if (!empty($link['senha_hash']) && !has_password_link_access($slug)) {
