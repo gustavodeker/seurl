@@ -41,6 +41,7 @@ if (is_post()) {
                 'expira_em' => input('expira_em', ''),
                 'categoria_id' => input('categoria_id', ''),
                 'categoria_nova' => input('categoria_nova', ''),
+                'gerar_qrcode' => input('gerar_qrcode', '0'),
                 'tracking_ativo' => $tipoSelecionado === 'com_acompanhamento' ? '1' : '0',
             ], $usuario);
         }
@@ -129,20 +130,54 @@ $messages = consume_flash();
                             >
                         </div>
                     <?php endif; ?>
+                    <?php if (plan_can('qrcode', $usuario)): ?>
+                        <div class="form-row mode-advanced">
+                            <label>Gerar QR Code</label>
+                            <?php $gerarQrcode = input('gerar_qrcode', '0'); ?>
+                            <select name="gerar_qrcode" id="gerar_qrcode">
+                                <option value="0" <?= $gerarQrcode !== '1' ? 'selected' : '' ?>>Não</option>
+                                <option value="1" <?= $gerarQrcode === '1' ? 'selected' : '' ?>>Sim</option>
+                            </select>
+                        </div>
+                    <?php endif; ?>
                     <div class="form-actions">
                         <button type="submit" id="submit_link">Encurtar</button>
                     </div>
                 </form>
-                <?php if ($linkGerado): ?>
-                    <div style="margin-top:12px;">
-                        <p>Sua URL curta:</p>
-                        <p><a class="code" href="<?= e(build_short_url($linkGerado['url'])) ?>" target="_blank"><?= e(build_short_url($linkGerado['url'])) ?></a></p>
-                    </div>
-                <?php endif; ?>
             </div>
         </section>
     </div>
 </main>
+<?php if ($linkGerado): ?>
+    <div class="result-modal-overlay" id="result-modal-overlay" aria-hidden="false">
+        <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
+            <button type="button" class="result-modal-close" id="result-modal-close" aria-label="Fechar">&times;</button>
+            <h3 id="result-modal-title">Link encurtado</h3>
+            <div class="result-link-actions">
+                <a class="code" href="<?= e(build_short_url($linkGerado['url'])) ?>" target="_blank"><?= e(build_short_url($linkGerado['url'])) ?></a>
+                <button type="button" class="result-mini-btn" id="copy-short-link" data-copy-text="<?= e(build_short_url($linkGerado['url'])) ?>">Copiar</button>
+            </div>
+            <?php if (!empty($linkGerado['qr_code_url'])): ?>
+                <div class="result-qr">
+                    <img
+                        src="<?= e($linkGerado['qr_code_url']) ?>"
+                        alt="QR Code do link curto"
+                        loading="lazy"
+                        width="220"
+                        height="220"
+                    >
+                    <button
+                        type="button"
+                        class="result-mini-btn"
+                        id="download-qr"
+                        data-download-url="<?= e($linkGerado['qr_code_url']) ?>"
+                        data-filename="qrcode-<?= e($linkGerado['url']) ?>.png"
+                    >Download QR Code</button>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+<?php endif; ?>
 <script>
 (function () {
     const tipo = document.getElementById('tipo_link');
@@ -203,6 +238,79 @@ $messages = consume_flash();
     if (categoriaSelect) {
         categoriaSelect.addEventListener('change', updateCategoriaInput);
     }
+
+    function initResultModal() {
+        const overlay = document.getElementById('result-modal-overlay');
+        if (!overlay) {
+            return;
+        }
+
+        const closeButton = document.getElementById('result-modal-close');
+        const closeModal = function () {
+            overlay.remove();
+            document.body.style.overflow = '';
+        };
+
+        document.body.style.overflow = 'hidden';
+
+        if (closeButton) {
+            closeButton.addEventListener('click', closeModal);
+        }
+
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay) {
+                closeModal();
+            }
+        });
+
+        const copyButton = document.getElementById('copy-short-link');
+        if (copyButton) {
+            copyButton.addEventListener('click', async function () {
+                const text = copyButton.getAttribute('data-copy-text') || '';
+                if (!text) {
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copyButton.textContent = 'Copiado!';
+                    setTimeout(function () { copyButton.textContent = 'Copiar'; }, 1200);
+                } catch (error) {
+                    copyButton.textContent = 'Falhou';
+                    setTimeout(function () { copyButton.textContent = 'Copiar'; }, 1200);
+                }
+            });
+        }
+
+        const downloadButton = document.getElementById('download-qr');
+        if (downloadButton) {
+            downloadButton.addEventListener('click', async function () {
+                const url = downloadButton.getAttribute('data-download-url') || '';
+                const filename = downloadButton.getAttribute('data-filename') || 'qrcode.png';
+                if (!url) {
+                    return;
+                }
+                try {
+                    const response = await fetch(url, { mode: 'cors' });
+                    if (!response.ok) {
+                        throw new Error('download_error');
+                    }
+                    const blob = await response.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(blobUrl);
+                } catch (error) {
+                    window.open(url, '_blank', 'noopener');
+                }
+            });
+        }
+    }
+
+    initResultModal();
 })();
 </script>
 </body>

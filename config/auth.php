@@ -1296,6 +1296,7 @@ function create_link($payload, $usuario = null)
 
     $categoryId = trim($payload['categoria_id'] ?? '');
     $newCategoryName = trim($payload['categoria_nova'] ?? '');
+    $generateQrCode = (($payload['gerar_qrcode'] ?? '0') === '1');
 
     $tracking = !empty($payload['tracking_ativo']);
 
@@ -1333,6 +1334,7 @@ function create_link($payload, $usuario = null)
 
         $categoryId = '';
         $newCategoryName = '';
+        $generateQrCode = false;
 
     }
 
@@ -1373,6 +1375,14 @@ function create_link($payload, $usuario = null)
     if (($categoryId !== '' || $newCategoryName !== '') && !plan_can('categories', $usuario)) {
 
         return [null, 'Plano atual não permite categorias.'];
+
+    }
+
+
+
+    if ($generateQrCode && !plan_can('qrcode', $usuario)) {
+
+        return [null, 'Plano atual não permite QR Code.'];
 
     }
 
@@ -1476,7 +1486,7 @@ function create_link($payload, $usuario = null)
 
     $tipo = $tracking ? 'rastreavel' : 'simples';
 
-    $qrCode = plan_can('qrcode', $usuario) ? build_qr_code_url($slug) : null;
+    $qrCode = $generateQrCode ? build_qr_code_url($slug) : null;
 
 
 
@@ -1538,7 +1548,7 @@ function create_link($payload, $usuario = null)
 
 
 
-    log_action('criar_link', 'urls', $slug, ['tracking_ativo' => $tracking, 'plano' => $plan], $usuarioId);
+    log_action('criar_link', 'urls', $slug, ['tracking_ativo' => $tracking, 'gerar_qrcode' => $generateQrCode, 'plano' => $plan], $usuarioId);
 
     return [fetch_one('SELECT * FROM urls WHERE url = ? LIMIT 1', [$slug]), null];
 

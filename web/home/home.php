@@ -49,12 +49,6 @@ $messages = consume_flash();
                     </div>
                     <button type="submit">Encurtar</button>
                 </form>
-                <?php if ($linkGerado): ?>
-                    <div style="margin-top:12px;">
-                        <p>Sua URL curta:</p>
-                        <p><a class="code" href="<?= e(build_short_url($linkGerado['url'])) ?>" target="_blank"><?= e(build_short_url($linkGerado['url'])) ?></a></p>
-                    </div>
-                <?php endif; ?>
             </div>
         </section>
 
@@ -136,6 +130,18 @@ $messages = consume_flash();
         </section>
     </div>
 </main>
+<?php if ($linkGerado): ?>
+    <div class="result-modal-overlay" id="result-modal-overlay" aria-hidden="false">
+        <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
+            <button type="button" class="result-modal-close" id="result-modal-close" aria-label="Fechar">&times;</button>
+            <h3 id="result-modal-title">Link encurtado</h3>
+            <div class="result-link-actions">
+                <a class="code" href="<?= e(build_short_url($linkGerado['url'])) ?>" target="_blank"><?= e(build_short_url($linkGerado['url'])) ?></a>
+                <button type="button" class="result-mini-btn" id="copy-short-link" data-copy-text="<?= e(build_short_url($linkGerado['url'])) ?>">Copiar</button>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
 <script>
 async function loadPublicCharts() {
     const response = await fetch('web/home/charts_data.php');
@@ -168,6 +174,47 @@ async function loadPublicCharts() {
     });
 }
 loadPublicCharts();
+
+function initResultModal() {
+    const overlay = document.getElementById('result-modal-overlay');
+    if (!overlay) return;
+
+    const closeButton = document.getElementById('result-modal-close');
+    const closeModal = function () {
+        overlay.remove();
+        document.body.style.overflow = '';
+    };
+
+    document.body.style.overflow = 'hidden';
+
+    if (closeButton) {
+        closeButton.addEventListener('click', closeModal);
+    }
+
+    overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) {
+            closeModal();
+        }
+    });
+
+    const copyButton = document.getElementById('copy-short-link');
+    if (copyButton) {
+        copyButton.addEventListener('click', async function () {
+            const text = copyButton.getAttribute('data-copy-text') || '';
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                copyButton.textContent = 'Copiado!';
+                setTimeout(function () { copyButton.textContent = 'Copiar'; }, 1200);
+            } catch (error) {
+                copyButton.textContent = 'Falhou';
+                setTimeout(function () { copyButton.textContent = 'Copiar'; }, 1200);
+            }
+        });
+    }
+}
+
+initResultModal();
 </script>
 </body>
 </html>
