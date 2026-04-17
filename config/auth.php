@@ -26,6 +26,11 @@ const TRACKING_FREE_LIMIT = 10;
 const PASSWORD_LINK_MAX_ATTEMPTS = 5;
 const PASSWORD_LINK_LOCK_SECONDS = 60;
 const URL_DESTINO_MAX_LENGTH = 2048;
+const PASSWORD_LINK_MIN_LENGTH = 4;
+const PASSWORD_LINK_MAX_LENGTH = 20;
+const CATEGORY_NAME_MIN_LENGTH = 4;
+const CATEGORY_NAME_MAX_LENGTH = 20;
+const LINK_EXPIRES_MIN_SECONDS = 180;
 
 
 
@@ -1193,6 +1198,21 @@ function validate_slug($slug)
 
 
 
+function is_alphanumeric_between($value, $minLength, $maxLength)
+
+{
+
+    $length = mb_strlen((string) $value);
+    if ($length < $minLength || $length > $maxLength) {
+        return false;
+    }
+
+    return (bool) preg_match('/^[A-Za-z0-9]+$/', (string) $value);
+
+}
+
+
+
 function slug_exists($slug)
 
 {
@@ -1297,7 +1317,9 @@ function create_link($payload, $usuario = null)
 
     $categoryId = trim($payload['categoria_id'] ?? '');
     $newCategoryName = trim($payload['categoria_nova'] ?? '');
-    $generateQrCode = (($payload['gerar_qrcode'] ?? '0') === '1');
+    $inputType = trim((string) ($payload['tipo_link'] ?? ($usuario ? 'sem_acompanhamento' : 'anonimo')));
+    $generateQrCodeRaw = trim((string) ($payload['gerar_qrcode'] ?? '0'));
+    $generateQrCode = ($generateQrCodeRaw === '1');
 
     $tracking = !empty($payload['tracking_ativo']);
 
@@ -1307,7 +1329,7 @@ function create_link($payload, $usuario = null)
 
     if ($destino === '' || mb_strlen($destino) > URL_DESTINO_MAX_LENGTH || !filter_var($destino, FILTER_VALIDATE_URL)) {
 
-        return [null, 'URL inválida.'];
+        return [null, 'URL inválida. Use uma URL válida com até 2048 caracteres.'];
 
     }
 
@@ -1335,8 +1357,26 @@ function create_link($payload, $usuario = null)
 
         $categoryId = '';
         $newCategoryName = '';
+        $generateQrCodeRaw = '0';
         $generateQrCode = false;
+        $inputType = 'anonimo';
 
+    }
+
+    if (!in_array($inputType, ['anonimo', 'sem_acompanhamento', 'com_acompanhamento'], true)) {
+
+        return [null, 'Tipo inválido. Valores aceitos: anônimo, sem acompanhamento ou com acompanhamento.'];
+
+    }
+
+    if (!in_array($generateQrCodeRaw, ['0', '1'], true)) {
+
+        return [null, 'Opção de QR Code inválida. Valores aceitos: Sim ou Não.'];
+
+    }
+
+    if ($usuario) {
+        $tracking = ($inputType === 'com_acompanhamento');
     }
 
 
@@ -1381,9 +1421,46 @@ function create_link($payload, $usuario = null)
 
 
 
+    
+
     if ($generateQrCode && !plan_can('qrcode', $usuario)) {
 
         return [null, 'Plano atual não permite QR Code.'];
+
+    }
+
+
+
+    if ($password !== '' && !is_alphanumeric_between($password, PASSWORD_LINK_MIN_LENGTH, PASSWORD_LINK_MAX_LENGTH)) {
+
+        return [null, 'Senha do link deve ser alfanumérica entre 4 e 20 caracteres.'];
+
+    }
+
+
+
+    $expiresDateTime = null;
+    if ($expiresAt !== '') {
+
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $expiresAt)) {
+
+            return [null, 'Data de expiração inválida.'];
+
+        }
+
+        $expiresDateTime = DateTime::createFromFormat('Y-m-d\TH:i', $expiresAt);
+        $dateErrors = DateTime::getLastErrors();
+        if (!$expiresDateTime || !empty($dateErrors['warning_count']) || !empty($dateErrors['error_count'])) {
+
+            return [null, 'Data de expiração inválida.'];
+
+        }
+
+        if ($expiresDateTime->getTimestamp() < (time() + LINK_EXPIRES_MIN_SECONDS)) {
+
+            return [null, 'Expiração deve ser de no mínimo 3 minutos a partir de agora.'];
+
+        }
 
     }
 
@@ -1399,7 +1476,7 @@ function create_link($payload, $usuario = null)
 
         if (!validate_slug($customSlug)) {
 
-            return [null, 'Slug inválida.'];
+            return [null, 'Slug inválida. Use de 3 a 40 caracteres com letras, números, traço (-) e underline (_).'];
 
         }
 
@@ -1435,6 +1512,12 @@ function create_link($payload, $usuario = null)
 
         }
 
+        if (!is_alphanumeric_between($newCategoryName, CATEGORY_NAME_MIN_LENGTH, CATEGORY_NAME_MAX_LENGTH)) {
+
+            return [null, 'Nova categoria deve ser alfanumérica entre 4 e 20 caracteres.'];
+
+        }
+
         $existingCategory = fetch_one('SELECT * FROM categorias WHERE usuario_id = ? AND nome = ? LIMIT 1', [$usuario['id'], $newCategoryName]);
 
         if ($existingCategory) {
@@ -1461,7 +1544,7 @@ function create_link($payload, $usuario = null)
 
         if (!$category) {
 
-            return [null, 'Categoria inválida.'];
+            return [null, 'Categoria inválida. Selecione uma categoria existente ou crie uma nova alfanumérica (4 a 20 caracteres).'];
 
         }
 
@@ -1479,13 +1562,13 @@ function create_link($payload, $usuario = null)
 
     $senhaHash = $password !== '' ? password_hash($password, PASSWORD_DEFAULT) : null;
 
-    $expireSql = $expiresAt !== '' ? date('Y-m-d H:i:s', strtotime($expiresAt)) : null;
+    $expireSql = $expiresDateTime ? $expiresDateTime->format('Y-m-d H:i:s') : null;
 
     $usuarioId = $usuario['id'] ?? null;
 
     $nome = $usuario['nome'] ?? 'Anônimo';
 
-    $tipo = $tracking ? 'rastreavel' : 'simples';
+    $tipo = $inputType;
 
     $qrCode = $generateQrCode ? build_qr_code_url($slug) : null;
 
@@ -1681,7 +1764,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if ($destino === '' || mb_strlen($destino) > URL_DESTINO_MAX_LENGTH || !filter_var($destino, FILTER_VALIDATE_URL)) {
 
-        return 'URL inválida.';
+        return 'URL inválida. Use uma URL válida com até 2048 caracteres.';
 
     }
 

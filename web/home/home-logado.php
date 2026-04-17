@@ -22,28 +22,30 @@ if (!in_array($tipoSelecionado, $tiposPermitidos, true)) {
 if (is_post()) {
     $tipoSelecionado = input('tipo_link', 'anonimo');
     if (!in_array($tipoSelecionado, $tiposPermitidos, true)) {
-        $tipoSelecionado = 'anonimo';
-    }
-
-    if ($tipoSelecionado === 'anonimo') {
-        [$linkGerado, $error] = create_link([
-            'urldestino' => input('urldestino', ''),
-        ], null);
+        $error = 'Tipo inválido.';
+        $linkGerado = null;
     } else {
-        if ($tipoSelecionado === 'com_acompanhamento' && $trackingLimitReached) {
-            $error = 'Limite do plano grátis atingido para links com acompanhamento.';
-            $linkGerado = null;
-        } else {
+        if ($tipoSelecionado === 'anonimo') {
             [$linkGerado, $error] = create_link([
                 'urldestino' => input('urldestino', ''),
-                'slug' => input('slug', ''),
-                'senha_link' => input('senha_link', ''),
-                'expira_em' => input('expira_em', ''),
-                'categoria_id' => input('categoria_id', ''),
-                'categoria_nova' => input('categoria_nova', ''),
-                'gerar_qrcode' => input('gerar_qrcode', '0'),
-                'tracking_ativo' => $tipoSelecionado === 'com_acompanhamento' ? '1' : '0',
-            ], $usuario);
+            ], null);
+        } else {
+            if ($tipoSelecionado === 'com_acompanhamento' && $trackingLimitReached) {
+                $error = 'Limite do plano grátis atingido para links com acompanhamento.';
+                $linkGerado = null;
+            } else {
+                [$linkGerado, $error] = create_link([
+                    'urldestino' => input('urldestino', ''),
+                    'tipo_link' => $tipoSelecionado,
+                    'slug' => input('slug', ''),
+                    'senha_link' => input('senha_link', ''),
+                    'expira_em' => input('expira_em', ''),
+                    'categoria_id' => input('categoria_id', ''),
+                    'categoria_nova' => input('categoria_nova', ''),
+                    'gerar_qrcode' => input('gerar_qrcode', '0'),
+                    'tracking_ativo' => $tipoSelecionado === 'com_acompanhamento' ? '1' : '0',
+                ], $usuario);
+            }
         }
     }
 
@@ -55,6 +57,7 @@ if (is_post()) {
 }
 
 $messages = consume_flash();
+$minExpirationInput = date('Y-m-d\TH:i', time() + LINK_EXPIRES_MIN_SECONDS);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -92,19 +95,19 @@ $messages = consume_flash();
                     <?php if (plan_can('custom_slug', $usuario)): ?>
                         <div class="form-row mode-advanced">
                             <label>Slug personalizada</label>
-                            <input type="text" name="slug" placeholder="minha-url" value="<?= e(input('slug', '')) ?>">
+                            <input type="text" name="slug" placeholder="minha-url" value="<?= e(input('slug', '')) ?>" minlength="3" maxlength="40" pattern="[A-Za-z0-9_-]{3,40}" title="Use apenas letras, números, traço e underline.">
                         </div>
                     <?php endif; ?>
                     <?php if (plan_can('password', $usuario)): ?>
                         <div class="form-row mode-advanced">
                             <label>Senha no link</label>
-                            <input type="text" name="senha_link" placeholder="Opcional" value="<?= e(input('senha_link', '')) ?>">
+                            <input type="password" name="senha_link" placeholder="Opcional" value="<?= e(input('senha_link', '')) ?>" minlength="4" maxlength="20" pattern="[A-Za-z0-9]{4,20}" title="Use apenas letras e números (4 a 20 caracteres).">
                         </div>
                     <?php endif; ?>
                     <?php if (plan_can('expiration', $usuario)): ?>
                         <div class="form-row mode-advanced">
                             <label>Expira em</label>
-                            <input type="datetime-local" name="expira_em" value="<?= e(input('expira_em', '')) ?>">
+                            <input type="datetime-local" name="expira_em" min="<?= e($minExpirationInput) ?>" step="60" value="<?= e(input('expira_em', '')) ?>">
                         </div>
                     <?php endif; ?>
                     <?php if (plan_can('categories', $usuario)): ?>
@@ -126,6 +129,10 @@ $messages = consume_flash();
                                 name="categoria_nova"
                                 id="categoria_nova"
                                 placeholder="Digite uma nova categoria"
+                                minlength="4"
+                                maxlength="20"
+                                pattern="[A-Za-z0-9]{4,20}"
+                                title="Use apenas letras e números (4 a 20 caracteres)."
                                 value="<?= e(input('categoria_nova', '')) ?>"
                             >
                         </div>
