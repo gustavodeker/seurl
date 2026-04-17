@@ -1295,6 +1295,7 @@ function create_link($payload, $usuario = null)
     $expiresAt = trim($payload['expira_em'] ?? '');
 
     $categoryId = trim($payload['categoria_id'] ?? '');
+    $newCategoryName = trim($payload['categoria_nova'] ?? '');
 
     $tracking = !empty($payload['tracking_ativo']);
 
@@ -1331,6 +1332,7 @@ function create_link($payload, $usuario = null)
         $expiresAt = '';
 
         $categoryId = '';
+        $newCategoryName = '';
 
     }
 
@@ -1368,7 +1370,7 @@ function create_link($payload, $usuario = null)
 
 
 
-    if ($categoryId !== '' && !plan_can('categories', $usuario)) {
+    if (($categoryId !== '' || $newCategoryName !== '') && !plan_can('categories', $usuario)) {
 
         return [null, 'Plano atual não permite categorias.'];
 
@@ -1414,7 +1416,35 @@ function create_link($payload, $usuario = null)
 
     $categoryName = 'Sem categoria';
 
-    if ($categoryId !== '') {
+    if ($categoryId === '__nova__') {
+
+        if ($newCategoryName === '') {
+
+            return [null, 'Informe o nome da nova categoria.'];
+
+        }
+
+        $existingCategory = fetch_one('SELECT * FROM categorias WHERE usuario_id = ? AND nome = ? LIMIT 1', [$usuario['id'], $newCategoryName]);
+
+        if ($existingCategory) {
+
+            $category = $existingCategory;
+
+        } else {
+
+            $newCategoryId = uuid_v4();
+
+            execute_sql('INSERT INTO categorias (id, usuario_id, nome, created_at) VALUES (?, ?, ?, ?)', [$newCategoryId, $usuario['id'], $newCategoryName, current_datetime()]);
+
+            $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$newCategoryId, $usuario['id']]);
+
+            log_action('criar_categoria', 'categorias', $newCategoryId, ['nome' => $newCategoryName], $usuario['id']);
+
+        }
+
+        $categoryName = $category['nome'];
+
+    } elseif ($categoryId !== '') {
 
         $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$categoryId, $usuario['id']]);
 

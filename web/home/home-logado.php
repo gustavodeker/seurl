@@ -13,11 +13,15 @@ $categorias = list_user_categories($usuario['id']);
 $plan = current_plan($usuario);
 $trackedCount = tracked_links_count($usuario['id']);
 $trackingLimitReached = ($plan === 'gratis' && $trackedCount >= TRACKING_FREE_LIMIT);
-$tipoSelecionado = 'anonimo';
+$tiposPermitidos = ['anonimo', 'sem_acompanhamento', 'com_acompanhamento'];
+$tipoSelecionado = query('tipo_link', 'anonimo');
+if (!in_array($tipoSelecionado, $tiposPermitidos, true)) {
+    $tipoSelecionado = 'anonimo';
+}
 
 if (is_post()) {
     $tipoSelecionado = input('tipo_link', 'anonimo');
-    if (!in_array($tipoSelecionado, ['anonimo', 'sem_acompanhamento', 'com_acompanhamento'], true)) {
+    if (!in_array($tipoSelecionado, $tiposPermitidos, true)) {
         $tipoSelecionado = 'anonimo';
     }
 
@@ -36,6 +40,7 @@ if (is_post()) {
                 'senha_link' => input('senha_link', ''),
                 'expira_em' => input('expira_em', ''),
                 'categoria_id' => input('categoria_id', ''),
+                'categoria_nova' => input('categoria_nova', ''),
                 'tracking_ativo' => $tipoSelecionado === 'com_acompanhamento' ? '1' : '0',
             ], $usuario);
         }
@@ -104,12 +109,24 @@ $messages = consume_flash();
                     <?php if (plan_can('categories', $usuario)): ?>
                         <div class="form-row mode-advanced">
                             <label>Categoria</label>
-                            <select name="categoria_id">
+                            <?php $selectedCategoria = input('categoria_id', ''); ?>
+                            <select name="categoria_id" id="categoria_id">
                                 <option value="">Sem categoria</option>
+                                <option value="__nova__" <?= $selectedCategoria === '__nova__' ? 'selected' : '' ?>>+ Nova categoria</option>
                                 <?php foreach ($categorias as $categoria): ?>
-                                    <option value="<?= e($categoria['id']) ?>" <?= input('categoria_id', '') === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                                    <option value="<?= e($categoria['id']) ?>" <?= $selectedCategoria === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
                                 <?php endforeach; ?>
                             </select>
+                        </div>
+                        <div class="form-row mode-advanced" id="categoria_nova_row" style="display:none;">
+                            <label>Nova categoria</label>
+                            <input
+                                type="text"
+                                name="categoria_nova"
+                                id="categoria_nova"
+                                placeholder="Digite uma nova categoria"
+                                value="<?= e(input('categoria_nova', '')) ?>"
+                            >
                         </div>
                     <?php endif; ?>
                     <div class="form-actions">
@@ -130,8 +147,23 @@ $messages = consume_flash();
 (function () {
     const tipo = document.getElementById('tipo_link');
     const submit = document.getElementById('submit_link');
+    const categoriaSelect = document.getElementById('categoria_id');
+    const categoriaNova = document.getElementById('categoria_nova');
+    const categoriaNovaRow = document.getElementById('categoria_nova_row');
     const advancedRows = Array.from(document.querySelectorAll('.mode-advanced'));
-    if (!tipo || !submit) return;
+    if (!tipo || !submit) {
+        return;
+    }
+
+    function syncTipoToUrl() {
+        const url = new URL(window.location.href);
+        if (tipo.value === 'anonimo') {
+            url.searchParams.delete('tipo_link');
+        } else {
+            url.searchParams.set('tipo_link', tipo.value);
+        }
+        window.history.replaceState({}, '', url.toString());
+    }
 
     function updateFormMode() {
         const isAnonimo = tipo.value === 'anonimo';
@@ -139,10 +171,38 @@ $messages = consume_flash();
             row.style.display = isAnonimo ? 'none' : '';
         });
         submit.textContent = isAnonimo ? 'Encurtar' : 'Salvar link';
+        if (isAnonimo && categoriaNova && categoriaNovaRow) {
+            categoriaNova.required = false;
+            categoriaNovaRow.style.display = 'none';
+        }
+    }
+
+    function updateCategoriaInput() {
+        if (!categoriaSelect || !categoriaNova || !categoriaNovaRow) {
+            return;
+        }
+
+        const isNova = tipo.value !== 'anonimo' && categoriaSelect.value === '__nova__';
+        categoriaNovaRow.style.display = isNova ? '' : 'none';
+        categoriaNova.required = isNova;
+        if (!isNova) {
+            categoriaNova.value = '';
+        }
     }
 
     updateFormMode();
-    tipo.addEventListener('change', updateFormMode);
+    updateCategoriaInput();
+    syncTipoToUrl();
+
+    tipo.addEventListener('change', function () {
+        updateFormMode();
+        updateCategoriaInput();
+        syncTipoToUrl();
+    });
+
+    if (categoriaSelect) {
+        categoriaSelect.addEventListener('change', updateCategoriaInput);
+    }
 })();
 </script>
 </body>
