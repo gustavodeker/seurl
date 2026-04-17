@@ -655,7 +655,7 @@ function resend_confirmation_for_user($usuario, $actorId = null)
 
     if (!$usuario) {
 
-        return 'Usuario nao encontrado.';
+        return 'Usuário não encontrado.';
 
     }
 
@@ -671,7 +671,7 @@ function resend_confirmation_for_user($usuario, $actorId = null)
 
     if (!send_confirmation_email($usuario)) {
 
-        return 'Falha ao reenviar e-mail de confirmacao.';
+        return 'Falha ao reenviar e-mail de confirmação.';
 
     }
 

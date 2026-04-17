@@ -31,7 +31,7 @@ if (is_post()) {
         ], null);
     } else {
         if ($tipoSelecionado === 'com_acompanhamento' && $trackingLimitReached) {
-            $error = 'Limite do plano gratis atingido para links com acompanhamento.';
+            $error = 'Limite do plano grátis atingido para links com acompanhamento.';
             $linkGerado = null;
         } else {
             [$linkGerado, $error] = create_link([
@@ -77,13 +77,13 @@ $messages = consume_flash();
                     <div class="form-row">
                         <label>Tipo</label>
                         <select name="tipo_link" id="tipo_link">
-                            <option value="anonimo" <?= $tipoSelecionado === 'anonimo' ? 'selected' : '' ?>>Anonimo</option>
+                            <option value="anonimo" <?= $tipoSelecionado === 'anonimo' ? 'selected' : '' ?>>Anônimo</option>
                             <option value="sem_acompanhamento" <?= $tipoSelecionado === 'sem_acompanhamento' ? 'selected' : '' ?>>Sem acompanhamento</option>
                             <option value="com_acompanhamento" <?= $tipoSelecionado === 'com_acompanhamento' ? 'selected' : '' ?> <?= $trackingLimitReached ? 'disabled' : '' ?>>Com acompanhamento</option>
                         </select>
                     </div>
                     <?php if ($trackingLimitReached): ?>
-                        <p class="form-help">Limite de links com acompanhamento atingido no plano gratis.</p>
+                        <p class="form-help">Limite de links com acompanhamento atingido no plano grátis.</p>
                     <?php endif; ?>
                     <div class="form-row">
                         <label>URL destino</label>

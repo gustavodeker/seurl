@@ -25,9 +25,9 @@ if (!empty($link['expira_em']) && strtotime($link['expira_em']) < time()) {
         <div class="container">
             <section class="panel" style="max-width: 520px; margin: 0 auto;">
                 <h1>Link expirado</h1>
-                <div class="flash error">Este link nao esta mais disponivel.</div>
+                <div class="flash error">Este link não está mais disponível.</div>
                 <p>
-                    Redirecionando para a pagina inicial em
+                    Redirecionando para a página inicial em
                     <strong id="expired-countdown" data-seconds="5">00:05</strong>.
                 </p>
             </section>
