@@ -45,7 +45,7 @@ $messages = consume_flash();
                 <form method="post" class="grid">
                     <div>
                         <label>URL de destino</label>
-                        <input type="url" name="url" placeholder="Digite ou cole a URL para encurtar" required>
+                        <input type="url" name="url" placeholder="Digite ou cole a URL para encurtar" maxlength="2048" required>
                     </div>
                     <button type="submit">Encurtar</button>
                 </form>

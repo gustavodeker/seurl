@@ -174,7 +174,7 @@ $summary = dashboard_summary($usuario, $filters);
                                         <form method="post" class="inline-form" style="margin-top:8px;">
                                             <input type="hidden" name="action" value="edit_link">
                                             <input type="hidden" name="slug_alvo" value="<?= e($link['url']) ?>">
-                                            <input type="url" name="novo_destino" placeholder="Novo destino" required>
+                                            <input type="url" name="novo_destino" placeholder="Novo destino" maxlength="2048" required>
                                             <button type="submit" class="secondary">Editar</button>
                                         </form>
                                     <?php endif; ?>

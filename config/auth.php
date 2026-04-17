@@ -25,6 +25,7 @@ const RESEND_FROM = 'Seurl <no-reply@dataleave.com.br>';
 const TRACKING_FREE_LIMIT = 10;
 const PASSWORD_LINK_MAX_ATTEMPTS = 5;
 const PASSWORD_LINK_LOCK_SECONDS = 60;
+const URL_DESTINO_MAX_LENGTH = 2048;
 
 
 
@@ -1304,7 +1305,7 @@ function create_link($payload, $usuario = null)
 
 
 
-    if (!filter_var($destino, FILTER_VALIDATE_URL)) {
+    if ($destino === '' || mb_strlen($destino) > URL_DESTINO_MAX_LENGTH || !filter_var($destino, FILTER_VALIDATE_URL)) {
 
         return [null, 'URL inválida.'];
 
@@ -1678,7 +1679,7 @@ function update_link_destination($usuario, $slug, $destino)
 
 
 
-    if (!filter_var($destino, FILTER_VALIDATE_URL)) {
+    if ($destino === '' || mb_strlen($destino) > URL_DESTINO_MAX_LENGTH || !filter_var($destino, FILTER_VALIDATE_URL)) {
 
         return 'URL inválida.';
 

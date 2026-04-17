@@ -87,7 +87,7 @@ $messages = consume_flash();
                     <?php endif; ?>
                     <div class="form-row">
                         <label>URL destino</label>
-                        <input type="url" name="urldestino" placeholder="https://exemplo.com" value="<?= e(input('urldestino', '')) ?>" required>
+                        <input type="url" name="urldestino" placeholder="https://exemplo.com" value="<?= e(input('urldestino', '')) ?>" maxlength="2048" required>
                     </div>
                     <?php if (plan_can('custom_slug', $usuario)): ?>
                         <div class="form-row mode-advanced">
