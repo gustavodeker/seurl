@@ -23,6 +23,8 @@ const RESEND_API_KEY = 're_cw4nD2fb_FFDcC9QZRP3117wmPe5QTtkA';
 const RESEND_FROM = 'Seurl <no-reply@dataleave.com.br>';
 
 const TRACKING_FREE_LIMIT = 10;
+const PASSWORD_LINK_MAX_ATTEMPTS = 5;
+const PASSWORD_LINK_LOCK_SECONDS = 60;
 
 
 
@@ -1736,6 +1738,7 @@ function authorize_password_link($slug)
 
 {
 
+    reset_password_link_attempts($slug);
     $_SESSION['link_access'][$slug] = true;
 
 }
@@ -1747,6 +1750,98 @@ function has_password_link_access($slug)
 {
 
     return !empty($_SESSION['link_access'][$slug]);
+
+}
+
+
+
+function password_link_attempt_state($slug)
+
+{
+
+    if (!isset($_SESSION['link_password_attempts']) || !is_array($_SESSION['link_password_attempts'])) {
+        $_SESSION['link_password_attempts'] = [];
+    }
+
+    $state = $_SESSION['link_password_attempts'][$slug] ?? ['fails' => 0, 'blocked_until' => 0];
+
+    if ((int) $state['blocked_until'] > 0 && (int) $state['blocked_until'] <= time()) {
+        $state = ['fails' => 0, 'blocked_until' => 0];
+        $_SESSION['link_password_attempts'][$slug] = $state;
+    }
+
+    return $state;
+
+}
+
+
+
+function reset_password_link_attempts($slug)
+
+{
+
+    if (!isset($_SESSION['link_password_attempts']) || !is_array($_SESSION['link_password_attempts'])) {
+        return;
+    }
+
+    unset($_SESSION['link_password_attempts'][$slug]);
+
+}
+
+
+
+function register_password_link_failure($slug)
+
+{
+
+    $state = password_link_attempt_state($slug);
+
+    if ((int) $state['blocked_until'] > time()) {
+        return;
+    }
+
+    $state['fails'] = (int) $state['fails'] + 1;
+
+    if ($state['fails'] >= PASSWORD_LINK_MAX_ATTEMPTS) {
+        $state['fails'] = PASSWORD_LINK_MAX_ATTEMPTS;
+        $state['blocked_until'] = time() + PASSWORD_LINK_LOCK_SECONDS;
+    }
+
+    $_SESSION['link_password_attempts'][$slug] = $state;
+
+}
+
+
+
+function password_link_lock_remaining($slug)
+
+{
+
+    $state = password_link_attempt_state($slug);
+    $remaining = (int) $state['blocked_until'] - time();
+    return $remaining > 0 ? $remaining : 0;
+
+}
+
+
+
+function is_password_link_locked($slug)
+
+{
+
+    return password_link_lock_remaining($slug) > 0;
+
+}
+
+
+
+function password_link_remaining_attempts($slug)
+
+{
+
+    $state = password_link_attempt_state($slug);
+    $remaining = PASSWORD_LINK_MAX_ATTEMPTS - (int) $state['fails'];
+    return $remaining > 0 ? $remaining : 0;
 
 }
 

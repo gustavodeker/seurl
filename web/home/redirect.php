@@ -15,14 +15,31 @@ if (!empty($link['expira_em']) && strtotime($link['expira_em']) < time()) {
 }
 
 if (!empty($link['senha_hash']) && !has_password_link_access($slug)) {
+    $erro = '';
+    $lockRemaining = password_link_lock_remaining($slug);
+    $remainingAttempts = password_link_remaining_attempts($slug);
+
     if (is_post()) {
-        $senha = input('senha', '');
-        if (password_verify($senha, $link['senha_hash'])) {
-            authorize_password_link($slug);
-            register_click($link);
-            redirect_absolute($link['urldestino']);
+        if (is_password_link_locked($slug)) {
+            $lockRemaining = password_link_lock_remaining($slug);
+            $erro = 'Muitas tentativas inválidas. Aguarde para tentar novamente.';
+        } else {
+            $senha = input('senha', '');
+            if (password_verify($senha, $link['senha_hash'])) {
+                authorize_password_link($slug);
+                register_click($link);
+                redirect_absolute($link['urldestino']);
+            }
+            register_password_link_failure($slug);
+            $lockRemaining = password_link_lock_remaining($slug);
+            $remainingAttempts = password_link_remaining_attempts($slug);
+
+            if ($lockRemaining > 0) {
+                $erro = 'Muitas tentativas inválidas. Aguarde para tentar novamente.';
+            } else {
+                $erro = 'Senha inválida.';
+            }
         }
-        $erro = 'Senha inválida.';
     }
     ?>
     <!DOCTYPE html>
@@ -39,16 +56,59 @@ if (!empty($link['senha_hash']) && !has_password_link_access($slug)) {
             <section class="panel" style="max-width: 520px; margin: 0 auto;">
                 <h1>Link protegido</h1>
                 <?php if (!empty($erro)): ?><div class="flash error"><?= e($erro) ?></div><?php endif; ?>
-                <form method="post" class="grid">
-                    <div>
-                        <label>Senha</label>
-                        <input type="password" name="senha" required>
-                    </div>
-                    <button type="submit">Acessar</button>
-                </form>
+                <?php if ($lockRemaining > 0): ?>
+                    <p>
+                        Você poderá tentar novamente em
+                        <strong id="lock-countdown" data-seconds="<?= (int) $lockRemaining ?>">01:00</strong>.
+                    </p>
+                <?php else: ?>
+                    <?php if ($remainingAttempts < PASSWORD_LINK_MAX_ATTEMPTS): ?>
+                        <p>Tentativas restantes: <?= (int) $remainingAttempts ?> de <?= (int) PASSWORD_LINK_MAX_ATTEMPTS ?>.</p>
+                    <?php endif; ?>
+                    <form method="post" class="grid">
+                        <div>
+                            <label>Senha</label>
+                            <input type="password" name="senha" required>
+                        </div>
+                        <button type="submit">Acessar</button>
+                    </form>
+                <?php endif; ?>
             </section>
         </div>
     </main>
+    <script>
+        (function () {
+            var countdown = document.getElementById('lock-countdown');
+            if (!countdown) {
+                return;
+            }
+
+            var seconds = parseInt(countdown.getAttribute('data-seconds') || '0', 10);
+            var timer = null;
+
+            function format(value) {
+                var minutes = Math.floor(value / 60);
+                var secs = value % 60;
+                return String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            }
+
+            function tick() {
+                if (seconds <= 0) {
+                    if (timer) {
+                        clearInterval(timer);
+                    }
+                    window.location.reload();
+                    return;
+                }
+
+                countdown.textContent = format(seconds);
+                seconds -= 1;
+            }
+
+            tick();
+            timer = setInterval(tick, 1000);
+        })();
+    </script>
     </body>
     </html>
     <?php
