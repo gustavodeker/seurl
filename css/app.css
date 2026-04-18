@@ -114,6 +114,18 @@ button.secondary, .button.secondary {
     border-color: var(--verde-militar-1);
 }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.links-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+.links-search-form input[type="search"] { width: 100%; }
+.links-search-form button {
+    width: auto;
+    min-width: 150px;
+    white-space: nowrap;
+}
 .table-wrap { overflow: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid #e5e5e5; padding: 10px; text-align: left; vertical-align: top; }

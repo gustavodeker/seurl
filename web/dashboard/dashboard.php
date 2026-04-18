@@ -78,7 +78,7 @@ $linksQueryBase = [
 
         <section class="panel">
             <h2>Links</h2>
-            <form method="get" class="actions" style="margin-bottom: 12px;">
+            <form method="get" class="links-search-form" style="margin-bottom: 12px;">
                 <input type="hidden" name="page" value="dashboard">
                 <input type="hidden" name="periodo" value="<?= e($filters['periodo']) ?>">
                 <input type="hidden" name="categoria_id" value="<?= e($filters['categoria_id']) ?>">
