@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include __DIR__ . '/../../config/auth.php';
 require_auth();
 $usuario = current_user();
@@ -32,16 +32,13 @@ if (is_post()) {
 }
 
 $filters = [
-    'periodo' => query('periodo', ''),
     'categoria_id' => query('categoria_id', ''),
-    'app' => query('app', ''),
-    'pais' => query('pais', ''),
-    'busca' => trim(query('busca', '')),
+    'tracking_tipo' => query('tracking_tipo', ''),
 ];
 $messages = consume_flash();
 $categorias = list_user_categories($usuario['id']);
 $plan = current_plan($usuario);
-$summary = dashboard_summary($usuario, $filters);
+$summary = dashboard_summary($usuario, []);
 $linksPerPage = 10;
 $linksPage = max(1, (int) query('links_page', '1'));
 $linksTotal = count_user_links($usuario, $filters);
@@ -53,11 +50,8 @@ $linksOffset = ($linksPage - 1) * $linksPerPage;
 $links = list_user_links($usuario, $filters, $linksPerPage, $linksOffset);
 $linksQueryBase = [
     'page' => 'acompanhamento',
-    'periodo' => $filters['periodo'],
     'categoria_id' => $filters['categoria_id'],
-    'app' => $filters['app'],
-    'pais' => $filters['pais'],
-    'busca' => $filters['busca'],
+    'tracking_tipo' => $filters['tracking_tipo'],
 ];
 ?>
 <!DOCTYPE html>
@@ -70,23 +64,30 @@ $linksQueryBase = [
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
-<main class="main">
+<main class="main acompanhamento-main">
     <div class="container grid">
         <?php foreach ($messages as $message): ?>
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
-        <section class="panel">
-            <h2>Links</h2>
-            <form method="get" class="links-search-form" style="margin-bottom: 12px;">
+        <section class="panel links-panel">
+            <h2>Links ativos (<?= (int) $linksTotal ?>)</h2>
+            <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
                 <input type="hidden" name="page" value="acompanhamento">
-                <input type="hidden" name="periodo" value="<?= e($filters['periodo']) ?>">
-                <input type="hidden" name="categoria_id" value="<?= e($filters['categoria_id']) ?>">
-                <input type="hidden" name="app" value="<?= e($filters['app']) ?>">
-                <input type="hidden" name="pais" value="<?= e($filters['pais']) ?>">
                 <input type="hidden" name="links_page" value="1">
-                <input type="search" name="busca" value="<?= e($filters['busca']) ?>" placeholder="Pesquisar slug ou destino">
-                <button type="submit">Pesquisar</button>
+                <select name="tracking_tipo" class="compact-control" aria-label="Tipo de rastreio">
+                    <option value="">Tipo: todos</option>
+                    <option value="rastreavel" <?= $filters['tracking_tipo'] === 'rastreavel' ? 'selected' : '' ?>>Rastreável</option>
+                    <option value="nao_rastreavel" <?= $filters['tracking_tipo'] === 'nao_rastreavel' ? 'selected' : '' ?>>Não rastreável</option>
+                </select>
+                <select name="categoria_id" class="compact-control" aria-label="Categoria">
+                    <option value="">Categoria: todas</option>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <option value="<?= e($categoria['id']) ?>" <?= $filters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" class="compact-control">Filtrar</button>
+                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_page=1">Limpar</a>
             </form>
             <div class="table-wrap">
                 <table class="links-table">
@@ -96,6 +97,7 @@ $linksQueryBase = [
                             <th>Destino</th>
                             <th>Plano</th>
                             <th>Categoria</th>
+                            <th>Data/Hora</th>
                             <th>QR</th>
                             <th>Ações</th>
                         </tr>
@@ -114,6 +116,7 @@ $linksQueryBase = [
                                 </td>
                                 <td><?= (int) $link['tracking_ativo'] === 1 ? 'Rastreável' : 'Simples' ?></td>
                                 <td><?= e($link['categoria']) ?></td>
+                                <td><?= !empty($link['created_at']) ? e(date('d/m/Y H:i', strtotime($link['created_at']))) : '-' ?></td>
                                 <td>
                                     <?php if (!empty($link['qr_code_url'])): ?>
                                         <button
@@ -188,7 +191,7 @@ $linksQueryBase = [
                     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-destino-title">
                         <div class="modal-header">
                             <h3 id="edit-destino-title">Editar destino</h3>
-                            <button type="button" class="modal-close js-close-modal" data-modal="edit-destino-modal" aria-label="Fechar">×</button>
+                            <button type="button" class="modal-close js-close-modal" data-modal="edit-destino-modal" aria-label="Fechar">&times;</button>
                         </div>
                         <label for="edit-destino-input">Novo destino</label>
                         <input id="edit-destino-input" type="url" maxlength="2048" required>
@@ -204,7 +207,7 @@ $linksQueryBase = [
                     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="category-title">
                         <div class="modal-header">
                             <h3 id="category-title">Trocar categoria</h3>
-                            <button type="button" class="modal-close js-close-modal" data-modal="category-modal" aria-label="Fechar">×</button>
+                            <button type="button" class="modal-close js-close-modal" data-modal="category-modal" aria-label="Fechar">&times;</button>
                         </div>
                         <label for="category-select-input">Categoria</label>
                         <select id="category-select-input">
@@ -229,7 +232,7 @@ $linksQueryBase = [
                 <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-title">
                     <div class="modal-header">
                         <h3 id="delete-title">Confirmar exclusão</h3>
-                        <button type="button" class="modal-close js-close-modal" data-modal="delete-modal" aria-label="Fechar">×</button>
+                        <button type="button" class="modal-close js-close-modal" data-modal="delete-modal" aria-label="Fechar">&times;</button>
                     </div>
                     <p>Deseja realmente excluir este link?</p>
                     <div class="modal-actions">
@@ -272,86 +275,6 @@ $linksQueryBase = [
                 <?php endif; ?>
             </div>
         </section>
-
-        <section class="panel grid grid-3">
-            <div class="card"><p class="muted">Plano</p><p class="stat"><?= e(strtoupper($plan)) ?></p></div>
-            <div class="card"><p class="muted">Links ativos</p><p class="stat"><?= (int) $summary['total_links'] ?></p></div>
-            <div class="card"><p class="muted">Cliques</p><p class="stat"><?= (int) $summary['total_clicks'] ?></p></div>
-        </section>
-
-        <section class="panel">
-            <div class="card">
-                <h2>Filtros</h2>
-                <form method="get" class="grid">
-                    <input type="hidden" name="page" value="acompanhamento">
-                    <input type="hidden" name="busca" value="<?= e($filters['busca']) ?>">
-                    <input type="hidden" name="links_page" value="1">
-                    <div>
-                        <label>Período</label>
-                        <select name="periodo">
-                            <option value="">Tudo</option>
-                            <option value="7d" <?= $filters['periodo'] === '7d' ? 'selected' : '' ?>>7 dias</option>
-                            <option value="30d" <?= $filters['periodo'] === '30d' ? 'selected' : '' ?>>30 dias</option>
-                            <option value="90d" <?= $filters['periodo'] === '90d' ? 'selected' : '' ?>>90 dias</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>Categoria</label>
-                        <select name="categoria_id">
-                            <option value="">Todas</option>
-                            <?php foreach ($categorias as $categoria): ?>
-                                <option value="<?= e($categoria['id']) ?>" <?= $filters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div>
-                        <label>App</label>
-                        <select name="app">
-                            <option value="">Todos</option>
-                            <?php foreach (['whatsapp', 'youtube', 'facebook', 'instagram', 'outros'] as $app): ?>
-                                <option value="<?= e($app) ?>" <?= $filters['app'] === $app ? 'selected' : '' ?>><?= e($app) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div>
-                        <label>Pa?s</label>
-                        <input type="text" name="pais" value="<?= e($filters['pais']) ?>">
-                    </div>
-                    <button type="submit">Aplicar</button>
-                </form>
-                <div class="actions" style="margin-top: 12px;">
-                    <a class="button" href="/index.php?page=home">Novo link com personalizações</a>
-                    <a class="button secondary" href="index.php?page=export_csv&periodo=<?= e($filters['periodo']) ?>&categoria_id=<?= e($filters['categoria_id']) ?>&app=<?= e($filters['app']) ?>&pais=<?= e($filters['pais']) ?>">Exportar CSV</a>
-                </div>
-                <?php if (plan_can('categories', $usuario)): ?>
-                    <hr>
-                    <h3>Categorias</h3>
-                    <form method="post" class="grid">
-                        <input type="hidden" name="action" value="create_category">
-                        <div>
-                            <label>Nome</label>
-                            <input type="text" name="nome_categoria">
-                        </div>
-                        <button type="submit">Criar categoria</button>
-                    </form>
-                <?php endif; ?>
-            </div>
-        </section>
-
-        <section class="panel grid grid-2">
-            <div class="card canvas-wrap"><canvas id="appsChart"></canvas></div>
-            <div class="card canvas-wrap"><canvas id="dayChart"></canvas></div>
-            <div class="card canvas-wrap"><canvas id="countryChart"></canvas></div>
-            <div class="card canvas-wrap"><canvas id="weekChart"></canvas></div>
-            <div class="card canvas-wrap"><canvas id="monthChart"></canvas></div>
-            <?php if (plan_can('peak_hours', $usuario)): ?>
-                <div class="card canvas-wrap"><canvas id="peakChart"></canvas></div>
-            <?php endif; ?>
-            <?php if (plan_can('category_metrics', $usuario)): ?>
-                <div class="card canvas-wrap"><canvas id="categoryChart"></canvas></div>
-            <?php endif; ?>
-        </section>
-
     </div>
 </main>
 <script>
@@ -583,4 +506,6 @@ renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.ca
 </script>
 </body>
 </html>
+
+
 

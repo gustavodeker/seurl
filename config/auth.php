@@ -1704,26 +1704,6 @@ function build_user_links_filters($usuario, $filters = [])
 
 
 
-    if (!empty($filters['periodo'])) {
-
-        if ($filters['periodo'] === '7d') {
-
-            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)';
-
-        } elseif ($filters['periodo'] === '30d') {
-
-            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
-
-        } elseif ($filters['periodo'] === '90d') {
-
-            $where[] = 'created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY)';
-
-        }
-
-    }
-
-
-
     if (!empty($filters['categoria_id'])) {
 
         $where[] = 'categoria_id = ?';
@@ -1733,16 +1713,12 @@ function build_user_links_filters($usuario, $filters = [])
     }
 
 
-    if (!empty($filters['busca'])) {
-
-        $where[] = '(url LIKE ? OR urldestino LIKE ?)';
-
-        $term = '%' . $filters['busca'] . '%';
-
-        $params[] = $term;
-
-        $params[] = $term;
-
+    if (!empty($filters['tracking_tipo'])) {
+        if ($filters['tracking_tipo'] === 'rastreavel') {
+            $where[] = 'tracking_ativo = 1';
+        } elseif ($filters['tracking_tipo'] === 'nao_rastreavel') {
+            $where[] = 'tracking_ativo = 0';
+        }
     }
 
 
