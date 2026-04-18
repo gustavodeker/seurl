@@ -2,7 +2,7 @@
 include __DIR__ . '/../../config/auth.php';
 
 if (current_user()) {
-    redirect_to('dashboard');
+    redirect_to('acompanhamento');
 }
 
 if (is_post()) {

@@ -2,7 +2,7 @@
 include __DIR__ . '/../../config/auth.php';
 
 if (current_user()) {
-    redirect_to('dashboard');
+    redirect_to('acompanhamento');
 }
 
 if (is_post()) {
@@ -11,7 +11,7 @@ if (is_post()) {
         flash('error', $error);
     } else {
         flash('success', 'Login realizado.');
-        redirect_to('dashboard');
+        redirect_to('acompanhamento');
     }
 }
 $messages = consume_flash();

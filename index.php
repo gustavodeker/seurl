@@ -26,6 +26,7 @@ switch ($page) {
     case 'logout':
         include 'web/acesso/logout.php';
         break;
+    case 'acompanhamento':
     case 'dashboard':
         include 'web/dashboard/dashboard.php';
         break;

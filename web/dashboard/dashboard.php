@@ -9,25 +9,25 @@ if (is_post()) {
     if ($action === 'create_category') {
         $error = create_category($usuario, input('nome_categoria', ''));
         flash($error ? 'error' : 'success', $error ?: 'Categoria criada.');
-        redirect_to('dashboard');
+        redirect_to('acompanhamento');
     }
 
     if ($action === 'edit_link') {
         $error = update_link_destination($usuario, input('slug_alvo', ''), input('novo_destino', ''));
         flash($error ? 'error' : 'success', $error ?: 'Destino atualizado.');
-        redirect_to('dashboard');
+        redirect_to('acompanhamento');
     }
 
     if ($action === 'update_category') {
         $error = update_link_category($usuario, input('slug_categoria', ''), input('nova_categoria_id', ''), input('nova_categoria_nome', ''));
         flash($error ? 'error' : 'success', $error ?: 'Categoria atualizada.');
-        redirect_to('dashboard');
+        redirect_to('acompanhamento');
     }
 
     if ($action === 'delete_link') {
         $error = delete_link($usuario, input('slug_delete', ''));
         flash($error ? 'error' : 'success', $error ?: 'Link excluído.');
-        redirect_to('dashboard');
+        redirect_to('acompanhamento');
     }
 }
 
@@ -52,7 +52,7 @@ if ($linksPage > $linksTotalPages) {
 $linksOffset = ($linksPage - 1) * $linksPerPage;
 $links = list_user_links($usuario, $filters, $linksPerPage, $linksOffset);
 $linksQueryBase = [
-    'page' => 'dashboard',
+    'page' => 'acompanhamento',
     'periodo' => $filters['periodo'],
     'categoria_id' => $filters['categoria_id'],
     'app' => $filters['app'],
@@ -65,7 +65,7 @@ $linksQueryBase = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard</title>
+    <title>Acompanhamento</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -79,7 +79,7 @@ $linksQueryBase = [
         <section class="panel">
             <h2>Links</h2>
             <form method="get" class="links-search-form" style="margin-bottom: 12px;">
-                <input type="hidden" name="page" value="dashboard">
+                <input type="hidden" name="page" value="acompanhamento">
                 <input type="hidden" name="periodo" value="<?= e($filters['periodo']) ?>">
                 <input type="hidden" name="categoria_id" value="<?= e($filters['categoria_id']) ?>">
                 <input type="hidden" name="app" value="<?= e($filters['app']) ?>">
@@ -283,7 +283,7 @@ $linksQueryBase = [
             <div class="card">
                 <h2>Filtros</h2>
                 <form method="get" class="grid">
-                    <input type="hidden" name="page" value="dashboard">
+                    <input type="hidden" name="page" value="acompanhamento">
                     <input type="hidden" name="busca" value="<?= e($filters['busca']) ?>">
                     <input type="hidden" name="links_page" value="1">
                     <div>
