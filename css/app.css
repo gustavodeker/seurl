@@ -72,6 +72,9 @@ a:hover { text-decoration: underline; }
     width: calc(100% - 32px);
     max-width: none;
 }
+.acompanhamento-main {
+    overflow-x: hidden;
+}
 .hero, .panel {
     background: var(--panel);
     border: 1px solid #d8d8d8;
@@ -158,8 +161,8 @@ button.secondary, .button.secondary {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow-x: visible;
     padding-bottom: 2px;
 }
 .compact-control {
@@ -171,11 +174,14 @@ button.secondary, .button.secondary {
 .links-filter-row select.compact-control,
 .links-filter-row input.compact-control {
     min-width: 130px;
+    flex: 1 1 170px;
 }
 .links-filter-row button.compact-control {
     min-width: 90px;
+    flex: 0 1 auto;
 }
 .table-wrap { overflow: auto; }
+.acompanhamento-main .table-wrap { overflow-x: hidden; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid #e5e5e5; padding: 10px; text-align: left; vertical-align: top; }
 th { background: #f5f6f1; }
@@ -191,8 +197,24 @@ th { background: #f5f6f1; }
     width: auto;
     overflow: visible;
 }
-.links-table th:not(:nth-child(2)),
-.links-table td:not(:nth-child(2)) { width: 1%; }
+.links-table {
+    width: 100%;
+    table-layout: fixed;
+}
+.links-table th:nth-child(1),
+.links-table td:nth-child(1) { width: 9%; }
+.links-table th:nth-child(2),
+.links-table td:nth-child(2) { width: 35%; }
+.links-table th:nth-child(3),
+.links-table td:nth-child(3) { width: 10%; }
+.links-table th:nth-child(4),
+.links-table td:nth-child(4) { width: 14%; }
+.links-table th:nth-child(5),
+.links-table td:nth-child(5) { width: 16%; }
+.links-table th:nth-child(6),
+.links-table td:nth-child(6) { width: 5%; }
+.links-table th:nth-child(7),
+.links-table td:nth-child(7) { width: 11%; }
 .links-table th:nth-child(6),
 .links-table td:nth-child(6) { text-align: center; }
 .cell-link {
@@ -533,4 +555,50 @@ th { background: #f5f6f1; }
     line-height: 1;
     padding: 0;
     min-height: 0;
+}
+
+@media (max-width: 980px) {
+    .acompanhamento-main .container {
+        width: calc(100% - 12px);
+    }
+    .links-panel {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+    .links-panel h2 {
+        font-size: clamp(18px, 4vw, 28px);
+    }
+    .links-panel th,
+    .links-panel td {
+        font-size: clamp(10px, 1.8vw, 14px);
+        padding-top: clamp(1px, 0.5vw, 3px);
+        padding-bottom: clamp(1px, 0.5vw, 3px);
+        padding-left: clamp(4px, 0.7vw, 8px);
+        padding-right: clamp(4px, 0.7vw, 8px);
+    }
+    .links-panel .code,
+    .links-panel .cell-link {
+        font-size: clamp(10px, 1.8vw, 14px);
+    }
+    .links-panel .result-mini-btn {
+        min-height: clamp(18px, 2.8vw, 24px);
+        padding: clamp(1px, 0.4vw, 3px) clamp(5px, 0.8vw, 9px);
+        font-size: clamp(10px, 1.7vw, 12px);
+    }
+    .links-panel .icon-btn {
+        width: clamp(18px, 3vw, 22px);
+        min-width: clamp(18px, 3vw, 22px);
+        max-width: clamp(18px, 3vw, 22px);
+        height: clamp(18px, 3vw, 22px);
+        min-height: clamp(18px, 3vw, 22px);
+        font-size: clamp(9px, 1.3vw, 11px);
+    }
+    .row-actions {
+        gap: clamp(3px, 0.6vw, 6px);
+    }
+    .compact-control {
+        min-height: clamp(28px, 4.2vw, 32px);
+        padding: clamp(4px, 0.7vw, 7px) clamp(6px, 0.9vw, 9px);
+        font-size: clamp(11px, 1.8vw, 13px);
+    }
 }
