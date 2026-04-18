@@ -19,7 +19,7 @@ if (is_post()) {
     }
 
     if ($action === 'update_category') {
-        $error = update_link_category($usuario, input('slug_categoria', ''), input('nova_categoria_id', ''));
+        $error = update_link_category($usuario, input('slug_categoria', ''), input('nova_categoria_id', ''), input('nova_categoria_nome', ''));
         flash($error ? 'error' : 'success', $error ?: 'Categoria atualizada.');
         redirect_to('dashboard');
     }
@@ -36,12 +36,29 @@ $filters = [
     'categoria_id' => query('categoria_id', ''),
     'app' => query('app', ''),
     'pais' => query('pais', ''),
+    'busca' => trim(query('busca', '')),
 ];
 $messages = consume_flash();
 $categorias = list_user_categories($usuario['id']);
-$links = list_user_links($usuario, $filters);
 $plan = current_plan($usuario);
 $summary = dashboard_summary($usuario, $filters);
+$linksPerPage = 10;
+$linksPage = max(1, (int) query('links_page', '1'));
+$linksTotal = count_user_links($usuario, $filters);
+$linksTotalPages = max(1, (int) ceil($linksTotal / $linksPerPage));
+if ($linksPage > $linksTotalPages) {
+    $linksPage = $linksTotalPages;
+}
+$linksOffset = ($linksPage - 1) * $linksPerPage;
+$links = list_user_links($usuario, $filters, $linksPerPage, $linksOffset);
+$linksQueryBase = [
+    'page' => 'dashboard',
+    'periodo' => $filters['periodo'],
+    'categoria_id' => $filters['categoria_id'],
+    'app' => $filters['app'],
+    'pais' => $filters['pais'],
+    'busca' => $filters['busca'],
+];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -55,21 +72,220 @@ $summary = dashboard_summary($usuario, $filters);
 <?php include __DIR__ . '/../header.php'; ?>
 <main class="main">
     <div class="container grid">
+        <?php foreach ($messages as $message): ?>
+            <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
+        <?php endforeach; ?>
+
+        <section class="panel">
+            <h2>Links</h2>
+            <form method="get" class="actions" style="margin-bottom: 12px;">
+                <input type="hidden" name="page" value="dashboard">
+                <input type="hidden" name="periodo" value="<?= e($filters['periodo']) ?>">
+                <input type="hidden" name="categoria_id" value="<?= e($filters['categoria_id']) ?>">
+                <input type="hidden" name="app" value="<?= e($filters['app']) ?>">
+                <input type="hidden" name="pais" value="<?= e($filters['pais']) ?>">
+                <input type="hidden" name="links_page" value="1">
+                <input type="search" name="busca" value="<?= e($filters['busca']) ?>" placeholder="Pesquisar slug ou destino">
+                <button type="submit">Pesquisar</button>
+            </form>
+            <div class="table-wrap">
+                <table class="links-table">
+                    <thead>
+                        <tr>
+                            <th>Slug</th>
+                            <th>Destino</th>
+                            <th>Plano</th>
+                            <th>Categoria</th>
+                            <th>QR</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($links as $link): ?>
+                            <tr>
+                                <td><a class="code" href="<?= e(build_short_url($link['url'])) ?>" target="_blank" title="<?= e(build_short_url($link['url'])) ?>"><?= e($link['url']) ?></a></td>
+                                <td class="destino-cell" title="<?= e($link['urldestino']) ?>">
+                                    <button
+                                        type="button"
+                                        class="cell-link js-view-destino"
+                                        data-destino="<?= e($link['urldestino']) ?>"
+                                        aria-label="Ver destino completo"
+                                    ><?= e($link['urldestino']) ?></button>
+                                </td>
+                                <td><?= (int) $link['tracking_ativo'] === 1 ? 'Rastreável' : 'Simples' ?></td>
+                                <td><?= e($link['categoria']) ?></td>
+                                <td>
+                                    <?php if (!empty($link['qr_code_url'])): ?>
+                                        <button
+                                            type="button"
+                                            class="result-mini-btn js-view-qr"
+                                            data-qr-url="<?= e($link['qr_code_url']) ?>"
+                                            data-short-url="<?= e(build_short_url($link['url'])) ?>"
+                                            data-slug="<?= e($link['url']) ?>"
+                                            aria-label="Ver QR Code"
+                                        >QR</button>
+                                    <?php else: ?>
+                                        -
+                                    <?php endif; ?>
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="row-actions">
+                                        <?php if (plan_can('edit_destination', $usuario)): ?>
+                                            <button
+                                                type="button"
+                                                class="icon-btn js-edit-link"
+                                                data-slug="<?= e($link['url']) ?>"
+                                                data-destino="<?= e($link['urldestino']) ?>"
+                                                aria-label="Editar destino"
+                                                title="Editar destino"
+                                            >&#9998;</button>
+                                        <?php endif; ?>
+                                        <?php if (plan_can('categories', $usuario)): ?>
+                                            <button
+                                                type="button"
+                                                class="icon-btn js-category-link"
+                                                data-slug="<?= e($link['url']) ?>"
+                                                data-categoria-id="<?= e((string) ($link['categoria_id'] ?? '')) ?>"
+                                                aria-label="Trocar categoria"
+                                                title="Trocar categoria"
+                                            >&#128278;</button>
+                                        <?php endif; ?>
+                                        <button
+                                            type="button"
+                                            class="icon-btn danger js-delete-link"
+                                            data-slug="<?= e($link['url']) ?>"
+                                            aria-label="Excluir link"
+                                            title="Excluir link"
+                                        >&#128465;</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php if (plan_can('edit_destination', $usuario)): ?>
+                <form method="post" id="edit-link-form" class="hidden-form">
+                    <input type="hidden" name="action" value="edit_link">
+                    <input type="hidden" name="slug_alvo" value="">
+                    <input type="hidden" name="novo_destino" value="">
+                </form>
+            <?php endif; ?>
+            <?php if (plan_can('categories', $usuario)): ?>
+                <form method="post" id="category-link-form" class="hidden-form">
+                    <input type="hidden" name="action" value="update_category">
+                    <input type="hidden" name="slug_categoria" value="">
+                    <input type="hidden" name="nova_categoria_id" value="">
+                    <input type="hidden" name="nova_categoria_nome" value="">
+                </form>
+            <?php endif; ?>
+            <form method="post" id="delete-link-form" class="hidden-form">
+                <input type="hidden" name="action" value="delete_link">
+                <input type="hidden" name="slug_delete" value="">
+            </form>
+            <?php if (plan_can('edit_destination', $usuario)): ?>
+                <div id="edit-destino-modal" class="modal-backdrop" hidden>
+                    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-destino-title">
+                        <div class="modal-header">
+                            <h3 id="edit-destino-title">Editar destino</h3>
+                            <button type="button" class="modal-close js-close-modal" data-modal="edit-destino-modal" aria-label="Fechar">×</button>
+                        </div>
+                        <label for="edit-destino-input">Novo destino</label>
+                        <input id="edit-destino-input" type="url" maxlength="2048" required>
+                        <div class="modal-actions">
+                            <button type="button" class="button secondary js-close-modal" data-modal="edit-destino-modal">Cancelar</button>
+                            <button type="button" class="button js-save-edit-destino">Salvar</button>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <?php if (plan_can('categories', $usuario)): ?>
+                <div id="category-modal" class="modal-backdrop" hidden>
+                    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="category-title">
+                        <div class="modal-header">
+                            <h3 id="category-title">Trocar categoria</h3>
+                            <button type="button" class="modal-close js-close-modal" data-modal="category-modal" aria-label="Fechar">×</button>
+                        </div>
+                        <label for="category-select-input">Categoria</label>
+                        <select id="category-select-input">
+                            <option value="">Sem categoria</option>
+                            <option value="__nova__">+ Nova categoria</option>
+                            <?php foreach ($categorias as $categoria): ?>
+                                <option value="<?= e($categoria['id']) ?>"><?= e($categoria['nome']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div id="category-new-row" hidden>
+                            <label for="category-new-input">Nova categoria</label>
+                            <input id="category-new-input" type="text" maxlength="20" placeholder="Digite uma nova categoria">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="button secondary js-close-modal" data-modal="category-modal">Cancelar</button>
+                            <button type="button" class="button js-save-category">Salvar</button>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <div id="delete-modal" class="modal-backdrop" hidden>
+                <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+                    <div class="modal-header">
+                        <h3 id="delete-title">Confirmar exclusão</h3>
+                        <button type="button" class="modal-close js-close-modal" data-modal="delete-modal" aria-label="Fechar">×</button>
+                    </div>
+                    <p>Deseja realmente excluir este link?</p>
+                    <div class="modal-actions">
+                        <button type="button" class="button secondary js-close-modal" data-modal="delete-modal">Cancelar</button>
+                        <button type="button" class="button danger-btn js-confirm-delete">Excluir</button>
+                    </div>
+                </div>
+            </div>
+            <div id="destino-modal" class="result-modal-overlay" hidden>
+                <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="destino-modal-title">
+                    <button type="button" class="result-modal-close js-close-modal" data-modal="destino-modal" aria-label="Fechar">&times;</button>
+                    <h3 id="destino-modal-title">URL destino</h3>
+                    <div class="result-link-actions destino-actions">
+                        <a class="code destino-full-link" id="destino-modal-link" href="#" target="_blank" rel="noopener"></a>
+                        <button type="button" class="result-mini-btn" id="copy-destino-link">Copiar</button>
+                    </div>
+                </div>
+            </div>
+            <div id="qr-modal" class="result-modal-overlay" hidden>
+                <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+                    <button type="button" class="result-modal-close js-close-modal" data-modal="qr-modal" aria-label="Fechar">&times;</button>
+                    <h3 id="qr-modal-title">QR Code</h3>
+                    <div class="result-link-actions">
+                        <a class="code" id="qr-modal-slug" href="#" target="_blank" rel="noopener"></a>
+                        <button type="button" class="result-mini-btn" id="copy-qr-slug">Copiar</button>
+                    </div>
+                    <div class="result-qr">
+                        <img id="qr-modal-image" src="" alt="QR Code do link curto" loading="lazy" width="220" height="220">
+                        <button type="button" class="result-mini-btn" id="download-qr-modal" data-download-url="" data-filename="">Download QR Code</button>
+                    </div>
+                </div>
+            </div>
+            <div class="actions" style="margin-top: 12px; align-items: center;">
+                <?php if ($linksPage > 1): ?>
+                    <a class="button secondary" href="index.php?<?= e(http_build_query(array_merge($linksQueryBase, ['links_page' => $linksPage - 1]))) ?>">Anterior</a>
+                <?php endif; ?>
+                <span class="muted">Página <?= (int) $linksPage ?> de <?= (int) $linksTotalPages ?> (<?= (int) $linksTotal ?> links)</span>
+                <?php if ($linksPage < $linksTotalPages): ?>
+                    <a class="button secondary" href="index.php?<?= e(http_build_query(array_merge($linksQueryBase, ['links_page' => $linksPage + 1]))) ?>">Próxima</a>
+                <?php endif; ?>
+            </div>
+        </section>
+
         <section class="panel grid grid-3">
             <div class="card"><p class="muted">Plano</p><p class="stat"><?= e(strtoupper($plan)) ?></p></div>
             <div class="card"><p class="muted">Links ativos</p><p class="stat"><?= (int) $summary['total_links'] ?></p></div>
             <div class="card"><p class="muted">Cliques</p><p class="stat"><?= (int) $summary['total_clicks'] ?></p></div>
         </section>
 
-        <?php foreach ($messages as $message): ?>
-            <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
-        <?php endforeach; ?>
-
         <section class="panel">
             <div class="card">
                 <h2>Filtros</h2>
                 <form method="get" class="grid">
                     <input type="hidden" name="page" value="dashboard">
+                    <input type="hidden" name="busca" value="<?= e($filters['busca']) ?>">
+                    <input type="hidden" name="links_page" value="1">
                     <div>
                         <label>Período</label>
                         <select name="periodo">
@@ -136,72 +352,218 @@ $summary = dashboard_summary($usuario, $filters);
             <?php endif; ?>
         </section>
 
-        <section class="panel">
-            <h2>Links</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Slug</th>
-                            <th>Destino</th>
-                            <th>Plano</th>
-                            <th>Categoria</th>
-                            <th>QR</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($links as $link): ?>
-                            <tr>
-                                <td><a class="code" href="<?= e(build_short_url($link['url'])) ?>" target="_blank"><?= e($link['url']) ?></a></td>
-                                <td><?= e($link['urldestino']) ?></td>
-                                <td><?= (int) $link['tracking_ativo'] === 1 ? 'Rastreável' : 'Simples' ?></td>
-                                <td><?= e($link['categoria']) ?></td>
-                                <td>
-                                    <?php if (!empty($link['qr_code_url'])): ?>
-                                        <a href="<?= e($link['qr_code_url']) ?>" target="_blank">QR</a>
-                                    <?php else: ?>
-                                        -
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <form method="post" class="inline-form">
-                                        <input type="hidden" name="action" value="delete_link">
-                                        <input type="hidden" name="slug_delete" value="<?= e($link['url']) ?>">
-                                        <button type="submit" class="secondary">Excluir</button>
-                                    </form>
-                                    <?php if (plan_can('edit_destination', $usuario)): ?>
-                                        <form method="post" class="inline-form" style="margin-top:8px;">
-                                            <input type="hidden" name="action" value="edit_link">
-                                            <input type="hidden" name="slug_alvo" value="<?= e($link['url']) ?>">
-                                            <input type="url" name="novo_destino" placeholder="Novo destino" maxlength="2048" required>
-                                            <button type="submit" class="secondary">Editar</button>
-                                        </form>
-                                    <?php endif; ?>
-                                    <?php if (plan_can('categories', $usuario)): ?>
-                                        <form method="post" class="inline-form" style="margin-top:8px;">
-                                            <input type="hidden" name="action" value="update_category">
-                                            <input type="hidden" name="slug_categoria" value="<?= e($link['url']) ?>">
-                                            <select name="nova_categoria_id">
-                                                <option value="">Sem categoria</option>
-                                                <?php foreach ($categorias as $categoria): ?>
-                                                    <option value="<?= e($categoria['id']) ?>" <?= ($link['categoria_id'] === $categoria['id']) ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                            <button type="submit" class="secondary">Trocar</button>
-                                        </form>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </section>
     </div>
 </main>
 <script>
 const dashboardData = <?= json_encode($summary, JSON_UNESCAPED_UNICODE) ?>;
+
+let editSlug = '';
+let categorySlug = '';
+let deleteSlug = '';
+const categorySelect = document.getElementById('category-select-input');
+const categoryNewRow = document.getElementById('category-new-row');
+const categoryNewInput = document.getElementById('category-new-input');
+const destinoModalLink = document.getElementById('destino-modal-link');
+const copyDestinoButton = document.getElementById('copy-destino-link');
+const qrModalSlug = document.getElementById('qr-modal-slug');
+const copyQrSlugButton = document.getElementById('copy-qr-slug');
+const qrModalImage = document.getElementById('qr-modal-image');
+const downloadQrModalButton = document.getElementById('download-qr-modal');
+
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.hidden = false;
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.hidden = true;
+}
+
+document.querySelectorAll('.js-close-modal').forEach((button) => {
+    button.addEventListener('click', () => closeModal(button.dataset.modal || ''));
+});
+
+document.querySelectorAll('.modal-backdrop').forEach((modal) => {
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            modal.hidden = true;
+        }
+    });
+});
+document.querySelectorAll('.result-modal-overlay').forEach((modal) => {
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            modal.hidden = true;
+        }
+    });
+});
+
+document.querySelectorAll('.js-edit-link').forEach((button) => {
+    button.addEventListener('click', () => {
+        editSlug = button.dataset.slug || '';
+        const currentDestino = button.dataset.destino || '';
+        const input = document.getElementById('edit-destino-input');
+        if (!input) return;
+        input.value = currentDestino;
+        openModal('edit-destino-modal');
+        input.focus();
+    });
+});
+
+document.querySelector('.js-save-edit-destino')?.addEventListener('click', () => {
+    const input = document.getElementById('edit-destino-input');
+    const form = document.getElementById('edit-link-form');
+    if (!input || !form) return;
+    const destinoFinal = input.value.trim();
+    if (destinoFinal === '') return;
+    form.querySelector('input[name="slug_alvo"]').value = editSlug;
+    form.querySelector('input[name="novo_destino"]').value = destinoFinal;
+    form.submit();
+});
+
+document.querySelectorAll('.js-category-link').forEach((button) => {
+    button.addEventListener('click', () => {
+        categorySlug = button.dataset.slug || '';
+        const currentCategoryId = button.dataset.categoriaId || '';
+        if (!categorySelect) return;
+        categorySelect.value = currentCategoryId;
+        if (categoryNewInput) {
+            categoryNewInput.value = '';
+        }
+        if (categoryNewRow) {
+            categoryNewRow.hidden = true;
+        }
+        openModal('category-modal');
+        categorySelect.focus();
+    });
+});
+
+document.querySelector('.js-save-category')?.addEventListener('click', () => {
+    const form = document.getElementById('category-link-form');
+    if (!categorySelect || !form) return;
+    const isNewCategory = categorySelect.value === '__nova__';
+    const novaCategoriaNome = (categoryNewInput?.value || '').trim();
+    if (isNewCategory && novaCategoriaNome === '') return;
+    form.querySelector('input[name="slug_categoria"]').value = categorySlug;
+    form.querySelector('input[name="nova_categoria_id"]').value = categorySelect.value;
+    form.querySelector('input[name="nova_categoria_nome"]').value = isNewCategory ? novaCategoriaNome : '';
+    form.submit();
+});
+
+categorySelect?.addEventListener('change', () => {
+    const isNewCategory = categorySelect.value === '__nova__';
+    if (categoryNewRow) {
+        categoryNewRow.hidden = !isNewCategory;
+    }
+    if (categoryNewInput) {
+        if (isNewCategory) {
+            categoryNewInput.focus();
+        } else {
+            categoryNewInput.value = '';
+        }
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    closeModal('edit-destino-modal');
+    closeModal('category-modal');
+    closeModal('delete-modal');
+    closeModal('destino-modal');
+    closeModal('qr-modal');
+});
+
+document.querySelectorAll('.js-delete-link').forEach((button) => {
+    button.addEventListener('click', () => {
+        deleteSlug = button.dataset.slug || '';
+        openModal('delete-modal');
+    });
+});
+
+document.querySelector('.js-confirm-delete')?.addEventListener('click', () => {
+    const form = document.getElementById('delete-link-form');
+    if (!form || deleteSlug === '') return;
+    form.querySelector('input[name="slug_delete"]').value = deleteSlug;
+    form.submit();
+});
+
+document.querySelectorAll('.js-view-destino').forEach((button) => {
+    button.addEventListener('click', () => {
+        const destino = button.dataset.destino || '';
+        if (!destinoModalLink || !destino) return;
+        destinoModalLink.href = destino;
+        destinoModalLink.textContent = destino;
+        openModal('destino-modal');
+    });
+});
+
+copyDestinoButton?.addEventListener('click', async () => {
+    const text = destinoModalLink?.textContent || '';
+    if (!text) return;
+    try {
+        await navigator.clipboard.writeText(text);
+        copyDestinoButton.textContent = 'Copiado!';
+        setTimeout(() => { copyDestinoButton.textContent = 'Copiar'; }, 1200);
+    } catch (error) {
+        copyDestinoButton.textContent = 'Falhou';
+        setTimeout(() => { copyDestinoButton.textContent = 'Copiar'; }, 1200);
+    }
+});
+
+document.querySelectorAll('.js-view-qr').forEach((button) => {
+    button.addEventListener('click', () => {
+        const qrUrl = button.dataset.qrUrl || '';
+        const shortUrl = button.dataset.shortUrl || '';
+        const slug = button.dataset.slug || 'qrcode';
+        if (!qrUrl || !shortUrl || !qrModalSlug || !qrModalImage || !downloadQrModalButton) return;
+        qrModalSlug.href = shortUrl;
+        qrModalSlug.textContent = shortUrl;
+        qrModalImage.src = qrUrl;
+        downloadQrModalButton.dataset.downloadUrl = qrUrl;
+        downloadQrModalButton.dataset.filename = `qrcode-${slug}.png`;
+        openModal('qr-modal');
+    });
+});
+
+copyQrSlugButton?.addEventListener('click', async () => {
+    const text = qrModalSlug?.textContent || '';
+    if (!text) return;
+    try {
+        await navigator.clipboard.writeText(text);
+        copyQrSlugButton.textContent = 'Copiado!';
+        setTimeout(() => { copyQrSlugButton.textContent = 'Copiar'; }, 1200);
+    } catch (error) {
+        copyQrSlugButton.textContent = 'Falhou';
+        setTimeout(() => { copyQrSlugButton.textContent = 'Copiar'; }, 1200);
+    }
+});
+
+downloadQrModalButton?.addEventListener('click', async () => {
+    const url = downloadQrModalButton.dataset.downloadUrl || '';
+    const filename = downloadQrModalButton.dataset.filename || 'qrcode.png';
+    if (!url) return;
+    try {
+        const response = await fetch(url, { mode: 'cors' });
+        if (!response.ok) {
+            throw new Error('download_error');
+        }
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+        window.open(url, '_blank', 'noopener');
+    }
+});
+
 function renderChart(id, type, labels, values, color) {
     const element = document.getElementById(id);
     if (!element) return;
@@ -220,4 +582,5 @@ renderChart('peakChart', 'bar', dashboardData.peak_hours.map(i => i.hora + 'h'),
 renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.categoria), dashboardData.category_metrics.map(i => Number(i.total)), ['#b44c2f','#1f7a47','#234f8b','#d49a1f','#7d5a50']);
 </script>
 </body>
-</html>
+</html>
+

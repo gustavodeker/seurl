@@ -1694,11 +1694,11 @@ function create_category($usuario, $nome)
 
 
 
-function list_user_links($usuario, $filters = [])
+function build_user_links_filters($usuario, $filters = [])
 
 {
 
-    $where = ['usuario_id = ?'];
+    $where = ['usuario_id = ?', 'ativo = 1'];
 
     $params = [$usuario['id']];
 
@@ -1733,11 +1733,52 @@ function list_user_links($usuario, $filters = [])
     }
 
 
+    if (!empty($filters['busca'])) {
 
-    return fetch_all('SELECT * FROM urls WHERE ' . implode(' AND ', $where) . ' ORDER BY created_at DESC LIMIT 200', $params);
+        $where[] = '(url LIKE ? OR urldestino LIKE ?)';
+
+        $term = '%' . $filters['busca'] . '%';
+
+        $params[] = $term;
+
+        $params[] = $term;
+
+    }
+
+
+    return [$where, $params];
 
 }
 
+
+
+function list_user_links($usuario, $filters = [], $limit = 200, $offset = 0)
+
+{
+
+    [$where, $params] = build_user_links_filters($usuario, $filters);
+
+    $limit = max(1, (int) $limit);
+
+    $offset = max(0, (int) $offset);
+
+    return fetch_all('SELECT * FROM urls WHERE ' . implode(' AND ', $where) . ' ORDER BY created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset, $params);
+
+}
+
+
+
+function count_user_links($usuario, $filters = [])
+
+{
+
+    [$where, $params] = build_user_links_filters($usuario, $filters);
+
+    $row = fetch_one('SELECT COUNT(*) AS total FROM urls WHERE ' . implode(' AND ', $where), $params);
+
+    return (int) ($row['total'] ?? 0);
+
+}
 
 
 function user_link($usuarioId, $slug)
@@ -1790,7 +1831,7 @@ function update_link_destination($usuario, $slug, $destino)
 
 
 
-function update_link_category($usuario, $slug, $categoryId)
+function update_link_category($usuario, $slug, $categoryId, $newCategoryName = '')
 
 {
 
@@ -1805,21 +1846,36 @@ function update_link_category($usuario, $slug, $categoryId)
 
 
     $category = null;
-
     $categoryName = 'Sem categoria';
+    $newCategoryName = trim($newCategoryName);
 
-    if ($categoryId !== '') {
-
-        $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$categoryId, $usuario['id']]);
-
-        if (!$category) {
-
-            return 'Categoria inválida.';
-
+    if ($categoryId === '__nova__') {
+        if (!plan_can('categories', $usuario)) {
+            return 'Plano atual não permite categorias.';
+        }
+        if ($newCategoryName === '') {
+            return 'Informe o nome da nova categoria.';
+        }
+        if (!is_alphanumeric_between($newCategoryName, CATEGORY_NAME_MIN_LENGTH, CATEGORY_NAME_MAX_LENGTH)) {
+            return 'Nova categoria deve ser alfanumérica entre 4 e 20 caracteres.';
         }
 
+        $existingCategory = fetch_one('SELECT * FROM categorias WHERE usuario_id = ? AND nome = ? LIMIT 1', [$usuario['id'], $newCategoryName]);
+        if ($existingCategory) {
+            $category = $existingCategory;
+        } else {
+            $newCategoryId = uuid_v4();
+            execute_sql('INSERT INTO categorias (id, usuario_id, nome, created_at) VALUES (?, ?, ?, ?)', [$newCategoryId, $usuario['id'], $newCategoryName, current_datetime()]);
+            $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$newCategoryId, $usuario['id']]);
+            log_action('criar_categoria', 'categorias', $newCategoryId, ['nome' => $newCategoryName], $usuario['id']);
+        }
         $categoryName = $category['nome'];
-
+    } elseif ($categoryId !== '') {
+        $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$categoryId, $usuario['id']]);
+        if (!$category) {
+            return 'Categoria inválida.';
+        }
+        $categoryName = $category['nome'];
     }
 
 
