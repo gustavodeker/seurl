@@ -86,6 +86,37 @@ a:hover { text-decoration: underline; }
     padding-top: 12px;
     padding-bottom: 12px;
 }
+.links-submenu-panel {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.links-submenu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.submenu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px solid var(--verde-militar-1);
+    border-radius: 6px;
+    color: var(--verde-militar-1);
+    background: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+.submenu-link:hover {
+    text-decoration: none;
+    background: #eef1e4;
+}
+.submenu-link.active {
+    color: #fff;
+    background: var(--verde-militar-1);
+}
 .links-panel h2 {
     margin: 0 0 8px;
 }
@@ -217,6 +248,39 @@ th { background: #f5f6f1; }
 .links-table td:nth-child(7) { width: 11%; }
 .links-table th:nth-child(6),
 .links-table td:nth-child(6) { text-align: center; }
+.stats-links-table {
+    width: 100%;
+    table-layout: fixed;
+}
+.stats-links-table th,
+.stats-links-table td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+.stats-links-table th:nth-child(1),
+.stats-links-table td:nth-child(1) { width: 12%; }
+.stats-links-table th:nth-child(2),
+.stats-links-table td:nth-child(2) { width: 40%; }
+.stats-links-table th:nth-child(3),
+.stats-links-table td:nth-child(3) { width: 10%; text-align: right; }
+.stats-links-table th:nth-child(4),
+.stats-links-table td:nth-child(4) { width: 12%; text-align: right; }
+.stats-links-table th:nth-child(5),
+.stats-links-table td:nth-child(5) { width: 10%; text-align: right; }
+.stats-links-table th:nth-child(6),
+.stats-links-table td:nth-child(6) { width: 16%; }
+.stats-links-table .destino-cell {
+    width: auto;
+    overflow: visible;
+}
+.stats-links-table .destino-cell .cell-link {
+    display: block;
+    max-width: 100%;
+    direction: ltr;
+    unicode-bidi: plaintext;
+}
 .cell-link {
     width: 100%;
     border: 0;

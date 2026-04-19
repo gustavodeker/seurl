@@ -1721,6 +1721,12 @@ function build_user_links_filters($usuario, $filters = [])
         }
     }
 
+    if (!empty($filters['search'])) {
+        $where[] = '(url LIKE ? OR urldestino LIKE ?)';
+        $params[] = '%' . $filters['search'] . '%';
+        $params[] = '%' . $filters['search'] . '%';
+    }
+
 
     return [$where, $params];
 
@@ -1754,6 +1760,63 @@ function count_user_links($usuario, $filters = [])
 
     return (int) ($row['total'] ?? 0);
 
+}
+
+
+function list_user_trackable_links_stats($usuario, $filters = [], $limit = 10, $offset = 0)
+{
+    $where = ['u.usuario_id = ?', 'u.ativo = 1', 'u.tracking_ativo = 1'];
+    $params = [$usuario['id']];
+
+    if (!empty($filters['categoria_id'])) {
+        $where[] = 'u.categoria_id = ?';
+        $params[] = $filters['categoria_id'];
+    }
+
+    if (!empty($filters['search'])) {
+        $where[] = '(u.url LIKE ? OR u.urldestino LIKE ?)';
+        $params[] = '%' . $filters['search'] . '%';
+        $params[] = '%' . $filters['search'] . '%';
+    }
+
+    $limit = max(1, (int) $limit);
+    $offset = max(0, (int) $offset);
+
+    return fetch_all(
+        'SELECT u.url, u.urldestino, u.categoria, u.created_at,
+                COUNT(c.url) AS total_clicks,
+                COUNT(DISTINCT c.ip) AS unique_clicks,
+                COALESCE(SUM(CASE WHEN c.click_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END), 0) AS clicks_7d,
+                MAX(c.click_at) AS last_click_at
+         FROM urls u
+         LEFT JOIN clicks c ON c.url = u.url AND c.usuario_id = u.usuario_id
+         WHERE ' . implode(' AND ', $where) . '
+         GROUP BY u.url, u.urldestino, u.categoria, u.created_at
+         ORDER BY u.created_at DESC
+         LIMIT ' . $limit . ' OFFSET ' . $offset,
+        $params
+    );
+}
+
+
+function count_user_trackable_links($usuario, $filters = [])
+{
+    $where = ['usuario_id = ?', 'ativo = 1', 'tracking_ativo = 1'];
+    $params = [$usuario['id']];
+
+    if (!empty($filters['categoria_id'])) {
+        $where[] = 'categoria_id = ?';
+        $params[] = $filters['categoria_id'];
+    }
+
+    if (!empty($filters['search'])) {
+        $where[] = '(url LIKE ? OR urldestino LIKE ?)';
+        $params[] = '%' . $filters['search'] . '%';
+        $params[] = '%' . $filters['search'] . '%';
+    }
+
+    $row = fetch_one('SELECT COUNT(*) AS total FROM urls WHERE ' . implode(' AND ', $where), $params);
+    return (int) ($row['total'] ?? 0);
 }
 
 

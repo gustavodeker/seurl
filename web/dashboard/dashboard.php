@@ -5,54 +5,94 @@ $usuario = current_user();
 
 if (is_post()) {
     $action = input('action', '');
+    $linksViewPost = input('links_view', 'links_ativos');
+    if (!in_array($linksViewPost, ['links_ativos', 'links_rastreaveis'], true)) {
+        $linksViewPost = 'links_ativos';
+    }
 
     if ($action === 'create_category') {
         $error = create_category($usuario, input('nome_categoria', ''));
         flash($error ? 'error' : 'success', $error ?: 'Categoria criada.');
-        redirect_to('acompanhamento');
+        redirect_to('acompanhamento', ['links_view' => $linksViewPost]);
     }
 
     if ($action === 'edit_link') {
         $error = update_link_destination($usuario, input('slug_alvo', ''), input('novo_destino', ''));
         flash($error ? 'error' : 'success', $error ?: 'Destino atualizado.');
-        redirect_to('acompanhamento');
+        redirect_to('acompanhamento', ['links_view' => $linksViewPost]);
     }
 
     if ($action === 'update_category') {
         $error = update_link_category($usuario, input('slug_categoria', ''), input('nova_categoria_id', ''), input('nova_categoria_nome', ''));
         flash($error ? 'error' : 'success', $error ?: 'Categoria atualizada.');
-        redirect_to('acompanhamento');
+        redirect_to('acompanhamento', ['links_view' => $linksViewPost]);
     }
 
     if ($action === 'delete_link') {
         $error = delete_link($usuario, input('slug_delete', ''));
         flash($error ? 'error' : 'success', $error ?: 'Link excluído.');
-        redirect_to('acompanhamento');
+        redirect_to('acompanhamento', ['links_view' => $linksViewPost]);
     }
+}
+
+$linksView = query('links_view', 'links_ativos');
+if (!in_array($linksView, ['links_ativos', 'links_rastreaveis'], true)) {
+    $linksView = 'links_ativos';
 }
 
 $filters = [
     'categoria_id' => query('categoria_id', ''),
     'tracking_tipo' => query('tracking_tipo', ''),
+    'search' => trim(query('search', '')),
 ];
 $messages = consume_flash();
 $categorias = list_user_categories($usuario['id']);
 $plan = current_plan($usuario);
 $summary = dashboard_summary($usuario, []);
 $linksPerPage = 10;
-$linksPage = max(1, (int) query('links_page', '1'));
-$linksTotal = count_user_links($usuario, $filters);
-$linksTotalPages = max(1, (int) ceil($linksTotal / $linksPerPage));
-if ($linksPage > $linksTotalPages) {
-    $linksPage = $linksTotalPages;
-}
-$linksOffset = ($linksPage - 1) * $linksPerPage;
-$links = list_user_links($usuario, $filters, $linksPerPage, $linksOffset);
+$linksPage = 1;
+$linksTotal = 0;
+$linksTotalPages = 1;
+$links = [];
 $linksQueryBase = [
     'page' => 'acompanhamento',
+    'links_view' => 'links_ativos',
     'categoria_id' => $filters['categoria_id'],
     'tracking_tipo' => $filters['tracking_tipo'],
+    'search' => $filters['search'],
 ];
+if ($linksView === 'links_ativos') {
+    $linksPage = max(1, (int) query('links_page', '1'));
+    $linksTotal = count_user_links($usuario, $filters);
+    $linksTotalPages = max(1, (int) ceil($linksTotal / $linksPerPage));
+    if ($linksPage > $linksTotalPages) {
+        $linksPage = $linksTotalPages;
+    }
+    $linksOffset = ($linksPage - 1) * $linksPerPage;
+    $links = list_user_links($usuario, $filters, $linksPerPage, $linksOffset);
+}
+
+$trackablePerPage = 10;
+$trackablePage = 1;
+$trackableTotal = 0;
+$trackableTotalPages = 1;
+$trackableLinks = [];
+$trackableQueryBase = [
+    'page' => 'acompanhamento',
+    'links_view' => 'links_rastreaveis',
+    'categoria_id' => $filters['categoria_id'],
+    'search' => $filters['search'],
+];
+if ($linksView === 'links_rastreaveis') {
+    $trackablePage = max(1, (int) query('rastreaveis_page', '1'));
+    $trackableTotal = count_user_trackable_links($usuario, $filters);
+    $trackableTotalPages = max(1, (int) ceil($trackableTotal / $trackablePerPage));
+    if ($trackablePage > $trackableTotalPages) {
+        $trackablePage = $trackableTotalPages;
+    }
+    $trackableOffset = ($trackablePage - 1) * $trackablePerPage;
+    $trackableLinks = list_user_trackable_links_stats($usuario, $filters, $trackablePerPage, $trackableOffset);
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -70,10 +110,19 @@ $linksQueryBase = [
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
+        <section class="panel links-submenu-panel">
+            <nav class="links-submenu" aria-label="Submenu de acompanhamento">
+                <a class="submenu-link <?= $linksView === 'links_ativos' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=links_ativos">Links Ativos</a>
+                <a class="submenu-link <?= $linksView === 'links_rastreaveis' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=links_rastreaveis">Links rastreáveis</a>
+            </nav>
+        </section>
+
+        <?php if ($linksView === 'links_ativos'): ?>
         <section class="panel links-panel">
             <h2>Links ativos (<?= (int) $linksTotal ?>)</h2>
             <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
                 <input type="hidden" name="page" value="acompanhamento">
+                <input type="hidden" name="links_view" value="links_ativos">
                 <input type="hidden" name="links_page" value="1">
                 <select name="tracking_tipo" class="compact-control" aria-label="Tipo de rastreio">
                     <option value="">Tipo: todos</option>
@@ -86,8 +135,16 @@ $linksQueryBase = [
                         <option value="<?= e($categoria['id']) ?>" <?= $filters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <input
+                    type="text"
+                    name="search"
+                    class="compact-control"
+                    aria-label="Pesquisar slug ou destino"
+                    placeholder="Pesquisar slug ou destino"
+                    value="<?= e($filters['search']) ?>"
+                >
                 <button type="submit" class="compact-control">Filtrar</button>
-                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_page=1">Limpar</a>
+                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=links_ativos&links_page=1">Limpar</a>
             </form>
             <div class="table-wrap">
                 <table class="links-table">
@@ -170,6 +227,7 @@ $linksQueryBase = [
             <?php if (plan_can('edit_destination', $usuario)): ?>
                 <form method="post" id="edit-link-form" class="hidden-form">
                     <input type="hidden" name="action" value="edit_link">
+                    <input type="hidden" name="links_view" value="links_ativos">
                     <input type="hidden" name="slug_alvo" value="">
                     <input type="hidden" name="novo_destino" value="">
                 </form>
@@ -177,6 +235,7 @@ $linksQueryBase = [
             <?php if (plan_can('categories', $usuario)): ?>
                 <form method="post" id="category-link-form" class="hidden-form">
                     <input type="hidden" name="action" value="update_category">
+                    <input type="hidden" name="links_view" value="links_ativos">
                     <input type="hidden" name="slug_categoria" value="">
                     <input type="hidden" name="nova_categoria_id" value="">
                     <input type="hidden" name="nova_categoria_nome" value="">
@@ -184,6 +243,7 @@ $linksQueryBase = [
             <?php endif; ?>
             <form method="post" id="delete-link-form" class="hidden-form">
                 <input type="hidden" name="action" value="delete_link">
+                <input type="hidden" name="links_view" value="links_ativos">
                 <input type="hidden" name="slug_delete" value="">
             </form>
             <?php if (plan_can('edit_destination', $usuario)): ?>
@@ -275,6 +335,79 @@ $linksQueryBase = [
                 <?php endif; ?>
             </div>
         </section>
+        <?php endif; ?>
+
+        <?php if ($linksView === 'links_rastreaveis'): ?>
+        <section class="panel links-panel">
+            <h2>Links rastreáveis (<?= (int) $trackableTotal ?>)</h2>
+            <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
+                <input type="hidden" name="page" value="acompanhamento">
+                <input type="hidden" name="links_view" value="links_rastreaveis">
+                <input type="hidden" name="rastreaveis_page" value="1">
+                <select name="categoria_id" class="compact-control" aria-label="Categoria">
+                    <option value="">Categoria: todas</option>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <option value="<?= e($categoria['id']) ?>" <?= $filters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="search" class="compact-control" aria-label="Pesquisar slug ou destino" placeholder="Pesquisar slug ou destino" value="<?= e($filters['search']) ?>">
+                <button type="submit" class="compact-control">Filtrar</button>
+                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=links_rastreaveis&rastreaveis_page=1">Limpar</a>
+            </form>
+            <div class="table-wrap">
+                <table class="stats-links-table">
+                    <thead>
+                        <tr>
+                            <th>Slug</th>
+                            <th>Destino</th>
+                            <th>Cliques</th>
+                            <th>Únicos (IP)</th>
+                            <th>7 dias</th>
+                            <th>Último clique</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($trackableLinks as $link): ?>
+                            <tr>
+                                <td><a class="code" href="<?= e(build_short_url($link['url'])) ?>" target="_blank" title="<?= e(build_short_url($link['url'])) ?>"><?= e($link['url']) ?></a></td>
+                                <td class="destino-cell" title="<?= e($link['urldestino']) ?>">
+                                    <button
+                                        type="button"
+                                        class="cell-link js-view-destino"
+                                        data-destino="<?= e($link['urldestino']) ?>"
+                                        aria-label="Ver destino completo"
+                                    ><?= e($link['urldestino']) ?></button>
+                                </td>
+                                <td><?= number_format((int) ($link['total_clicks'] ?? 0), 0, ',', '.') ?></td>
+                                <td><?= number_format((int) ($link['unique_clicks'] ?? 0), 0, ',', '.') ?></td>
+                                <td><?= number_format((int) ($link['clicks_7d'] ?? 0), 0, ',', '.') ?></td>
+                                <td><?= !empty($link['last_click_at']) ? e(date('d/m/Y H:i', strtotime($link['last_click_at']))) : '-' ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="actions" style="margin-top: 12px; align-items: center;">
+                <?php if ($trackablePage > 1): ?>
+                    <a class="button secondary" href="index.php?<?= e(http_build_query(array_merge($trackableQueryBase, ['rastreaveis_page' => $trackablePage - 1]))) ?>">Anterior</a>
+                <?php endif; ?>
+                <span class="muted">Página <?= (int) $trackablePage ?> de <?= (int) $trackableTotalPages ?> (<?= (int) $trackableTotal ?> links)</span>
+                <?php if ($trackablePage < $trackableTotalPages): ?>
+                    <a class="button secondary" href="index.php?<?= e(http_build_query(array_merge($trackableQueryBase, ['rastreaveis_page' => $trackablePage + 1]))) ?>">Próxima</a>
+                <?php endif; ?>
+            </div>
+            <div id="destino-modal" class="result-modal-overlay" hidden>
+                <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="destino-modal-title">
+                    <button type="button" class="result-modal-close js-close-modal" data-modal="destino-modal" aria-label="Fechar">&times;</button>
+                    <h3 id="destino-modal-title">URL destino</h3>
+                    <div class="result-link-actions destino-actions">
+                        <a class="code destino-full-link" id="destino-modal-link" href="#" target="_blank" rel="noopener"></a>
+                        <button type="button" class="result-mini-btn" id="copy-destino-link">Copiar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <?php endif; ?>
     </div>
 </main>
 <script>
