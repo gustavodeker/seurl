@@ -72,6 +72,10 @@ a:hover { text-decoration: underline; }
     width: calc(100% - 32px);
     max-width: none;
 }
+.admin-logs-main .container {
+    width: calc(100% - 32px);
+    max-width: none;
+}
 .acompanhamento-main {
     overflow-x: hidden;
 }
@@ -116,6 +120,28 @@ a:hover { text-decoration: underline; }
 .submenu-link.active {
     color: #fff;
     background: var(--verde-militar-1);
+}
+.graph-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.graph-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.graph-grid .card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+.graph-grid .card canvas {
+    width: 100% !important;
+    height: 260px !important;
+}
+.graph-grid .graph-wide {
+    grid-column: 1 / -1;
 }
 .links-panel h2 {
     margin: 0 0 8px;
@@ -216,6 +242,30 @@ button.secondary, .button.secondary {
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid #e5e5e5; padding: 10px; text-align: left; vertical-align: top; }
 th { background: #f5f6f1; }
+.admin-logs-table {
+    table-layout: fixed;
+}
+.admin-logs-table th:nth-child(1),
+.admin-logs-table td:nth-child(1) { width: 14%; }
+.admin-logs-table th:nth-child(2),
+.admin-logs-table td:nth-child(2) { width: 12%; }
+.admin-logs-table th:nth-child(3),
+.admin-logs-table td:nth-child(3) { width: 18%; }
+.admin-logs-table th:nth-child(4),
+.admin-logs-table td:nth-child(4) { width: 18%; }
+.admin-logs-table th:nth-child(5),
+.admin-logs-table td:nth-child(5) { width: 38%; }
+.admin-logs-table td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+.admin-logs-table .admin-log-details {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .links-table { table-layout: auto; }
 .links-table th,
 .links-table td {
@@ -622,6 +672,10 @@ th { background: #f5f6f1; }
 }
 
 @media (max-width: 980px) {
+    .graph-kpis,
+    .graph-grid {
+        grid-template-columns: 1fr;
+    }
     .acompanhamento-main .container {
         width: calc(100% - 12px);
     }
