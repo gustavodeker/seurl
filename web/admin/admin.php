@@ -20,7 +20,6 @@ if (is_post()) {
 
 $messages = consume_flash();
 $usuarios = admin_users();
-$logs = admin_logs();
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -39,6 +38,10 @@ $logs = admin_logs();
 
         <section class="panel">
             <h1>Admin</h1>
+            <div class="actions" style="margin-bottom: 12px;">
+                <a class="button" href="index.php?page=admin-planos-funcoes">Funcoes de planos</a>
+                <a class="button" href="index.php?page=admin-logs">Logs</a>
+            </div>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -81,34 +84,6 @@ $logs = admin_logs();
                                         </form>
                                     <?php endif; ?>
                                 </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="panel">
-            <h2>Logs</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Ação</th>
-                            <th>Entidade</th>
-                            <th>Usuário</th>
-                            <th>Detalhes</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($logs as $log): ?>
-                            <tr>
-                                <td><?= e($log['created_at']) ?></td>
-                                <td><?= e($log['acao']) ?></td>
-                                <td><?= e($log['entidade']) ?> / <?= e($log['entidade_id']) ?></td>
-                                <td><?= e($log['email']) ?></td>
-                                <td><?= e($log['detalhes']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

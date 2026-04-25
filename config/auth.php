@@ -1092,13 +1092,11 @@ function current_plan($usuario = null)
 
 
 
-function plan_can($feature, $usuario = null)
+function plan_feature_defaults()
 
 {
 
-    $plan = current_plan($usuario);
-
-    $matrix = [
+    return [
 
         'anonimo' => [
 
@@ -1167,6 +1165,81 @@ function plan_can($feature, $usuario = null)
         ],
 
     ];
+
+}
+
+
+function plan_feature_keys()
+
+{
+
+    return array_keys(plan_feature_defaults()['premium']);
+
+}
+
+
+function ensure_plan_features_schema()
+
+{
+
+    static $ready = false;
+    if ($ready) {
+        return;
+    }
+
+    execute_sql(
+        'CREATE TABLE IF NOT EXISTS plano_funcoes (
+            plano VARCHAR(20) NOT NULL,
+            funcao VARCHAR(60) NOT NULL,
+            ativo TINYINT(1) NOT NULL DEFAULT 1,
+            updated_at DATETIME NULL,
+            PRIMARY KEY (plano, funcao)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
+    $ready = true;
+
+}
+
+
+function load_plan_features_matrix()
+
+{
+
+    $matrix = plan_feature_defaults();
+
+    try {
+        $rows = fetch_all('SELECT plano, funcao, ativo FROM plano_funcoes WHERE plano IN ("gratis", "premium")');
+    } catch (Throwable $e) {
+        return $matrix;
+    }
+
+    foreach ($rows as $row) {
+        $plano = $row['plano'] ?? '';
+        $funcao = $row['funcao'] ?? '';
+        if (!isset($matrix[$plano][$funcao])) {
+            continue;
+        }
+
+        $matrix[$plano][$funcao] = (int) ($row['ativo'] ?? 0) === 1;
+    }
+
+    return $matrix;
+
+}
+
+
+function plan_can($feature, $usuario = null)
+
+{
+
+    $plan = current_plan($usuario);
+
+    static $matrix = null;
+
+    if ($matrix === null) {
+        $matrix = load_plan_features_matrix();
+    }
 
 
 
@@ -2362,14 +2435,135 @@ function admin_users()
 
 
 
-function admin_logs()
+function build_admin_logs_filters($filters = [])
 
 {
 
-    return fetch_all('SELECT l.*, u.email FROM logs_sistema l LEFT JOIN usuarios u ON u.id = l.usuario_id ORDER BY l.created_at DESC LIMIT 200');
+    $where = ['1=1'];
+    $params = [];
+
+    if (!empty($filters['acao'])) {
+        $where[] = 'l.acao = ?';
+        $params[] = $filters['acao'];
+    }
+
+    if (!empty($filters['search'])) {
+        $search = '%' . $filters['search'] . '%';
+        $where[] = '(l.acao LIKE ? OR l.entidade LIKE ? OR l.entidade_id LIKE ? OR u.email LIKE ? OR CAST(l.detalhes AS CHAR) LIKE ?)';
+        $params[] = $search;
+        $params[] = $search;
+        $params[] = $search;
+        $params[] = $search;
+        $params[] = $search;
+    }
+
+    return [$where, $params];
 
 }
 
+
+function admin_logs($filters = [], $limit = 200, $offset = 0)
+
+{
+
+    [$where, $params] = build_admin_logs_filters($filters);
+    $limit = max(1, (int) $limit);
+    $offset = max(0, (int) $offset);
+
+    return fetch_all(
+        'SELECT l.*, u.email FROM logs_sistema l LEFT JOIN usuarios u ON u.id = l.usuario_id WHERE ' . implode(' AND ', $where) . ' ORDER BY l.created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset,
+        $params
+    );
+
+}
+
+
+function count_admin_logs($filters = [])
+
+{
+
+    [$where, $params] = build_admin_logs_filters($filters);
+    $row = fetch_one('SELECT COUNT(*) AS total FROM logs_sistema l LEFT JOIN usuarios u ON u.id = l.usuario_id WHERE ' . implode(' AND ', $where), $params);
+    return (int) ($row['total'] ?? 0);
+
+}
+
+
+function admin_log_actions()
+
+{
+
+    return fetch_all('SELECT acao FROM logs_sistema WHERE acao IS NOT NULL AND acao <> "" GROUP BY acao ORDER BY acao ASC');
+
+}
+
+
+
+function admin_plan_feature_labels()
+
+{
+
+    return [
+        'tracking' => 'Links rastreaveis',
+        'expiration' => 'Expiracao de link',
+        'password' => 'Senha no link',
+        'qrcode' => 'Geracao de QR Code',
+        'categories' => 'Categorias',
+        'custom_slug' => 'Slug personalizada',
+        'edit_destination' => 'Editar destino (manter slug)',
+        'category_metrics' => 'Metricas por categoria',
+        'peak_hours' => 'Pico por horario',
+    ];
+
+}
+
+
+function admin_plan_features()
+
+{
+
+    ensure_plan_features_schema();
+    $labels = admin_plan_feature_labels();
+    $matrix = load_plan_features_matrix();
+    $items = [];
+
+    foreach ($labels as $feature => $label) {
+        $items[] = [
+            'feature' => $feature,
+            'label' => $label,
+            'gratis' => !empty($matrix['gratis'][$feature]),
+            'premium' => !empty($matrix['premium'][$feature]),
+        ];
+    }
+
+    return $items;
+
+}
+
+
+function admin_update_plan_feature($admin, $plano, $feature, $enabled)
+
+{
+
+    $allowedPlans = ['gratis', 'premium'];
+    $allowedFeatures = plan_feature_keys();
+
+    if (!in_array($plano, $allowedPlans, true) || !in_array($feature, $allowedFeatures, true)) {
+        return 'Parametros invalidos.';
+    }
+
+    ensure_plan_features_schema();
+    $active = $enabled ? 1 : 0;
+    $now = current_datetime();
+    execute_sql(
+        'INSERT INTO plano_funcoes (plano, funcao, ativo, updated_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE ativo = ?, updated_at = ?',
+        [$plano, $feature, $active, $now, $active, $now]
+    );
+
+    log_action('alterar_funcao_plano', 'plano_funcoes', $plano . ':' . $feature, ['ativo' => $active], $admin['id']);
+    return null;
+
+}
 
 
 function admin_update_plan($admin, $userId, $plano, $status)

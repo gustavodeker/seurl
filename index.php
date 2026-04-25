@@ -36,6 +36,12 @@ switch ($page) {
     case 'admin':
         include 'web/admin/admin.php';
         break;
+    case 'admin-planos-funcoes':
+        include 'web/admin/plan_features.php';
+        break;
+    case 'admin-logs':
+        include 'web/admin/logs.php';
+        break;
     case 'redirect':
         include 'web/home/redirect.php';
         break;
