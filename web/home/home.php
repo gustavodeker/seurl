@@ -19,6 +19,7 @@ if (is_post()) {
 }
 
 $messages = consume_flash();
+$premiumPrice = plan_price_display('premium');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -82,7 +83,7 @@ $messages = consume_flash();
             </div>
             <div class="card plan-card">
                 <h3>Conta premium</h3>
-                <p class="plan-price">R$ 4,99</p>
+                <p class="plan-price"><?= e($premiumPrice) ?></p>
                 <a class="button plan-cta" href="index.php?page=cadastro&plano=premium">Comprar</a>
                 <p class="plan-group">Encurtamento</p>
                 <ul class="plan-list">

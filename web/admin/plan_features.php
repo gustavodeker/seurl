@@ -6,6 +6,12 @@ $admin = current_user();
 if (is_post()) {
     $action = input('action', '');
 
+    if ($action === 'update_plan_price') {
+        $error = admin_update_plan_price($admin, 'premium', input('premium_price', ''));
+        flash($error ? 'error' : 'success', $error ?: 'Valor premium atualizado.');
+        redirect_to('admin-planos-funcoes');
+    }
+
     if ($action === 'toggle_plan_feature') {
         $feature = input('feature', '');
         $plan = input('plano', '');
@@ -18,6 +24,8 @@ if (is_post()) {
 
 $messages = consume_flash();
 $features = admin_plan_features();
+$premiumPriceInput = admin_plan_price_formatted_input('premium');
+$premiumPriceLabel = plan_price_display('premium');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -41,6 +49,16 @@ $features = admin_plan_features();
 
             <h1>Funcoes por plano</h1>
             <p class="muted">Ative ou desative cada funcao para Free (gratis) e Premium.</p>
+
+            <form method="post" class="inline-form" style="margin-bottom: 12px;">
+                <input type="hidden" name="action" value="update_plan_price">
+                <div>
+                    <label>Valor premium (R$)</label>
+                    <input type="text" name="premium_price" value="<?= e($premiumPriceInput) ?>" placeholder="0,00" required>
+                </div>
+                <button type="submit">Salvar valor premium</button>
+                <span class="muted plan-feature-status">Atual: <?= e($premiumPriceLabel) ?></span>
+            </form>
 
             <div class="table-wrap">
                 <table>

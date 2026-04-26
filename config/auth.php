@@ -1229,6 +1229,108 @@ function load_plan_features_matrix()
 }
 
 
+function plan_price_defaults()
+
+{
+
+    return [
+        'premium' => 499,
+    ];
+
+}
+
+
+function ensure_plan_prices_schema()
+
+{
+
+    static $ready = false;
+    if ($ready) {
+        return;
+    }
+
+    execute_sql(
+        'CREATE TABLE IF NOT EXISTS plano_precos (
+            plano VARCHAR(20) NOT NULL PRIMARY KEY,
+            valor_centavos INT NOT NULL,
+            updated_at DATETIME NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
+    $ready = true;
+
+}
+
+
+function plan_price_cents($plan)
+
+{
+
+    $defaults = plan_price_defaults();
+    $defaultValue = (int) ($defaults[$plan] ?? 0);
+
+    try {
+        $row = fetch_one('SELECT valor_centavos FROM plano_precos WHERE plano = ? LIMIT 1', [$plan]);
+    } catch (Throwable $e) {
+        return $defaultValue;
+    }
+
+    if (!$row) {
+        return $defaultValue;
+    }
+
+    return max(0, (int) ($row['valor_centavos'] ?? $defaultValue));
+
+}
+
+
+function plan_price_display($plan)
+
+{
+
+    $value = plan_price_cents($plan) / 100;
+    return 'R$ ' . number_format($value, 2, ',', '.');
+
+}
+
+
+function admin_plan_price_formatted_input($plan)
+
+{
+
+    $value = plan_price_cents($plan) / 100;
+    return number_format($value, 2, ',', '.');
+
+}
+
+
+function parse_money_to_cents($raw)
+
+{
+
+    $value = trim((string) $raw);
+    if ($value === '') {
+        return null;
+    }
+
+    $normalized = str_replace(['R$', 'r$', ' '], '', $value);
+    $normalized = str_replace('.', '', $normalized);
+    $normalized = str_replace(',', '.', $normalized);
+
+    if (!is_numeric($normalized)) {
+        return null;
+    }
+
+    $number = (float) $normalized;
+    if ($number <= 0) {
+        return null;
+    }
+
+    return (int) round($number * 100);
+
+}
+
+
 function plan_can($feature, $usuario = null)
 
 {
@@ -2561,6 +2663,32 @@ function admin_update_plan_feature($admin, $plano, $feature, $enabled)
     );
 
     log_action('alterar_funcao_plano', 'plano_funcoes', $plano . ':' . $feature, ['ativo' => $active], $admin['id']);
+    return null;
+
+}
+
+
+function admin_update_plan_price($admin, $plano, $rawValue)
+
+{
+
+    if ($plano !== 'premium') {
+        return 'Somente premium pode ter valor editado.';
+    }
+
+    $cents = parse_money_to_cents($rawValue);
+    if ($cents === null) {
+        return 'Valor invalido. Use formato 0,00';
+    }
+
+    ensure_plan_prices_schema();
+    $now = current_datetime();
+    execute_sql(
+        'INSERT INTO plano_precos (plano, valor_centavos, updated_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE valor_centavos = ?, updated_at = ?',
+        [$plano, $cents, $now, $cents, $now]
+    );
+
+    log_action('alterar_preco_plano', 'plano_precos', $plano, ['valor_centavos' => $cents], $admin['id']);
     return null;
 
 }
