@@ -20,6 +20,8 @@ if (is_post()) {
 
 $messages = consume_flash();
 $premiumPrice = plan_price_display('premium');
+$freeTrackingLabel = plan_public_tracking_label('gratis');
+$premiumTrackingLabel = plan_public_tracking_label('premium');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -69,7 +71,7 @@ $premiumPrice = plan_price_display('premium');
                 <p class="plan-group">Encurtamento</p>
                 <ul class="plan-list">
                     <li>Links simples ilimitados</li>
-                    <li>10 links com acompanhamento</li>
+                    <li><?= e($freeTrackingLabel) ?></li>
                     <li>Definir data de expiração</li>
                     <li>Definir senha de acesso</li>
                     <li>Gerar QRCODE</li>
@@ -88,7 +90,7 @@ $premiumPrice = plan_price_display('premium');
                 <p class="plan-group">Encurtamento</p>
                 <ul class="plan-list">
                     <li>Links simples ilimitados</li>
-                    <li>Links ilimitados com acompanhamento</li>
+                    <li><?= e($premiumTrackingLabel) ?></li>
                     <li>Definir data de expiração</li>
                     <li>Definir senha de acesso</li>
                     <li>Gerar QRCODE</li>

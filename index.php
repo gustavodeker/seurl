@@ -5,6 +5,9 @@ switch ($page) {
     case 'home':
         include 'web/home/home.php';
         break;
+    case 'planos':
+        include 'web/home/planos.php';
+        break;
     case 'login':
         include 'web/acesso/login.php';
         break;

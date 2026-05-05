@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include __DIR__ . '/../../config/auth.php';
 require_admin();
 $admin = current_user();
@@ -39,8 +39,8 @@ $usuarios = admin_users();
         <section class="panel">
             <h1>Admin</h1>
             <div class="actions" style="margin-bottom: 12px;">
-                <a class="button" href="index.php?page=admin-planos-funcoes">Funcoes de planos</a>
-                <a class="button" href="index.php?page=admin-logs">Logs</a>
+                <a class="button" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
+                <a class="button" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin-logs">Logs</a>
             </div>
             <div class="table-wrap">
                 <table>

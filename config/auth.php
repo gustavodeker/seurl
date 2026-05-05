@@ -23,6 +23,7 @@ const RESEND_API_KEY = 're_cw4nD2fb_FFDcC9QZRP3117wmPe5QTtkA';
 const RESEND_FROM = 'Seurl <no-reply@dataleave.com.br>';
 
 const TRACKING_FREE_LIMIT = 10;
+const TRACKING_PREMIUM_LIMIT = 0;
 const PASSWORD_LINK_MAX_ATTEMPTS = 5;
 const PASSWORD_LINK_LOCK_SECONDS = 60;
 const URL_DESTINO_MAX_LENGTH = 2048;
@@ -1240,6 +1241,96 @@ function plan_price_defaults()
 }
 
 
+function plan_limit_defaults()
+
+{
+
+    return [
+        'gratis' => [
+            'links_com_acompanhamento' => TRACKING_FREE_LIMIT,
+        ],
+        'premium' => [
+            'links_com_acompanhamento' => TRACKING_PREMIUM_LIMIT,
+        ],
+    ];
+
+}
+
+
+function ensure_plan_limits_schema()
+
+{
+
+    static $ready = false;
+    if ($ready) {
+        return;
+    }
+
+    execute_sql(
+        'CREATE TABLE IF NOT EXISTS plano_limites (
+            plano VARCHAR(20) NOT NULL,
+            chave VARCHAR(60) NOT NULL,
+            valor INT NOT NULL DEFAULT 0,
+            updated_at DATETIME NULL,
+            PRIMARY KEY (plano, chave)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
+    $ready = true;
+
+}
+
+
+function plan_limit_value($plano, $chave)
+
+{
+
+    $defaults = plan_limit_defaults();
+    $defaultValue = (int) ($defaults[$plano][$chave] ?? 0);
+
+    try {
+        $row = fetch_one('SELECT valor FROM plano_limites WHERE plano = ? AND chave = ? LIMIT 1', [$plano, $chave]);
+    } catch (Throwable $e) {
+        return $defaultValue;
+    }
+
+    if (!$row) {
+        return $defaultValue;
+    }
+
+    return max(0, (int) ($row['valor'] ?? $defaultValue));
+
+}
+
+
+function plan_shared_links_limit($plano)
+
+{
+
+    $value = plan_limit_value($plano, 'links_com_acompanhamento');
+    if ($value > 0) {
+        return $value;
+    }
+
+    return plan_limit_value($plano, 'links_compartilhados');
+
+}
+
+
+function plan_public_tracking_label($plano)
+
+{
+
+    $limit = plan_shared_links_limit($plano);
+    if ($limit > 0) {
+        return $limit . ' links com acompanhamento';
+    }
+
+    return 'Links ilimitados com acompanhamento';
+
+}
+
+
 function ensure_plan_prices_schema()
 
 {
@@ -1564,7 +1655,7 @@ function create_link($payload, $usuario = null)
 
 
 
-    if ($tracking && $plan === 'gratis' && tracked_links_count($usuario['id']) >= TRACKING_FREE_LIMIT) {
+    if ($tracking && plan_shared_links_limit($plan) > 0 && tracked_links_count($usuario['id']) >= plan_shared_links_limit($plan)) {
 
         return [null, 'Limite do plano grátis atingido para links com acompanhamento.'];
 
@@ -2707,8 +2798,17 @@ function admin_plan_features()
             'label' => $label,
             'gratis' => !empty($matrix['gratis'][$feature]),
             'premium' => !empty($matrix['premium'][$feature]),
+            'is_limit' => false,
         ];
     }
+
+    $items[] = [
+        'feature' => 'links_com_acompanhamento',
+        'label' => 'Quantidade de links com acompanhamento',
+        'gratis' => plan_shared_links_limit('gratis'),
+        'premium' => plan_shared_links_limit('premium'),
+        'is_limit' => true,
+    ];
 
     return $items;
 
@@ -2720,6 +2820,7 @@ function admin_update_plan_feature($admin, $plano, $feature, $enabled)
 {
 
     $allowedPlans = ['gratis', 'premium'];
+    $allowedKeys = ['links_com_acompanhamento', 'links_compartilhados'];
     $allowedFeatures = plan_feature_keys();
 
     if (!in_array($plano, $allowedPlans, true) || !in_array($feature, $allowedFeatures, true)) {
@@ -2735,6 +2836,35 @@ function admin_update_plan_feature($admin, $plano, $feature, $enabled)
     );
 
     log_action('alterar_funcao_plano', 'plano_funcoes', $plano . ':' . $feature, ['ativo' => $active], $admin['id']);
+    return null;
+
+}
+
+
+function admin_update_plan_limit($admin, $plano, $chave, $valorBruto)
+
+{
+
+    $allowedPlans = ['gratis', 'premium'];
+    $allowedKeys = ['links_com_acompanhamento', 'links_compartilhados'];
+    if (!in_array($plano, $allowedPlans, true) || !in_array($chave, $allowedKeys, true)) {
+        return 'Par?metros inv?lidos.';
+    }
+
+    $valor = trim((string) $valorBruto);
+    if ($valor === '' || !ctype_digit($valor)) {
+        return 'Limite inv?lido.';
+    }
+
+    $limit = (int) $valor;
+    ensure_plan_limits_schema();
+    $now = current_datetime();
+    execute_sql(
+        'INSERT INTO plano_limites (plano, chave, valor, updated_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE valor = ?, updated_at = ?',
+        [$plano, $chave, $limit, $now, $limit, $now]
+    );
+
+    log_action('alterar_limite_plano', 'plano_limites', $plano . ':' . $chave, ['valor' => $limit], $admin['id']);
     return null;
 
 }

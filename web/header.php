@@ -10,6 +10,7 @@ $headerUser = current_user();
         <a class="brand" href="/">Seurl</a>
         <ul class="menu">
             <li><a href="/">Encurtar</a></li>
+            <li><a href="/index.php?page=planos">Planos</a></li>
             <li><a href="/index.php?page=blog">Blog</a></li>
             <?php if ($headerUser): ?>
                 <li><a href="/index.php?page=acompanhamento">Acompanhamento</a></li>

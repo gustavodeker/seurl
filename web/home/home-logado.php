@@ -12,7 +12,8 @@ $linkGerado = null;
 $categorias = list_user_categories($usuario['id']);
 $plan = current_plan($usuario);
 $trackedCount = tracked_links_count($usuario['id']);
-$trackingLimitReached = ($plan === 'gratis' && $trackedCount >= TRACKING_FREE_LIMIT);
+$trackingLimit = plan_shared_links_limit($plan);
+$trackingLimitReached = ($trackingLimit > 0 && $trackedCount >= $trackingLimit);
 $tiposPermitidos = ['anonimo', 'sem_acompanhamento', 'com_acompanhamento'];
 $tipoSelecionado = query('tipo_link', 'anonimo');
 if (!in_array($tipoSelecionado, $tiposPermitidos, true)) {
@@ -31,7 +32,7 @@ if (is_post()) {
             ], null);
         } else {
             if ($tipoSelecionado === 'com_acompanhamento' && $trackingLimitReached) {
-                $error = 'Limite do plano grátis atingido para links com acompanhamento.';
+                $error = 'Limite do plano atingido para links com acompanhamento.';
                 $linkGerado = null;
             } else {
                 [$linkGerado, $error] = create_link([
@@ -86,7 +87,7 @@ $minExpirationInput = date('Y-m-d\TH:i', time() + LINK_EXPIRES_MIN_SECONDS);
                         </select>
                     </div>
                     <?php if ($trackingLimitReached): ?>
-                        <p class="form-help">Limite de links com acompanhamento atingido no plano grátis.</p>
+                        <p class="form-help">Limite de links com acompanhamento atingido no plano.</p>
                     <?php endif; ?>
                     <div class="form-row">
                         <label>URL destino</label>
