@@ -2564,6 +2564,52 @@ function build_admin_logs_filters($filters = [])
 }
 
 
+function build_click_period_clause($periodo)
+{
+    $periodMap = [
+        '7d' => '7 DAY',
+        '30d' => '30 DAY',
+        '90d' => '90 DAY',
+    ];
+    if (!isset($periodMap[$periodo])) {
+        return '';
+    }
+    return ' AND c.click_at >= DATE_SUB(NOW(), INTERVAL ' . $periodMap[$periodo] . ')';
+}
+
+
+function count_link_clicks($usuario, $slug, $periodo = '')
+{
+    $periodClause = build_click_period_clause($periodo);
+    $row = fetch_one(
+        'SELECT COUNT(*) AS total
+         FROM clicks c
+         INNER JOIN urls u ON u.url = c.url AND u.usuario_id = c.usuario_id
+         WHERE c.usuario_id = ? AND c.url = ? AND u.ativo = 1' . $periodClause,
+        [$usuario['id'], $slug]
+    );
+    return (int) ($row['total'] ?? 0);
+}
+
+
+function list_link_clicks($usuario, $slug, $periodo = '', $limit = 50, $offset = 0)
+{
+    $periodClause = build_click_period_clause($periodo);
+    $limit = max(1, (int) $limit);
+    $offset = max(0, (int) $offset);
+
+    return fetch_all(
+        'SELECT c.id, c.url, u.urldestino, c.ip, c.pais, c.estado, c.cidade, c.so, c.dispositivo, c.navegador, c.referer, c.user_agent, c.utm_source, c.origem_app, c.categoria_id, c.click_at
+         FROM clicks c
+         INNER JOIN urls u ON u.url = c.url AND u.usuario_id = c.usuario_id
+         WHERE c.usuario_id = ? AND c.url = ? AND u.ativo = 1' . $periodClause . '
+         ORDER BY c.click_at DESC
+         LIMIT ' . $limit . ' OFFSET ' . $offset,
+        [$usuario['id'], $slug]
+    );
+}
+
+
 function admin_logs($filters = [], $limit = 200, $offset = 0)
 
 {

@@ -33,6 +33,9 @@ switch ($page) {
     case 'export_csv':
         include 'web/dashboard/export_csv.php';
         break;
+    case 'acompanhamento-detalhes':
+        include 'web/dashboard/link_details.php';
+        break;
     case 'admin':
         include 'web/admin/admin.php';
         break;
