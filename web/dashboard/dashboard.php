@@ -6,7 +6,7 @@ $usuario = current_user();
 if (is_post()) {
     $action = input('action', '');
     $linksViewPost = input('links_view', 'links_ativos');
-    if (!in_array($linksViewPost, ['links_ativos', 'links_rastreaveis'], true)) {
+    if (!in_array($linksViewPost, ['links_ativos', 'links_rastreaveis', 'graficos'], true)) {
         $linksViewPost = 'links_ativos';
     }
 
@@ -36,19 +36,40 @@ if (is_post()) {
 }
 
 $linksView = query('links_view', 'links_ativos');
-if (!in_array($linksView, ['links_ativos', 'links_rastreaveis'], true)) {
+if (!in_array($linksView, ['links_ativos', 'links_rastreaveis', 'graficos'], true)) {
     $linksView = 'links_ativos';
 }
 
-$filters = [
+$activeFilters = [
     'categoria_id' => query('categoria_id', ''),
     'tracking_tipo' => query('tracking_tipo', ''),
     'search' => trim(query('search', '')),
 ];
+$trackableFilters = [
+    'categoria_id' => query('categoria_id', ''),
+    'periodo' => query('periodo', ''),
+    'app' => query('app', ''),
+    'pais' => query('pais', ''),
+];
+$graphFilters = [
+    'periodo' => query('periodo', ''),
+    'categoria_id' => query('categoria_id', ''),
+    'app' => query('app', ''),
+    'pais' => query('pais', ''),
+    'slug' => trim(query('slug', '')),
+];
 $messages = consume_flash();
 $categorias = list_user_categories($usuario['id']);
 $plan = current_plan($usuario);
-$summary = dashboard_summary($usuario, []);
+$summary = dashboard_summary($usuario, $graphFilters);
+$graphApps = fetch_all(
+    'SELECT origem_app FROM clicks WHERE usuario_id = ? AND origem_app IS NOT NULL AND origem_app <> "" GROUP BY origem_app ORDER BY origem_app ASC',
+    [$usuario['id']]
+);
+$graphCountries = fetch_all(
+    'SELECT pais FROM clicks WHERE usuario_id = ? AND pais IS NOT NULL AND pais <> "" GROUP BY pais ORDER BY pais ASC',
+    [$usuario['id']]
+);
 $linksPerPage = 10;
 $linksPage = 1;
 $linksTotal = 0;
@@ -57,19 +78,19 @@ $links = [];
 $linksQueryBase = [
     'page' => 'acompanhamento',
     'links_view' => 'links_ativos',
-    'categoria_id' => $filters['categoria_id'],
-    'tracking_tipo' => $filters['tracking_tipo'],
-    'search' => $filters['search'],
+    'categoria_id' => $activeFilters['categoria_id'],
+    'tracking_tipo' => $activeFilters['tracking_tipo'],
+    'search' => $activeFilters['search'],
 ];
 if ($linksView === 'links_ativos') {
     $linksPage = max(1, (int) query('links_page', '1'));
-    $linksTotal = count_user_links($usuario, $filters);
+    $linksTotal = count_user_links($usuario, $activeFilters);
     $linksTotalPages = max(1, (int) ceil($linksTotal / $linksPerPage));
     if ($linksPage > $linksTotalPages) {
         $linksPage = $linksTotalPages;
     }
     $linksOffset = ($linksPage - 1) * $linksPerPage;
-    $links = list_user_links($usuario, $filters, $linksPerPage, $linksOffset);
+    $links = list_user_links($usuario, $activeFilters, $linksPerPage, $linksOffset);
 }
 
 $trackablePerPage = 10;
@@ -80,18 +101,20 @@ $trackableLinks = [];
 $trackableQueryBase = [
     'page' => 'acompanhamento',
     'links_view' => 'links_rastreaveis',
-    'categoria_id' => $filters['categoria_id'],
-    'search' => $filters['search'],
+    'categoria_id' => $trackableFilters['categoria_id'],
+    'periodo' => $trackableFilters['periodo'],
+    'app' => $trackableFilters['app'],
+    'pais' => $trackableFilters['pais'],
 ];
 if ($linksView === 'links_rastreaveis') {
     $trackablePage = max(1, (int) query('rastreaveis_page', '1'));
-    $trackableTotal = count_user_trackable_links($usuario, $filters);
+    $trackableTotal = count_user_trackable_links($usuario, $trackableFilters);
     $trackableTotalPages = max(1, (int) ceil($trackableTotal / $trackablePerPage));
     if ($trackablePage > $trackableTotalPages) {
         $trackablePage = $trackableTotalPages;
     }
     $trackableOffset = ($trackablePage - 1) * $trackablePerPage;
-    $trackableLinks = list_user_trackable_links_stats($usuario, $filters, $trackablePerPage, $trackableOffset);
+    $trackableLinks = list_user_trackable_links_stats($usuario, $trackableFilters, $trackablePerPage, $trackableOffset);
 }
 ?>
 <!DOCTYPE html>
@@ -114,6 +137,7 @@ if ($linksView === 'links_rastreaveis') {
             <nav class="links-submenu" aria-label="Submenu de acompanhamento">
                 <a class="submenu-link <?= $linksView === 'links_ativos' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=links_ativos">Links Ativos</a>
                 <a class="submenu-link <?= $linksView === 'links_rastreaveis' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=links_rastreaveis">Links rastreáveis</a>
+                <a class="submenu-link <?= $linksView === 'graficos' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=graficos">Gráficos</a>
             </nav>
         </section>
 
@@ -126,13 +150,13 @@ if ($linksView === 'links_rastreaveis') {
                 <input type="hidden" name="links_page" value="1">
                 <select name="tracking_tipo" class="compact-control" aria-label="Tipo de rastreio">
                     <option value="">Tipo: todos</option>
-                    <option value="rastreavel" <?= $filters['tracking_tipo'] === 'rastreavel' ? 'selected' : '' ?>>Rastreável</option>
-                    <option value="nao_rastreavel" <?= $filters['tracking_tipo'] === 'nao_rastreavel' ? 'selected' : '' ?>>Não rastreável</option>
+                    <option value="rastreavel" <?= $activeFilters['tracking_tipo'] === 'rastreavel' ? 'selected' : '' ?>>Rastreável</option>
+                    <option value="nao_rastreavel" <?= $activeFilters['tracking_tipo'] === 'nao_rastreavel' ? 'selected' : '' ?>>Não rastreável</option>
                 </select>
                 <select name="categoria_id" class="compact-control" aria-label="Categoria">
                     <option value="">Categoria: todas</option>
                     <?php foreach ($categorias as $categoria): ?>
-                        <option value="<?= e($categoria['id']) ?>" <?= $filters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                        <option value="<?= e($categoria['id']) ?>" <?= $activeFilters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <input
@@ -141,7 +165,7 @@ if ($linksView === 'links_rastreaveis') {
                     class="compact-control"
                     aria-label="Pesquisar slug ou destino"
                     placeholder="Pesquisar slug ou destino"
-                    value="<?= e($filters['search']) ?>"
+                    value="<?= e($activeFilters['search']) ?>"
                 >
                 <button type="submit" class="compact-control">Filtrar</button>
                 <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=links_ativos&links_page=1">Limpar</a>
@@ -344,13 +368,30 @@ if ($linksView === 'links_rastreaveis') {
                 <input type="hidden" name="page" value="acompanhamento">
                 <input type="hidden" name="links_view" value="links_rastreaveis">
                 <input type="hidden" name="rastreaveis_page" value="1">
+                <select name="periodo" class="compact-control" aria-label="Período">
+                    <option value="">Período: todos</option>
+                    <option value="7d" <?= $trackableFilters['periodo'] === '7d' ? 'selected' : '' ?>>Últimos 7 dias</option>
+                    <option value="30d" <?= $trackableFilters['periodo'] === '30d' ? 'selected' : '' ?>>Últimos 30 dias</option>
+                    <option value="90d" <?= $trackableFilters['periodo'] === '90d' ? 'selected' : '' ?>>Últimos 90 dias</option>
+                </select>
                 <select name="categoria_id" class="compact-control" aria-label="Categoria">
                     <option value="">Categoria: todas</option>
                     <?php foreach ($categorias as $categoria): ?>
-                        <option value="<?= e($categoria['id']) ?>" <?= $filters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                        <option value="<?= e($categoria['id']) ?>" <?= $trackableFilters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <input type="text" name="search" class="compact-control" aria-label="Pesquisar slug ou destino" placeholder="Pesquisar slug ou destino" value="<?= e($filters['search']) ?>">
+                <select name="app" class="compact-control" aria-label="Aplicativo">
+                    <option value="">App: todos</option>
+                    <?php foreach ($graphApps as $app): ?>
+                        <option value="<?= e($app['origem_app']) ?>" <?= $trackableFilters['app'] === $app['origem_app'] ? 'selected' : '' ?>><?= e($app['origem_app']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select name="pais" class="compact-control" aria-label="País">
+                    <option value="">País: todos</option>
+                    <?php foreach ($graphCountries as $country): ?>
+                        <option value="<?= e($country['pais']) ?>" <?= $trackableFilters['pais'] === $country['pais'] ? 'selected' : '' ?>><?= e($country['pais']) ?></option>
+                    <?php endforeach; ?>
+                </select>
                 <button type="submit" class="compact-control">Filtrar</button>
                 <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=links_rastreaveis&rastreaveis_page=1">Limpar</a>
             </form>
@@ -360,6 +401,7 @@ if ($linksView === 'links_rastreaveis') {
                         <tr>
                             <th>Slug</th>
                             <th>Destino</th>
+                            <th>QR</th>
                             <th>Cliques</th>
                             <th>Únicos (IP)</th>
                             <th>7 dias</th>
@@ -377,6 +419,20 @@ if ($linksView === 'links_rastreaveis') {
                                         data-destino="<?= e($link['urldestino']) ?>"
                                         aria-label="Ver destino completo"
                                     ><?= e($link['urldestino']) ?></button>
+                                </td>
+                                <td>
+                                    <?php if (!empty($link['qr_code_url'])): ?>
+                                        <button
+                                            type="button"
+                                            class="result-mini-btn js-view-qr"
+                                            data-qr-url="<?= e($link['qr_code_url']) ?>"
+                                            data-short-url="<?= e(build_short_url($link['url'])) ?>"
+                                            data-slug="<?= e($link['url']) ?>"
+                                            aria-label="Ver QR Code"
+                                        >QR</button>
+                                    <?php else: ?>
+                                        -
+                                    <?php endif; ?>
                                 </td>
                                 <td><?= number_format((int) ($link['total_clicks'] ?? 0), 0, ',', '.') ?></td>
                                 <td><?= number_format((int) ($link['unique_clicks'] ?? 0), 0, ',', '.') ?></td>
@@ -405,6 +461,58 @@ if ($linksView === 'links_rastreaveis') {
                         <button type="button" class="result-mini-btn" id="copy-destino-link">Copiar</button>
                     </div>
                 </div>
+            </div>
+        </section>
+        <?php endif; ?>
+
+        <?php if ($linksView === 'graficos'): ?>
+        <section class="panel links-panel">
+            <h2>Gráficos</h2>
+            <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
+                <input type="hidden" name="page" value="acompanhamento">
+                <input type="hidden" name="links_view" value="graficos">
+                <select name="periodo" class="compact-control" aria-label="Período">
+                    <option value="">Período: todos</option>
+                    <option value="7d" <?= $graphFilters['periodo'] === '7d' ? 'selected' : '' ?>>Últimos 7 dias</option>
+                    <option value="30d" <?= $graphFilters['periodo'] === '30d' ? 'selected' : '' ?>>Últimos 30 dias</option>
+                    <option value="90d" <?= $graphFilters['periodo'] === '90d' ? 'selected' : '' ?>>Últimos 90 dias</option>
+                </select>
+                <select name="categoria_id" class="compact-control" aria-label="Categoria">
+                    <option value="">Categoria: todas</option>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <option value="<?= e($categoria['id']) ?>" <?= $graphFilters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select name="app" class="compact-control" aria-label="Aplicativo">
+                    <option value="">App: todos</option>
+                    <?php foreach ($graphApps as $app): ?>
+                        <option value="<?= e($app['origem_app']) ?>" <?= $graphFilters['app'] === $app['origem_app'] ? 'selected' : '' ?>><?= e($app['origem_app']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select name="pais" class="compact-control" aria-label="País">
+                    <option value="">País: todos</option>
+                    <?php foreach ($graphCountries as $country): ?>
+                        <option value="<?= e($country['pais']) ?>" <?= $graphFilters['pais'] === $country['pais'] ? 'selected' : '' ?>><?= e($country['pais']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="slug" class="compact-control" aria-label="Slug" placeholder="Slug" value="<?= e($graphFilters['slug']) ?>">
+                <button type="submit" class="compact-control">Filtrar</button>
+                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=graficos">Limpar</a>
+            </form>
+
+            <div class="graph-kpis">
+                <div class="card"><strong>Links:</strong> <?= number_format((int) ($summary['total_links'] ?? 0), 0, ',', '.') ?></div>
+                <div class="card"><strong>Cliques:</strong> <?= number_format((int) ($summary['total_clicks'] ?? 0), 0, ',', '.') ?></div>
+            </div>
+
+            <div class="graph-grid">
+                <div class="card"><h3>Apps</h3><canvas id="appsChart"></canvas></div>
+                <div class="card"><h3>Países</h3><canvas id="countryChart"></canvas></div>
+                <div class="card"><h3>Por dia</h3><canvas id="dayChart"></canvas></div>
+                <div class="card"><h3>Por semana</h3><canvas id="weekChart"></canvas></div>
+                <div class="card"><h3>Por mês</h3><canvas id="monthChart"></canvas></div>
+                <div class="card"><h3>Pico por horário</h3><canvas id="peakChart"></canvas></div>
+                <div class="card graph-wide"><h3>Métricas por categoria</h3><canvas id="categoryChart"></canvas></div>
             </div>
         </section>
         <?php endif; ?>

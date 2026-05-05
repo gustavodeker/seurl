@@ -1958,7 +1958,7 @@ function list_user_trackable_links_stats($usuario, $filters = [], $limit = 10, $
     $offset = max(0, (int) $offset);
 
     return fetch_all(
-        'SELECT u.url, u.urldestino, u.categoria, u.created_at,
+        'SELECT u.url, u.urldestino, u.categoria, u.created_at, u.qr_code_url,
                 COUNT(c.url) AS total_clicks,
                 COUNT(DISTINCT c.ip) AS unique_clicks,
                 COALESCE(SUM(CASE WHEN c.click_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END), 0) AS clicks_7d,
@@ -1966,7 +1966,7 @@ function list_user_trackable_links_stats($usuario, $filters = [], $limit = 10, $
          FROM urls u
          LEFT JOIN clicks c ON c.url = u.url AND c.usuario_id = u.usuario_id
          WHERE ' . implode(' AND ', $where) . '
-         GROUP BY u.url, u.urldestino, u.categoria, u.created_at
+         GROUP BY u.url, u.urldestino, u.categoria, u.created_at, u.qr_code_url
          ORDER BY u.created_at DESC
          LIMIT ' . $limit . ' OFFSET ' . $offset,
         $params
