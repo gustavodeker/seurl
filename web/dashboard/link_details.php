@@ -1,12 +1,13 @@
-<?php
+﻿<?php
 include __DIR__ . '/../../config/auth.php';
 require_auth();
 $usuario = current_user();
 
 $slug = trim(query('slug', ''));
 $periodo = query('periodo', '');
+$historySearch = trim(query('history_search', ''));
 $page = max(1, (int) query('clicks_page', '1'));
-$perPage = 50;
+$perPage = 20;
 
 if ($slug === '') {
     flash('error', 'Link inválido.');
@@ -43,10 +44,6 @@ $dailyClicks = fetch_all(
      ORDER BY dia ASC',
     [$usuario['id'], $slug]
 );
-$dailyMax = 0;
-foreach ($dailyClicks as $item) {
-    $dailyMax = max($dailyMax, (int) ($item['total'] ?? 0));
-}
 
 $countryStats = fetch_all(
     'SELECT COALESCE(NULLIF(TRIM(c.pais), ""), "Desconhecido") AS pais, COUNT(*) AS total
@@ -81,40 +78,13 @@ $deviceStats = fetch_all(
     [$usuario['id'], $slug]
 );
 
-if (!function_exists('build_donut_gradient')) {
-    function build_donut_gradient($rows)
-    {
-        $colors = ['#12b5c9', '#2b59d9', '#f58a0a', '#8f98ab', '#ccd4e4'];
-        $total = 0;
-        foreach ($rows as $row) {
-            $total += (int) ($row['total'] ?? 0);
-        }
-        if ($total <= 0) {
-            return 'conic-gradient(#e3e9f5 0deg 360deg)';
-        }
-        $start = 0.0;
-        $segments = [];
-        foreach ($rows as $index => $row) {
-            $value = (int) ($row['total'] ?? 0);
-            $deg = ($value / $total) * 360.0;
-            $end = $start + $deg;
-            $color = $colors[$index % count($colors)];
-            $segments[] = $color . ' ' . number_format($start, 2, '.', '') . 'deg ' . number_format($end, 2, '.', '') . 'deg';
-            $start = $end;
-        }
-        return 'conic-gradient(' . implode(', ', $segments) . ')';
-    }
-}
-
-$referrerDonut = build_donut_gradient($referrerStats);
-$deviceDonut = build_donut_gradient($deviceStats);
-
-$totalPages = max(1, (int) ceil($totalClicks / $perPage));
+$historyTotal = count_link_clicks($usuario, $slug, '', $historySearch);
+$totalPages = max(1, (int) ceil($historyTotal / $perPage));
 if ($page > $totalPages) {
     $page = $totalPages;
 }
 $offset = ($page - 1) * $perPage;
-$clicks = list_link_clicks($usuario, $slug, $periodo, $perPage, $offset);
+$clicks = list_link_clicks($usuario, $slug, '', $perPage, $offset, $historySearch);
 
 $messages = consume_flash();
 ?>
@@ -124,6 +94,7 @@ $messages = consume_flash();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Detalhes do link</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
@@ -185,90 +156,71 @@ $messages = consume_flash();
                 </div>
             </div>
 
-            <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
-                <input type="hidden" name="page" value="acompanhamento-detalhes">
-                <input type="hidden" name="slug" value="<?= e($slug) ?>">
-                <input type="hidden" name="clicks_page" value="1">
-                <select name="periodo" class="compact-control" aria-label="Período">
-                    <option value="">Período: todos</option>
-                    <option value="7d" <?= $periodo === '7d' ? 'selected' : '' ?>>Últimos 7 dias</option>
-                    <option value="30d" <?= $periodo === '30d' ? 'selected' : '' ?>>Últimos 30 dias</option>
-                    <option value="90d" <?= $periodo === '90d' ? 'selected' : '' ?>>Últimos 90 dias</option>
-                </select>
-                <button type="submit" class="compact-control">Filtrar</button>
-                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&clicks_page=1">Limpar</a>
-            </form>
+            <section class="history-panel">
+                <h3 style="margin-top: 0;">Gráficos</h3>
+                <form method="get" class="links-filter-row detail-compact-filter" style="margin-bottom: 10px;">
+                    <input type="hidden" name="page" value="acompanhamento-detalhes">
+                    <input type="hidden" name="slug" value="<?= e($slug) ?>">
+                    <input type="hidden" name="clicks_page" value="1">
+                    <select name="periodo" class="compact-control" aria-label="Período">
+                        <option value="">Período: todos</option>
+                        <option value="7d" <?= $periodo === '7d' ? 'selected' : '' ?>>Últimos 7 dias</option>
+                        <option value="30d" <?= $periodo === '30d' ? 'selected' : '' ?>>Últimos 30 dias</option>
+                        <option value="90d" <?= $periodo === '90d' ? 'selected' : '' ?>>Últimos 90 dias</option>
+                    </select>
+                    <button type="submit" class="compact-control">Filtrar</button>
+                    <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&clicks_page=1">Limpar</a>
+                </form>
 
-            <div class="detail-grid-2">
-                <div class="mini-panel">
-                    <h3>Engajamento ao longo do tempo</h3>
-                    <div class="engagement-bars">
-                        <?php if (!$dailyClicks): ?>
-                            <p class="muted">Sem dados para o período.</p>
-                        <?php else: ?>
-                            <?php foreach ($dailyClicks as $item): ?>
-                                <?php
-                                $value = (int) ($item['total'] ?? 0);
-                                $height = $dailyMax > 0 ? max(8, (int) round(($value / $dailyMax) * 120)) : 8;
-                                ?>
-                                <div class="bar-col" title="<?= e(date('d/m', strtotime((string) $item['dia']))) ?>: <?= e((string) $value) ?>">
-                                    <span class="bar" style="height: <?= (int) $height ?>px;"></span>
-                                    <small><?= e(date('d/m', strtotime((string) $item['dia']))) ?></small>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                <div class="detail-grid-2">
+                    <div class="mini-panel">
+                        <h3>Engajamento ao longo do tempo</h3>
+                        <div class="chart-wrap"><canvas id="engagementChart"></canvas></div>
+                    </div>
+                    <div class="mini-panel">
+                        <h3>Localizações</h3>
+                        <div class="chart-wrap"><canvas id="locationsChart"></canvas></div>
                     </div>
                 </div>
-                <div class="mini-panel">
-                    <h3>Localizações</h3>
-                    <div class="location-list">
-                        <?php if (!$countryStats): ?>
-                            <p class="muted">Sem dados de localização.</p>
-                        <?php else: ?>
-                            <?php foreach ($countryStats as $row): ?>
-                                <?php
-                                $value = (int) ($row['total'] ?? 0);
-                                $pct = $totalClicks > 0 ? ($value / $totalClicks) * 100 : 0;
-                                ?>
-                                <div class="location-row">
-                                    <span class="location-name"><?= e((string) $row['pais']) ?></span>
-                                    <span class="location-track"><span style="width: <?= e(number_format($pct, 2, '.', '')) ?>%"></span></span>
-                                    <span class="location-value"><?= number_format($value, 0, ',', '.') ?> (<?= number_format($pct, 1, ',', '.') ?>%)</span>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
 
-            <div class="detail-grid-2">
-                <div class="mini-panel">
-                    <h3>Referrers</h3>
-                    <div class="donut-wrap">
-                        <div class="donut" style="background: <?= e($referrerDonut) ?>;"></div>
-                        <div class="donut-legend">
-                            <?php foreach ($referrerStats as $row): ?>
-                                <div><span><?= e((string) $row['referer']) ?></span><strong><?= number_format((int) ($row['total'] ?? 0), 0, ',', '.') ?></strong></div>
-                            <?php endforeach; ?>
+                <div class="detail-grid-2">
+                    <div class="mini-panel">
+                        <h3>Referrers</h3>
+                        <div class="chart-wrap chart-wrap-with-legend" id="referrersWrap">
+                            <div class="chart-canvas-box"><canvas id="referrersChart"></canvas></div>
+                            <div class="chart-custom-legend" id="referrersLegend"></div>
+                        </div>
+                    </div>
+                    <div class="mini-panel">
+                        <h3>Dispositivos</h3>
+                        <div class="chart-wrap chart-wrap-with-legend" id="devicesWrap">
+                            <div class="chart-canvas-box"><canvas id="devicesChart"></canvas></div>
+                            <div class="chart-custom-legend" id="devicesLegend"></div>
                         </div>
                     </div>
                 </div>
-                <div class="mini-panel">
-                    <h3>Dispositivos</h3>
-                    <div class="donut-wrap">
-                        <div class="donut" style="background: <?= e($deviceDonut) ?>;"></div>
-                        <div class="donut-legend">
-                            <?php foreach ($deviceStats as $row): ?>
-                                <div><span><?= e((string) $row['dispositivo']) ?></span><strong><?= number_format((int) ($row['total'] ?? 0), 0, ',', '.') ?></strong></div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
 
-            <h3 style="margin-top: 4px;">Histórico de cliques</h3>
-            <div class="table-wrap">
-                <table class="links-table details-clicks-table">
+            <section class="history-panel">
+                <h3 style="margin-top: 0;">Histórico de cliques</h3>
+                <form method="get" class="links-filter-row detail-compact-filter" style="margin-bottom: 8px;">
+                    <input type="hidden" name="page" value="acompanhamento-detalhes">
+                    <input type="hidden" name="slug" value="<?= e($slug) ?>">
+                    <input type="hidden" name="periodo" value="<?= e($periodo) ?>">
+                    <input type="hidden" name="clicks_page" value="1">
+                    <input
+                        type="text"
+                        name="history_search"
+                        class="compact-control"
+                        aria-label="Pesquisar no histórico"
+                        placeholder="Pesquisar em qualquer campo da tabela"
+                        value="<?= e($historySearch) ?>"
+                    >
+                    <button type="submit" class="compact-control">Buscar</button>
+                    <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&periodo=<?= urlencode($periodo) ?>&clicks_page=1">Limpar</a>
+                </form>
+                <div class="table-wrap">
+                    <table class="links-table details-clicks-table">
                     <thead>
                         <tr>
                             <th>Data/Hora</th>
@@ -309,18 +261,19 @@ $messages = consume_flash();
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>
-                </table>
-            </div>
+                    </table>
+                </div>
 
-            <div class="actions" style="margin-top: 12px; align-items: center;">
-                <?php if ($page > 1): ?>
-                    <a class="button secondary" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&periodo=<?= urlencode($periodo) ?>&clicks_page=<?= (int) ($page - 1) ?>">Anterior</a>
-                <?php endif; ?>
-                <span class="muted">Página <?= (int) $page ?> de <?= (int) $totalPages ?> (<?= number_format((int) $totalClicks, 0, ',', '.') ?> cliques)</span>
-                <?php if ($page < $totalPages): ?>
-                    <a class="button secondary" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&periodo=<?= urlencode($periodo) ?>&clicks_page=<?= (int) ($page + 1) ?>">Próxima</a>
-                <?php endif; ?>
-            </div>
+                <div class="actions" style="margin-top: 12px; align-items: center;">
+                    <?php if ($page > 1): ?>
+                        <a class="button secondary" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&periodo=<?= urlencode($periodo) ?>&history_search=<?= urlencode($historySearch) ?>&clicks_page=<?= (int) ($page - 1) ?>">Anterior</a>
+                    <?php endif; ?>
+                    <span class="muted">Página <?= (int) $page ?> de <?= (int) $totalPages ?> (<?= number_format((int) $historyTotal, 0, ',', '.') ?> registros)</span>
+                    <?php if ($page < $totalPages): ?>
+                        <a class="button secondary" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&periodo=<?= urlencode($periodo) ?>&history_search=<?= urlencode($historySearch) ?>&clicks_page=<?= (int) ($page + 1) ?>">Próxima</a>
+                    <?php endif; ?>
+                </div>
+            </section>
 
             <form method="post" action="index.php?page=acompanhamento" id="delete-link-form-details" class="hidden-form">
                 <input type="hidden" name="action" value="delete_link">
@@ -364,6 +317,133 @@ $messages = consume_flash();
         });
         confirmButton.addEventListener('click', function () {
             form.submit();
+        });
+    })();
+
+    (function () {
+        var responsiveCharts = [];
+        var chartData = {
+            engagement: {
+                labels: <?= json_encode(array_map(function ($row) { return date('d/m', strtotime((string) ($row['dia'] ?? 'now'))); }, $dailyClicks)) ?>,
+                values: <?= json_encode(array_map(function ($row) { return (int) ($row['total'] ?? 0); }, $dailyClicks)) ?>
+            },
+            locations: {
+                labels: <?= json_encode(array_map(function ($row) { return (string) ($row['pais'] ?? 'Desconhecido'); }, $countryStats)) ?>,
+                values: <?= json_encode(array_map(function ($row) { return (int) ($row['total'] ?? 0); }, $countryStats)) ?>
+            },
+            referrers: {
+                labels: <?= json_encode(array_map(function ($row) { return (string) ($row['referer'] ?? 'Direto/Desconhecido'); }, $referrerStats)) ?>,
+                values: <?= json_encode(array_map(function ($row) { return (int) ($row['total'] ?? 0); }, $referrerStats)) ?>
+            },
+            devices: {
+                labels: <?= json_encode(array_map(function ($row) { return (string) ($row['dispositivo'] ?? 'Desconhecido'); }, $deviceStats)) ?>,
+                values: <?= json_encode(array_map(function ($row) { return (int) ($row['total'] ?? 0); }, $deviceStats)) ?>
+            }
+        };
+
+        var palette = ['#12b5c9', '#2b59d9', '#f58a0a', '#8f98ab', '#57b86e', '#c06df0'];
+
+        function renderBarChart(id, labels, values, horizontal) {
+            var element = document.getElementById(id);
+            if (!element || !labels.length) return;
+            new Chart(element, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: horizontal ? '#2b59d9' : '#12b5c9',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: horizontal ? 'y' : 'x',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: horizontal ? { beginAtZero: true, ticks: { precision: 0 } } : { ticks: { maxRotation: 0, minRotation: 0 } },
+                        y: horizontal ? { ticks: { maxTicksLimit: 6 } } : { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        }
+
+        function truncateLegendLabel(text) {
+            if (!text) return '';
+            return text.length > 30 ? text.slice(0, 30) + '...' : text;
+        }
+
+        function renderCustomLegend(legendId, labels, values, colors) {
+            var legend = document.getElementById(legendId);
+            if (!legend) return;
+            legend.innerHTML = '';
+            labels.forEach(function (label, index) {
+                var item = document.createElement('div');
+                item.className = 'legend-item';
+                var dot = document.createElement('span');
+                dot.className = 'legend-dot';
+                dot.style.background = colors[index % colors.length];
+                var text = document.createElement('span');
+                text.className = 'legend-text';
+                text.textContent = truncateLegendLabel(String(label)) + ' (' + String(values[index] || 0) + ')';
+                item.appendChild(dot);
+                item.appendChild(text);
+                legend.appendChild(item);
+            });
+        }
+
+        function updateLegendStacking() {
+            ['referrersWrap', 'devicesWrap'].forEach(function (id) {
+                var wrap = document.getElementById(id);
+                if (!wrap) return;
+                if (wrap.clientWidth < 520) wrap.classList.add('is-stacked');
+                else wrap.classList.remove('is-stacked');
+            });
+        }
+
+        function renderDonutChart(id, labels, values, asPie, legendId) {
+            var element = document.getElementById(id);
+            if (!element || !labels.length) return;
+            var colors = labels.map(function (_, i) { return palette[i % palette.length]; });
+            var chart = new Chart(element, {
+                type: asPie ? 'pie' : 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: asPie ? '0%' : '66%',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+            renderCustomLegend(legendId, labels, values, colors);
+            responsiveCharts.push(chart);
+        }
+
+        renderBarChart('engagementChart', chartData.engagement.labels, chartData.engagement.values, false);
+        renderBarChart('locationsChart', chartData.locations.labels, chartData.locations.values, true);
+        renderDonutChart('referrersChart', chartData.referrers.labels, chartData.referrers.values, true, 'referrersLegend');
+        renderDonutChart('devicesChart', chartData.devices.labels, chartData.devices.values, false, 'devicesLegend');
+        updateLegendStacking();
+
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                updateLegendStacking();
+                responsiveCharts.forEach(function (chart) {
+                    if (chart) chart.update('none');
+                });
+            }, 80);
         });
     })();
 </script>

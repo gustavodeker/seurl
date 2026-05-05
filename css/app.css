@@ -469,14 +469,14 @@ th { background: #f5f6f1; }
     border: 1px solid #d7e0f1;
     border-radius: 12px;
     background: #fff;
-    padding: 16px;
-    margin-bottom: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
 }
 .details-panel .detail-hero-row {
     display: flex;
     align-items: stretch;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 .details-panel .detail-hero-row .detail-top-card {
     flex: 1.35;
@@ -490,7 +490,7 @@ th { background: #f5f6f1; }
 .details-panel .detail-top-actions {
     display: flex;
     justify-content: flex-start;
-    margin-top: 8px;
+    margin-top: 4px;
     margin-bottom: 0;
 }
 .details-panel .detail-delete-inline-btn {
@@ -501,34 +501,34 @@ th { background: #f5f6f1; }
     line-height: 1.1;
 }
 .details-panel .detail-main h2 {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     font-size: 30px;
 }
 .details-panel .detail-short {
     font-weight: 700;
     color: #2b59d9;
     display: inline-block;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 .details-panel .detail-destination {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     color: #22304e;
 }
 .details-panel .detail-dual-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 .details-panel .mini-panel {
     border: 1px solid #d7e0f1;
     border-radius: 12px;
     background: #fff;
-    padding: 14px;
-    margin-bottom: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
 }
 .details-panel .mini-panel h3 {
-    margin: 0 0 10px;
+    margin: 0 0 6px;
     font-size: 20px;
 }
 .details-panel .qr-row {
@@ -551,7 +551,7 @@ th { background: #f5f6f1; }
     grid-template-columns: repeat(auto-fit, minmax(26px, 1fr));
     align-items: end;
     gap: 6px;
-    min-height: 160px;
+    min-height: 130px;
 }
 .details-panel .bar-col {
     display: flex;
@@ -572,7 +572,7 @@ th { background: #f5f6f1; }
 .details-panel .location-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 .details-panel .location-row {
     display: grid;
@@ -599,17 +599,21 @@ th { background: #f5f6f1; }
 .details-panel .detail-grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 8px;
 }
 .details-panel .donut-wrap {
-    display: grid;
-    grid-template-columns: 170px 1fr;
-    gap: 16px;
+    display: flex;
     align-items: center;
+    gap: 10px;
+    min-width: 0;
 }
 .details-panel .donut {
+    flex: 0 0 170px;
     width: 170px;
+    min-width: 170px;
     height: 170px;
+    min-height: 170px;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     position: relative;
 }
@@ -623,16 +627,118 @@ th { background: #f5f6f1; }
 .details-panel .donut-legend {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+    min-width: 0;
+    width: fit-content;
+    max-width: 100%;
+    flex: 0 1 auto;
+    overflow: hidden;
+    margin-left: auto;
 }
 .details-panel .donut-legend div {
     display: flex;
-    justify-content: space-between;
-    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.details-panel .donut-legend div span {
+    display: block;
+    min-width: 40px;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+}
+.details-panel .donut-legend div strong {
+    min-width: 24px;
+    text-align: right;
+    white-space: nowrap;
 }
 .details-clicks-table th,
 .details-clicks-table td {
     font-size: 12px;
+}
+.details-panel .chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    height: 220px;
+}
+.details-panel .chart-wrap-with-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 240px;
+    height: auto;
+}
+.details-panel .chart-wrap-with-legend .chart-canvas-box {
+    width: 210px;
+    height: 210px;
+    flex: 0 0 210px;
+}
+.details-panel .chart-wrap-with-legend .chart-custom-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 280px;
+}
+.details-panel .chart-wrap-with-legend .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.details-panel .chart-wrap-with-legend .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    flex: 0 0 11px;
+}
+.details-panel .chart-wrap-with-legend .legend-text {
+    font-size: 12px;
+    color: #334063;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.details-panel .chart-wrap-with-legend.is-stacked {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
+.details-panel .chart-wrap-with-legend.is-stacked .chart-custom-legend {
+    max-width: 100%;
+    width: fit-content;
+}
+.details-panel .chart-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+.details-panel .detail-compact-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: auto;
+}
+.details-panel .detail-compact-filter .compact-control {
+    width: auto;
+    min-width: 150px;
+}
+.details-panel .detail-compact-filter input.compact-control {
+    min-width: 260px;
+}
+.details-panel .history-panel {
+    border: 1px solid #d7e0f1;
+    border-radius: 12px;
+    background: #fff;
+    padding: 10px;
+    margin-top: 8px;
 }
 .details-panel .table-wrap {
     overflow-x: auto;
@@ -1139,11 +1245,31 @@ th { background: #f5f6f1; }
         grid-template-columns: 1fr;
     }
     .details-panel .donut-wrap {
-        grid-template-columns: 1fr;
-        justify-items: center;
+        flex-direction: column;
+        align-items: stretch;
     }
     .details-panel .donut-legend {
         width: 100%;
+    }
+    .details-panel .chart-wrap {
+        min-height: 190px;
+        height: 190px;
+    }
+    .details-panel .detail-compact-filter {
+        display: flex;
+        width: 100%;
+    }
+    .details-panel .detail-compact-filter .compact-control,
+    .details-panel .detail-compact-filter input.compact-control {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 1100px) {
+    .details-panel .detail-grid-2 .mini-panel .chart-wrap {
+        min-height: 260px;
+        height: 260px;
     }
 }
 

@@ -2578,23 +2578,49 @@ function build_click_period_clause($periodo)
 }
 
 
-function count_link_clicks($usuario, $slug, $periodo = '')
+function count_link_clicks($usuario, $slug, $periodo = '', $search = '')
 {
     $periodClause = build_click_period_clause($periodo);
+    $searchClause = '';
+    $params = [$usuario['id'], $slug];
+    $search = trim((string) $search);
+    if ($search !== '') {
+        $searchClause = ' AND (
+            c.ip LIKE ? OR c.pais LIKE ? OR c.estado LIKE ? OR c.cidade LIKE ? OR
+            c.so LIKE ? OR c.dispositivo LIKE ? OR c.navegador LIKE ? OR
+            c.referer LIKE ? OR c.user_agent LIKE ? OR c.utm_source LIKE ? OR
+            c.origem_app LIKE ? OR c.url LIKE ? OR u.urldestino LIKE ?
+        )';
+        $pattern = '%' . $search . '%';
+        $params = array_merge($params, array_fill(0, 13, $pattern));
+    }
     $row = fetch_one(
         'SELECT COUNT(*) AS total
          FROM clicks c
          INNER JOIN urls u ON u.url = c.url AND u.usuario_id = c.usuario_id
-         WHERE c.usuario_id = ? AND c.url = ? AND u.ativo = 1' . $periodClause,
-        [$usuario['id'], $slug]
+         WHERE c.usuario_id = ? AND c.url = ? AND u.ativo = 1' . $periodClause . $searchClause,
+        $params
     );
     return (int) ($row['total'] ?? 0);
 }
 
 
-function list_link_clicks($usuario, $slug, $periodo = '', $limit = 50, $offset = 0)
+function list_link_clicks($usuario, $slug, $periodo = '', $limit = 50, $offset = 0, $search = '')
 {
     $periodClause = build_click_period_clause($periodo);
+    $searchClause = '';
+    $params = [$usuario['id'], $slug];
+    $search = trim((string) $search);
+    if ($search !== '') {
+        $searchClause = ' AND (
+            c.ip LIKE ? OR c.pais LIKE ? OR c.estado LIKE ? OR c.cidade LIKE ? OR
+            c.so LIKE ? OR c.dispositivo LIKE ? OR c.navegador LIKE ? OR
+            c.referer LIKE ? OR c.user_agent LIKE ? OR c.utm_source LIKE ? OR
+            c.origem_app LIKE ? OR c.url LIKE ? OR u.urldestino LIKE ?
+        )';
+        $pattern = '%' . $search . '%';
+        $params = array_merge($params, array_fill(0, 13, $pattern));
+    }
     $limit = max(1, (int) $limit);
     $offset = max(0, (int) $offset);
 
@@ -2602,10 +2628,10 @@ function list_link_clicks($usuario, $slug, $periodo = '', $limit = 50, $offset =
         'SELECT c.id, c.url, u.urldestino, c.ip, c.pais, c.estado, c.cidade, c.so, c.dispositivo, c.navegador, c.referer, c.user_agent, c.utm_source, c.origem_app, c.categoria_id, c.click_at
          FROM clicks c
          INNER JOIN urls u ON u.url = c.url AND u.usuario_id = c.usuario_id
-         WHERE c.usuario_id = ? AND c.url = ? AND u.ativo = 1' . $periodClause . '
+         WHERE c.usuario_id = ? AND c.url = ? AND u.ativo = 1' . $periodClause . $searchClause . '
          ORDER BY c.click_at DESC
          LIMIT ' . $limit . ' OFFSET ' . $offset,
-        [$usuario['id'], $slug]
+        $params
     );
 }
 
