@@ -111,13 +111,30 @@ $messages = consume_flash();
 
             <div class="detail-hero-row">
                 <div class="detail-top-card">
-                    <div class="detail-main">
-                        <h2><?= e($link['url']) ?></h2>
-                        <a class="detail-short" href="<?= e(build_short_url($link['url'])) ?>" target="_blank"><?= e(build_short_url($link['url'])) ?></a>
-                        <p class="detail-destination"><?= e($link['urldestino']) ?></p>
-                        <p class="muted">Senha: <?= !empty($link['senha_hash']) ? 'Sim' : 'Não' ?></p>
-                        <p class="muted">Expira em: <?= !empty($link['expira_em']) ? e(date('d/m/Y H:i', strtotime($link['expira_em']))) : 'Não expira' ?></p>
-                        <p class="muted">Criado em <?= !empty($link['created_at']) ? e(date('d/m/Y H:i', strtotime($link['created_at']))) : '-' ?></p>
+                    <div class="detail-main detail-main-split">
+                        <div class="detail-inner-box detail-main-info">
+                            <h2><?= e($link['url']) ?></h2>
+                            <a class="detail-short" href="<?= e(build_short_url($link['url'])) ?>" target="_blank"><?= e(build_short_url($link['url'])) ?></a>
+                            <p class="detail-destination"><?= e($link['urldestino']) ?></p>
+                            <p class="muted">Senha: <?= !empty($link['senha_hash']) ? 'Sim' : 'Não' ?></p>
+                            <p class="muted">Expira em: <?= !empty($link['expira_em']) ? e(date('d/m/Y H:i', strtotime($link['expira_em']))) : 'Não expira' ?></p>
+                            <p class="muted">Criado em <?= !empty($link['created_at']) ? e(date('d/m/Y H:i', strtotime($link['created_at']))) : '-' ?></p>
+                        </div>
+                        <div class="detail-inner-box detail-inline-qr">
+                                <div class="detail-inline-qr-title">QR Code</div>
+                                <?php if (!empty($link['qr_code_url'])): ?>
+                                    <img src="<?= e($link['qr_code_url']) ?>" alt="QR Code" width="132" height="132">
+                                    <button
+                                        type="button"
+                                        class="result-mini-btn js-view-qr"
+                                        data-qr-url="<?= e($link['qr_code_url']) ?>"
+                                        data-short-url="<?= e(build_short_url($link['url'])) ?>"
+                                        data-slug="<?= e($link['url']) ?>"
+                                    >Ver QR Code</button>
+                                <?php else: ?>
+                                    <div class="qr-placeholder">Sem QR</div>
+                                <?php endif; ?>
+                        </div>
                         <div class="detail-top-actions">
                             <button type="button" class="button danger-btn detail-delete-inline-btn" id="open-delete-link-modal">Excluir link</button>
                         </div>
@@ -128,31 +145,6 @@ $messages = consume_flash();
                     <div class="kpi-card"><span class="kpi-label">Únicos (IP)</span><strong class="kpi-value"><?= number_format((int) $uniqueClicks, 0, ',', '.') ?></strong></div>
                     <div class="kpi-card"><span class="kpi-label">Último clique</span><strong class="kpi-value"><?= $lastClickAt ? e(date('d/m/Y H:i', strtotime($lastClickAt))) : '-' ?></strong></div>
                     <div class="kpi-card"><span class="kpi-label">Período</span><strong class="kpi-value"><?= $periodo === '7d' ? '7 dias' : ($periodo === '30d' ? '30 dias' : ($periodo === '90d' ? '90 dias' : 'Todos')) ?></strong></div>
-                </div>
-            </div>
-
-            <div class="detail-dual-cards">
-                <div class="mini-panel">
-                    <h3>QR Code</h3>
-                    <div class="qr-row">
-                        <?php if (!empty($link['qr_code_url'])): ?>
-                            <img src="<?= e($link['qr_code_url']) ?>" alt="QR Code" width="96" height="96">
-                        <?php else: ?>
-                            <div class="qr-placeholder">QR</div>
-                        <?php endif; ?>
-                        <?php if (!empty($link['qr_code_url'])): ?>
-                            <a class="result-mini-btn" href="<?= e($link['qr_code_url']) ?>" target="_blank" rel="noopener">Ver QR</a>
-                        <?php else: ?>
-                            <button type="button" class="result-mini-btn" disabled>Sem QR</button>
-                        <?php endif; ?>
-                    </div>
-                </div>
-                <div class="mini-panel">
-                    <h3>Página do link</h3>
-                    <div class="qr-row">
-                        <div class="qr-placeholder">LP</div>
-                        <button type="button" class="result-mini-btn" disabled>Em breve</button>
-                    </div>
                 </div>
             </div>
 
@@ -294,6 +286,21 @@ $messages = consume_flash();
                     </div>
                 </div>
             </div>
+
+            <div id="qr-modal-details" class="result-modal-overlay" hidden>
+                <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title-details">
+                    <button type="button" class="result-modal-close js-close-qr-modal-details" aria-label="Fechar">&times;</button>
+                    <h3 id="qr-modal-title-details">QR Code</h3>
+                    <div class="result-link-actions">
+                        <a class="code" id="qr-modal-slug-details" href="#" target="_blank" rel="noopener"></a>
+                        <button type="button" class="result-mini-btn" id="copy-qr-slug-details">Copiar</button>
+                    </div>
+                    <div class="result-qr">
+                        <img id="qr-modal-image-details" src="" alt="QR Code do link curto" loading="lazy" width="220" height="220">
+                        <button type="button" class="result-mini-btn" id="download-qr-modal-details" data-download-url="" data-filename="">Download QR Code</button>
+                    </div>
+                </div>
+            </div>
         </section>
     </div>
 </main>
@@ -317,6 +324,74 @@ $messages = consume_flash();
         });
         confirmButton.addEventListener('click', function () {
             form.submit();
+        });
+    })();
+
+    (function () {
+        var qrModal = document.getElementById('qr-modal-details');
+        var qrSlug = document.getElementById('qr-modal-slug-details');
+        var qrImage = document.getElementById('qr-modal-image-details');
+        var copyButton = document.getElementById('copy-qr-slug-details');
+        var downloadButton = document.getElementById('download-qr-modal-details');
+        if (!qrModal || !qrSlug || !qrImage || !copyButton || !downloadButton) return;
+
+        function openModal() { qrModal.hidden = false; }
+        function closeModal() { qrModal.hidden = true; }
+
+        document.querySelectorAll('.js-view-qr').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var qrUrl = button.dataset.qrUrl || '';
+                var shortUrl = button.dataset.shortUrl || '';
+                var slug = button.dataset.slug || 'qrcode';
+                if (!qrUrl || !shortUrl) return;
+                qrSlug.href = shortUrl;
+                qrSlug.textContent = shortUrl;
+                qrImage.src = qrUrl;
+                downloadButton.dataset.downloadUrl = qrUrl;
+                downloadButton.dataset.filename = 'qrcode-' + slug + '.png';
+                openModal();
+            });
+        });
+
+        qrModal.querySelectorAll('.js-close-qr-modal-details').forEach(function (button) {
+            button.addEventListener('click', closeModal);
+        });
+        qrModal.addEventListener('click', function (event) {
+            if (event.target === qrModal) closeModal();
+        });
+
+        copyButton.addEventListener('click', async function () {
+            var text = qrSlug.textContent || '';
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                copyButton.textContent = 'Copiado!';
+                setTimeout(function () { copyButton.textContent = 'Copiar'; }, 1200);
+            } catch (error) {
+                copyButton.textContent = 'Falhou';
+                setTimeout(function () { copyButton.textContent = 'Copiar'; }, 1200);
+            }
+        });
+
+        downloadButton.addEventListener('click', async function () {
+            var url = downloadButton.dataset.downloadUrl || '';
+            var filename = downloadButton.dataset.filename || 'qrcode.png';
+            if (!url) return;
+            try {
+                var response = await fetch(url, { mode: 'cors' });
+                if (!response.ok) throw new Error('download_error');
+                var blob = await response.blob();
+                var blobUrl = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                window.open(url, '_blank', 'noopener');
+            }
         });
     })();
 
