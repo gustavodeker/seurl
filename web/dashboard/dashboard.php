@@ -6,7 +6,7 @@ $usuario = current_user();
 if (is_post()) {
     $action = input('action', '');
     $linksViewPost = input('links_view', 'links_ativos');
-    if (!in_array($linksViewPost, ['links_ativos', 'links_rastreaveis', 'graficos'], true)) {
+    if (!in_array($linksViewPost, ['links_ativos', 'links_rastreaveis'], true)) {
         $linksViewPost = 'links_ativos';
     }
 
@@ -36,7 +36,7 @@ if (is_post()) {
 }
 
 $linksView = query('links_view', 'links_ativos');
-if (!in_array($linksView, ['links_ativos', 'links_rastreaveis', 'graficos'], true)) {
+if (!in_array($linksView, ['links_ativos', 'links_rastreaveis'], true)) {
     $linksView = 'links_ativos';
 }
 
@@ -157,7 +157,6 @@ if ($linksView === 'links_rastreaveis') {
             <nav class="links-submenu" aria-label="Submenu de acompanhamento">
                 <a class="submenu-link <?= $linksView === 'links_ativos' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=links_ativos">Links Simples</a>
                 <a class="submenu-link <?= $linksView === 'links_rastreaveis' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=links_rastreaveis">Links rastreáveis</a>
-                <a class="submenu-link <?= $linksView === 'graficos' ? 'active' : '' ?>" href="index.php?page=acompanhamento&links_view=graficos">Gráficos</a>
             </nav>
         </section>
 
@@ -541,58 +540,6 @@ if ($linksView === 'links_rastreaveis') {
             </div>
         </section>
         <?php endif; ?>
-
-        <?php if ($linksView === 'graficos'): ?>
-        <section class="panel links-panel">
-            <h2>Gráficos</h2>
-            <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
-                <input type="hidden" name="page" value="acompanhamento">
-                <input type="hidden" name="links_view" value="graficos">
-                <select name="periodo" class="compact-control" aria-label="Período">
-                    <option value="">Período: todos</option>
-                    <option value="7d" <?= $graphFilters['periodo'] === '7d' ? 'selected' : '' ?>>Últimos 7 dias</option>
-                    <option value="30d" <?= $graphFilters['periodo'] === '30d' ? 'selected' : '' ?>>Últimos 30 dias</option>
-                    <option value="90d" <?= $graphFilters['periodo'] === '90d' ? 'selected' : '' ?>>Últimos 90 dias</option>
-                </select>
-                <select name="categoria_id" class="compact-control" aria-label="Categoria">
-                    <option value="">Categoria: todas</option>
-                    <?php foreach ($categorias as $categoria): ?>
-                        <option value="<?= e($categoria['id']) ?>" <?= $graphFilters['categoria_id'] === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <select name="app" class="compact-control" aria-label="Aplicativo">
-                    <option value="">App: todos</option>
-                    <?php foreach ($graphApps as $app): ?>
-                        <option value="<?= e($app['origem_app']) ?>" <?= $graphFilters['app'] === $app['origem_app'] ? 'selected' : '' ?>><?= e($app['origem_app']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <select name="pais" class="compact-control" aria-label="País">
-                    <option value="">País: todos</option>
-                    <?php foreach ($graphCountries as $country): ?>
-                        <option value="<?= e($country['pais']) ?>" <?= $graphFilters['pais'] === $country['pais'] ? 'selected' : '' ?>><?= e($country['pais']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <input type="text" name="slug" class="compact-control" aria-label="Slug" placeholder="Slug" value="<?= e($graphFilters['slug']) ?>">
-                <button type="submit" class="compact-control">Filtrar</button>
-                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=graficos">Limpar</a>
-            </form>
-
-            <div class="graph-kpis">
-                <div class="card"><strong>Links:</strong> <?= number_format((int) ($summary['total_links'] ?? 0), 0, ',', '.') ?></div>
-                <div class="card"><strong>Cliques:</strong> <?= number_format((int) ($summary['total_clicks'] ?? 0), 0, ',', '.') ?></div>
-            </div>
-
-            <div class="graph-grid">
-                <div class="card"><h3>Apps</h3><canvas id="appsChart"></canvas></div>
-                <div class="card"><h3>Países</h3><canvas id="countryChart"></canvas></div>
-                <div class="card"><h3>Por dia</h3><canvas id="dayChart"></canvas></div>
-                <div class="card"><h3>Por semana</h3><canvas id="weekChart"></canvas></div>
-                <div class="card"><h3>Por mês</h3><canvas id="monthChart"></canvas></div>
-                <div class="card"><h3>Pico por horário</h3><canvas id="peakChart"></canvas></div>
-                <div class="card graph-wide"><h3>Métricas por categoria</h3><canvas id="categoryChart"></canvas></div>
-            </div>
-        </section>
-        <?php endif; ?>
     </div>
 </main>
 <script>
@@ -824,6 +771,7 @@ renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.ca
 </script>
 </body>
 </html>
+
 
 
 
