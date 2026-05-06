@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 include __DIR__ . '/../../config/auth.php';
 require_auth();
 $usuario = current_user();
@@ -145,8 +145,7 @@ if ($linksView === 'links_rastreaveis') {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,500,0,0">
 </head>
-<body>
-<?php include __DIR__ . '/../header.php'; ?>
+<body><?php include __DIR__ . '/../header.php'; ?>
 <main class="main acompanhamento-main">
     <div class="container grid">
         <?php foreach ($messages as $message): ?>

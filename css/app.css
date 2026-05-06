@@ -13,8 +13,12 @@
     --error: #9b2c2c;
 }
 * { box-sizing: border-box; }
+html,
 body {
     margin: 0;
+    padding: 0;
+}
+body {
     font-family: Verdana, Geneva, Tahoma, sans-serif;
     background: var(--background-claro);
     color: var(--text);

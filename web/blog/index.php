@@ -22,8 +22,6 @@
     <link rel="stylesheet" href="/web/blog/blog.css">
 </head>
 
-<?php include($_SERVER["DOCUMENT_ROOT"] . "/web/header.php"); ?>
-
 <?php
 $posts = [
     [
@@ -80,7 +78,7 @@ $posts = [
 
 ?>
 
-<body>
+<body><?php include($_SERVER["DOCUMENT_ROOT"] . "/web/header.php"); ?>
 
     <div class="blog-container">
 

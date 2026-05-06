@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 include __DIR__ . '/../../config/auth.php';
 require_admin();
 $admin = current_user();
@@ -28,8 +28,7 @@ $usuarios = admin_users();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin</title>
 </head>
-<body>
-<?php include __DIR__ . '/../header.php'; ?>
+<body><?php include __DIR__ . '/../header.php'; ?>
 <main class="main">
     <div class="container grid">
         <?php foreach ($messages as $message): ?>
