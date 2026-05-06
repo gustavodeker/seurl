@@ -195,7 +195,7 @@ if ($go !== '1') {
                 <p class="redirect-destination"><a href="<?= e($link['urldestino']) ?>" rel="nofollow noopener" target="_blank"><?= e($link['urldestino']) ?></a></p>
                 <p class="redirect-countdown-text">
                     Redirecionando em
-                    <strong id="redirect-countdown" data-seconds="5">00:05</strong>.
+                    <strong id="redirect-countdown" data-seconds="3">00:03</strong>.
                 </p>
                 <p><a class="button redirect-go-now-btn" href="<?= e($continueUrl) ?>">Ir agora</a></p>
             </section>
@@ -269,7 +269,7 @@ if ($go !== '1') {
                 return;
             }
 
-            var seconds = parseInt(countdown.getAttribute('data-seconds') || '5', 10);
+            var seconds = parseInt(countdown.getAttribute('data-seconds') || '3', 10);
             var targetUrl = <?= json_encode($continueUrl) ?>;
             var timer = null;
 
