@@ -55,6 +55,25 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
             </div>
         </section>
 
+        <section class="panel grid grid-2 public-charts">
+            <div class="card">
+                <p id="totalClicksTitle">Cliques recentes</p>
+                <div class="canvas-wrap"><canvas id="publicClicks"></canvas></div>
+            </div>
+            <div class="card">
+                <p id="totalLinksTitle">Encurtamentos recentes</p>
+                <div class="canvas-wrap"><canvas id="publicLinks"></canvas></div>
+            </div>
+            <div class="card">
+                <p>Cliques por cidade (top 5)</p>
+                <div class="canvas-wrap"><canvas id="publicClicksCityTop"></canvas></div>
+            </div>
+            <div class="card">
+                <p>Encurtamentos por cidade (top 5)</p>
+                <div class="canvas-wrap"><canvas id="publicLinksCityTop"></canvas></div>
+            </div>
+        </section>
+
         <section class="grid grid-3 plans-comparison">
             <div class="card plan-card">
                 <h3>Anônimo</h3>
@@ -107,17 +126,6 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
                     <li>Gráfico de picos de acesso por horário</li>
                     <li>Métricas por categorias</li>
                 </ul>
-            </div>
-        </section>
-
-        <section class="panel grid grid-2 public-charts">
-            <div class="card">
-                <p>Cliques recentes</p>
-                <div class="canvas-wrap"><canvas id="publicClicks"></canvas></div>
-            </div>
-            <div class="card">
-                <p>Encurtamentos recentes</p>
-                <div class="canvas-wrap"><canvas id="publicLinks"></canvas></div>
             </div>
         </section>
 
@@ -174,6 +182,42 @@ async function loadPublicCharts() {
             datasets: [{ label: 'Links', data: data.e7.contagens, backgroundColor: '#748268' }]
         },
         options: { responsive: true }
+    });
+
+    const totalClicksTitle = document.getElementById('totalClicksTitle');
+    if (totalClicksTitle) {
+        totalClicksTitle.textContent = 'Cliques recentes - Total: ' + (data.total_clicks || 0);
+    }
+
+    const totalLinksTitle = document.getElementById('totalLinksTitle');
+    if (totalLinksTitle) {
+        totalLinksTitle.textContent = 'Encurtamentos recentes - Total: ' + (data.total_links || 0);
+    }
+
+    new Chart(document.getElementById('publicClicksCityTop'), {
+        type: 'bar',
+        data: {
+            labels: data.cidades_clicks_top5.labels,
+            datasets: [{
+                label: 'Cliques',
+                data: data.cidades_clicks_top5.valores,
+                backgroundColor: '#5A6230'
+            }]
+        },
+        options: { responsive: true, indexAxis: 'y' }
+    });
+
+    new Chart(document.getElementById('publicLinksCityTop'), {
+        type: 'bar',
+        data: {
+            labels: data.cidades_links_top5.labels,
+            datasets: [{
+                label: 'Encurtamentos',
+                data: data.cidades_links_top5.valores,
+                backgroundColor: '#748268'
+            }]
+        },
+        options: { responsive: true, indexAxis: 'y' }
     });
 }
 loadPublicCharts();
