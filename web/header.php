@@ -8,7 +8,8 @@ $headerUser = current_user();
 <header class="header">
     <div class="container nav">
         <a class="brand" href="/">Seurl</a>
-        <ul class="menu">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">☰</button>
+        <ul class="menu" id="menu-principal">
             <li><a href="/">Encurtar</a></li>
             <li><a href="/index.php?page=planos">Planos</a></li>
             <li><a href="/index.php?page=blog">Blog</a></li>
@@ -25,3 +26,15 @@ $headerUser = current_user();
         </ul>
     </div>
 </header>
+<script>
+(() => {
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.getElementById('menu-principal');
+    if (!toggle || !menu) return;
+    toggle.addEventListener('click', () => {
+        const opened = menu.classList.toggle('menu-open');
+        toggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        toggle.setAttribute('aria-label', opened ? 'Fechar menu' : 'Abrir menu');
+    });
+})();
+</script>
