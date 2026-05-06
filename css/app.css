@@ -891,7 +891,15 @@ th { background: #f5f6f1; }
 .plan-feature-status {
     white-space: nowrap;
 }
-.canvas-wrap { min-height: 280px; }
+.canvas-wrap {
+    position: relative;
+    min-height: 280px;
+    height: 280px;
+}
+.canvas-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
 .code {
     font-family: 'Courier New', monospace;
     font-size: 14px;

@@ -159,6 +159,37 @@ async function loadPublicCharts() {
     if (!response.ok) return;
     const data = await response.json();
 
+    const valueLabelsPlugin = {
+        id: 'valueLabelsPlugin',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const datasets = chart.data.datasets || [];
+            ctx.save();
+            datasets.forEach((dataset, datasetIndex) => {
+                const meta = chart.getDatasetMeta(datasetIndex);
+                if (!meta || meta.hidden) return;
+                meta.data.forEach((element, index) => {
+                    const value = dataset.data[index];
+                    if (value === null || value === undefined) return;
+                    const pos = element.tooltipPosition();
+                    const text = String(value);
+                    const isArc = chart.config.type === 'pie' || chart.config.type === 'doughnut';
+                    const yOffset = isArc ? 0 : (chart.config.type === 'bar' ? -8 : -10);
+
+                    ctx.font = '700 12px Verdana, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = isArc ? 'middle' : 'bottom';
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#111827';
+                    ctx.strokeText(text, pos.x, pos.y + yOffset);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(text, pos.x, pos.y + yOffset);
+                });
+            });
+            ctx.restore();
+        }
+    };
+
     new Chart(document.getElementById('publicClicks'), {
         type: 'line',
         data: {
@@ -166,22 +197,26 @@ async function loadPublicCharts() {
             datasets: [{
                 label: 'Cliques',
                 data: data.cc7.contagens,
-                borderColor: '#5A6230',
-                backgroundColor: 'rgba(90,98,48,0.18)',
+                borderColor: '#16a34a',
+                backgroundColor: 'rgba(22,163,74,0.22)',
+                pointBackgroundColor: '#16a34a',
+                pointBorderColor: '#14532d',
                 fill: true,
                 tension: 0.25
             }]
         },
-        options: { responsive: true }
+        options: { responsive: true },
+        plugins: [valueLabelsPlugin]
     });
 
     new Chart(document.getElementById('publicLinks'), {
         type: 'bar',
         data: {
             labels: data.e7.datas,
-            datasets: [{ label: 'Links', data: data.e7.contagens, backgroundColor: '#748268' }]
+            datasets: [{ label: 'Links', data: data.e7.contagens, backgroundColor: '#0ea5e9', borderColor: '#0369a1', borderWidth: 1 }]
         },
-        options: { responsive: true }
+        options: { responsive: true },
+        plugins: [valueLabelsPlugin]
     });
 
     const totalClicksTitle = document.getElementById('totalClicksTitle');
@@ -195,29 +230,35 @@ async function loadPublicCharts() {
     }
 
     new Chart(document.getElementById('publicClicksCityTop'), {
-        type: 'bar',
+        type: 'doughnut',
         data: {
             labels: data.cidades_clicks_top5.labels,
             datasets: [{
                 label: 'Cliques',
                 data: data.cidades_clicks_top5.valores,
-                backgroundColor: '#5A6230'
+                backgroundColor: ['#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316'],
+                borderColor: ['#b45309', '#b91c1c', '#6d28d9', '#0f766e', '#c2410c'],
+                borderWidth: 1
             }]
         },
-        options: { responsive: true, indexAxis: 'y' }
+        options: { responsive: true, maintainAspectRatio: false, cutout: '48%' },
+        plugins: [valueLabelsPlugin]
     });
 
     new Chart(document.getElementById('publicLinksCityTop'), {
-        type: 'bar',
+        type: 'pie',
         data: {
             labels: data.cidades_links_top5.labels,
             datasets: [{
                 label: 'Encurtamentos',
                 data: data.cidades_links_top5.valores,
-                backgroundColor: '#748268'
+                backgroundColor: ['#22c55e', '#3b82f6', '#eab308', '#ec4899', '#06b6d4'],
+                borderColor: ['#15803d', '#1d4ed8', '#a16207', '#be185d', '#0e7490'],
+                borderWidth: 1
             }]
         },
-        options: { responsive: true, indexAxis: 'y' }
+        options: { responsive: true, maintainAspectRatio: false },
+        plugins: [valueLabelsPlugin]
     });
 }
 loadPublicCharts();
