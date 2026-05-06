@@ -32,6 +32,7 @@ const PASSWORD_LINK_MAX_LENGTH = 20;
 const CATEGORY_NAME_MIN_LENGTH = 4;
 const CATEGORY_NAME_MAX_LENGTH = 20;
 const LINK_EXPIRES_MIN_SECONDS = 180;
+const EMAIL_RESEND_COOLDOWN_SECONDS = 180;
 
 
 
@@ -651,6 +652,46 @@ function send_password_reset_email($usuario)
 
     return resend_email($usuario['email'], 'Redefinir senha', $html);
 
+}
+
+function email_resend_cooldown_remaining($email, $tipo)
+{
+    $email = mb_strtolower(trim((string) $email));
+    if ($email === '') {
+        return 0;
+    }
+
+    $token = fetch_one(
+        'SELECT t.created_at
+         FROM tokens_email t
+         INNER JOIN usuarios u ON u.id = t.usuario_id
+         WHERE u.email = ? AND t.tipo = ?
+         ORDER BY t.created_at DESC
+         LIMIT 1',
+        [$email, $tipo]
+    );
+
+    if (!$token || empty($token['created_at'])) {
+        return 0;
+    }
+
+    $lastTs = strtotime((string) $token['created_at']);
+    if ($lastTs === false) {
+        return 0;
+    }
+
+    $remaining = ($lastTs + EMAIL_RESEND_COOLDOWN_SECONDS) - time();
+    return $remaining > 0 ? $remaining : 0;
+}
+
+function can_send_password_reset($email)
+{
+    return email_resend_cooldown_remaining($email, 'recuperacao');
+}
+
+function can_resend_confirmation($email)
+{
+    return email_resend_cooldown_remaining($email, 'confirmacao');
 }
 
 
