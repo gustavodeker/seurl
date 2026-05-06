@@ -940,7 +940,15 @@ function login_user($email, $password)
 
     execute_sql(
 
-        'INSERT INTO sessoes_ativas (usuario_id, session_id, sessao_token, ip, user_agent, created_at, ultimo_ping_em) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO sessoes_ativas (usuario_id, session_id, sessao_token, ip, user_agent, created_at, ultimo_ping_em, encerrada_em)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL)
+         ON DUPLICATE KEY UPDATE
+            usuario_id = VALUES(usuario_id),
+            sessao_token = VALUES(sessao_token),
+            ip = VALUES(ip),
+            user_agent = VALUES(user_agent),
+            ultimo_ping_em = VALUES(ultimo_ping_em),
+            encerrada_em = NULL',
 
         [$usuario['id'], session_id(), $sessionToken, client_ip(), client_user_agent(), current_datetime(), current_datetime()]
 
