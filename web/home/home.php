@@ -86,7 +86,7 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
             <div class="card plan-card">
                 <h3>Conta premium</h3>
                 <p class="plan-price"><?= e($premiumPrice) ?></p>
-                <a class="button plan-cta" href="index.php?page=cadastro&plano=premium">Comprar</a>
+                <button type="button" class="button secondary plan-cta" disabled style="border-color:#9ca3af;color:#6b7280;background:#f3f4f6;cursor:not-allowed;">Em breve</button>
                 <p class="plan-group">Encurtamento</p>
                 <ul class="plan-list">
                     <li>Links simples ilimitados</li>
