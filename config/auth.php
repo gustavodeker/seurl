@@ -3277,7 +3277,7 @@ function criar_assinatura_mp($usuario)
         'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
          VALUES (?, ?, ?, NULL, NULL, ?, ?)
          ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
-        [$usuario['id'], $preapprovalId, current_datetime(), current_datetime(), current_datetime()]
+        [$usuario['id'], $preapprovalId, 'pending', current_datetime(), current_datetime(), current_datetime()]
     );
 
     log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['preapproval_id' => $preapprovalId], $usuario['id']);
