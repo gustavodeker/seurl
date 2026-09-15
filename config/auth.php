@@ -3600,6 +3600,12 @@ function processar_webhook_mp($body)
 
     }
 
+    if (in_array($type, ['preapproval_plan', 'preapproval_plan.update'], true)) {
+
+        return ['ok' => true, 'motivo' => 'evento de plano ignorado'];
+
+    }
+
     if ($type === 'payment' || $type === 'payment.update') {
 
         $res = mp_api_request('GET', '/v1/payments/' . urlencode($resourceId));
