@@ -3081,6 +3081,14 @@ function mp_api_request($method, $endpoint, $data = null)
 
     $decoded = json_decode((string) $response, true);
 
+    if (is_array($decoded) && MP_ENV === 'sandbox') {
+        foreach (['init_point', 'sandbox_init_point'] as $key) {
+            if (!empty($decoded[$key])) {
+                $decoded[$key] = str_replace('www.mercadopago.com.br', 'sandbox.mercadopago.com.br', $decoded[$key]);
+            }
+        }
+    }
+
     return [
         'success' => $httpCode >= 200 && $httpCode < 300,
         'http_code' => $httpCode,
