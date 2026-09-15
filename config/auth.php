@@ -12,15 +12,67 @@ date_default_timezone_set('America/Sao_Paulo');
 
 
 
-const APP_ENV = 'prod';
+function load_env($file)
 
-const APP_BASE_URL = 'https://seurl.com.br';
+{
 
-const APP_NAME = 'Seurl';
+    if (!is_file($file)) {
 
-const RESEND_API_KEY = 're_cw4nD2fb_FFDcC9QZRP3117wmPe5QTtkA';
+        return;
 
-const RESEND_FROM = 'Seurl <no-reply@dataleave.com.br>';
+    }
+
+    $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+    foreach ($lines as $line) {
+
+        $line = trim($line);
+
+        if ($line === '' || $line[0] === '#') {
+
+            continue;
+
+        }
+
+        $pos = strpos($line, '=');
+
+        if ($pos === false) {
+
+            continue;
+
+        }
+
+        $key = trim(substr($line, 0, $pos));
+
+        $value = trim(substr($line, $pos + 1));
+
+        $value = trim($value, '"');
+
+        if (!getenv($key)) {
+
+            putenv($key . '=' . $value);
+
+        }
+
+    }
+
+}
+
+
+
+load_env(dirname(__DIR__) . '/.env');
+
+
+
+define('APP_ENV', getenv('APP_ENV') ?: 'prod');
+
+define('APP_BASE_URL', getenv('APP_BASE_URL') ?: 'https://seurl.com.br');
+
+define('APP_NAME', getenv('APP_NAME') ?: 'Seurl');
+
+define('RESEND_API_KEY', getenv('RESEND_API_KEY') ?: 're_cw4nD2fb_FFDcC9QZRP3117wmPe5QTtkA');
+
+define('RESEND_FROM', getenv('RESEND_FROM') ?: 'Seurl <no-reply@dataleave.com.br>');
 
 const TRACKING_FREE_LIMIT = 10;
 const TRACKING_PREMIUM_LIMIT = 0;
@@ -36,15 +88,15 @@ const EMAIL_RESEND_COOLDOWN_SECONDS = 180;
 
 
 
-$servidor = '191.252.38.111';
+$servidor = getenv('DB_HOST') ?: '191.252.38.111';
 
-$porta = 3333;
+$porta = (int) (getenv('DB_PORT') ?: '3333');
 
-$usuario = 'externo';
+$usuario = getenv('DB_USER') ?: 'externo';
 
-$senha = 'Sistema@123';
+$senha = getenv('DB_PASSWORD') ?: 'Sistema@123';
 
-$banco = 'seurl';
+$banco = getenv('DB_NAME') ?: 'seurl';
 
 
 
