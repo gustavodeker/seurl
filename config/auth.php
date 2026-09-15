@@ -88,6 +88,8 @@ define('MP_API_BASE', 'https://api.mercadopago.com');
 
 define('MP_ITEM_TITLE', 'Seurl Premium - 1 mes');
 
+define('MP_PREAPPROVAL_PLAN_ID', getenv('MP_PREAPPROVAL_PLAN_ID') ?: '');
+
 const TRACKING_FREE_LIMIT = 10;
 const TRACKING_PREMIUM_LIMIT = 0;
 const PASSWORD_LINK_MAX_ATTEMPTS = 5;
@@ -3245,52 +3247,30 @@ function criar_assinatura_mp($usuario)
 
     ensure_assinaturas_schema();
 
-    $price = plan_price_float('premium');
+    $planId = MP_PREAPPROVAL_PLAN_ID;
 
-    $payer = MP_ENV === 'sandbox' && MP_TEST_PAYER_EMAIL !== '' ? MP_TEST_PAYER_EMAIL : $usuario['email'];
+    if ($planId === '') {
 
-    $payload = [
-        'reason' => MP_ITEM_TITLE,
-        'external_reference' => (string) $usuario['id'],
-        'payer_email' => $payer,
-        'auto_recurring' => [
-            'frequency' => 1,
-            'frequency_type' => 'months',
-            'transaction_amount' => $price,
-            'currency_id' => 'BRL',
-        ],
-        'back_url' => app_url('index.php?page=meu-plano'),
-        'auto_return' => 'approved',
-    ];
-
-    $res = mp_api_request('POST', '/preapproval', $payload);
-
-    if (!$res['success']) {
-
-        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['http' => $res['http_code'], 'resposta' => $res['data']], $usuario['id']);
+        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['motivo' => 'preapproval_plan_id nao configurado'], $usuario['id']);
 
         return null;
 
     }
 
-    $preapprovalId = (string) ($res['data']['id'] ?? '');
+    $initPoint = 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id='
+        . urlencode($planId)
+        . '&external_reference='
+        . urlencode((string) $usuario['id']);
 
-    if ($preapprovalId === '') {
+    if (MP_ENV === 'sandbox') {
 
-        return null;
+        $initPoint = str_replace('https://www.mercadopago.com.br/', 'https://sandbox.mercadopago.com.br/', $initPoint);
 
     }
 
-    execute_sql(
-        'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
-         VALUES (?, ?, ?, NULL, NULL, ?, ?)
-         ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
-        [$usuario['id'], $preapprovalId, 'pending', current_datetime(), current_datetime(), current_datetime()]
-    );
+    log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['plano' => $planId, 'init_point' => $initPoint], $usuario['id']);
 
-    log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['preapproval_id' => $preapprovalId], $usuario['id']);
-
-    return $res['data'];
+    return ['init_point' => $initPoint];
 
 }
 
@@ -3453,6 +3433,18 @@ function processar_webhook_mp($body)
 
         if (!$usuario) {
 
+            $payerEmail = (string) ($p['payer']['email'] ?? '');
+
+            if ($payerEmail !== '') {
+
+                $usuario = fetch_one('SELECT * FROM usuarios WHERE email = ? LIMIT 1', [$payerEmail]);
+
+            }
+
+        }
+
+        if (!$usuario) {
+
             $subId = (string) ($p['payer']['id'] ?? '');
 
             $usuario = usuario_por_mp_preapproval($subId);
@@ -3535,6 +3527,18 @@ function processar_webhook_mp($body)
 
         if (!$usuario) {
 
+            $payerEmail = (string) ($p['payer_email'] ?? ($p['payer']['email'] ?? ''));
+
+            if ($payerEmail !== '') {
+
+                $usuario = fetch_one('SELECT * FROM usuarios WHERE email = ? LIMIT 1', [$payerEmail]);
+
+            }
+
+        }
+
+        if (!$usuario) {
+
             $usuario = usuario_por_mp_preapproval($resourceId);
 
         }
@@ -3542,6 +3546,17 @@ function processar_webhook_mp($body)
         if (!$usuario) {
 
             return ['ok' => false, 'motivo' => 'usuario nao encontrado'];
+
+        }
+
+        if ($type === 'preapproval' || $type === 'preapproval.update') {
+
+            execute_sql(
+                'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
+                 VALUES (?, ?, "pending", NULL, NULL, ?, ?)
+                 ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
+                [$usuario['id'], $resourceId, current_datetime(), current_datetime(), current_datetime()]
+            );
 
         }
 

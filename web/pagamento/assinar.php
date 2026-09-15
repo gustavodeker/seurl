@@ -16,15 +16,6 @@ if (is_post()) {
         redirect_to('meu-plano');
     }
 
-    $ultimaAssinatura = fetch_one('SELECT * FROM assinaturas WHERE usuario_id = ? ORDER BY id DESC LIMIT 1', [$usuario['id']]);
-
-    if ($ultimaAssinatura && in_array($ultimaAssinatura['status'], ['pending', 'autorizado'], true)) {
-        $res = mp_api_request('GET', '/preapproval/' . urlencode($ultimaAssinatura['mp_preapproval_id']));
-        if ($res['success'] && !empty($res['data']['init_point'])) {
-            redirect_absolute($res['data']['init_point']);
-        }
-    }
-
     $assinatura = criar_assinatura_mp($usuario);
 
     if (!$assinatura || empty($assinatura['init_point'])) {
