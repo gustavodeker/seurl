@@ -74,7 +74,7 @@ $queryBase = [
             </form>
 
             <div class="table-wrap">
-                <table class="admin-logs-table">
+                <table class="admin-logs-table table-dense">
                     <thead>
                         <tr>
                             <th>Data</th>

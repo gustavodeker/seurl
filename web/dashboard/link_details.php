@@ -94,7 +94,7 @@ $messages = consume_flash();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Detalhes do link</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
@@ -167,11 +167,11 @@ $messages = consume_flash();
                 <div class="detail-grid-2">
                     <div class="mini-panel">
                         <h3>Engajamento ao longo do tempo</h3>
-                        <div class="chart-wrap"><canvas id="engagementChart"></canvas></div>
+                        <div class="chart-wrap"><div id="engagementChart" class="echarts-box"></div></div>
                     </div>
                     <div class="mini-panel">
                         <h3>Localizações</h3>
-                        <div class="chart-wrap"><canvas id="locationsChart"></canvas></div>
+                        <div class="chart-wrap"><div id="locationsChart" class="echarts-box"></div></div>
                     </div>
                 </div>
 
@@ -179,14 +179,14 @@ $messages = consume_flash();
                     <div class="mini-panel">
                         <h3>Referrers</h3>
                         <div class="chart-wrap chart-wrap-with-legend" id="referrersWrap">
-                            <div class="chart-canvas-box"><canvas id="referrersChart"></canvas></div>
+                            <div class="chart-canvas-box"><div id="referrersChart" class="echarts-box"></div></div>
                             <div class="chart-custom-legend" id="referrersLegend"></div>
                         </div>
                     </div>
                     <div class="mini-panel">
                         <h3>Dispositivos</h3>
                         <div class="chart-wrap chart-wrap-with-legend" id="devicesWrap">
-                            <div class="chart-canvas-box"><canvas id="devicesChart"></canvas></div>
+                            <div class="chart-canvas-box"><div id="devicesChart" class="echarts-box"></div></div>
                             <div class="chart-custom-legend" id="devicesLegend"></div>
                         </div>
                     </div>
@@ -396,7 +396,7 @@ $messages = consume_flash();
     })();
 
     (function () {
-        var responsiveCharts = [];
+        var charts = [];
         var chartData = {
             engagement: {
                 labels: <?= json_encode(array_map(function ($row) { return date('d/m', strtotime((string) ($row['dia'] ?? 'now'))); }, $dailyClicks)) ?>,
@@ -417,32 +417,6 @@ $messages = consume_flash();
         };
 
         var palette = ['#12b5c9', '#2b59d9', '#f58a0a', '#8f98ab', '#57b86e', '#c06df0'];
-
-        function renderBarChart(id, labels, values, horizontal) {
-            var element = document.getElementById(id);
-            if (!element || !labels.length) return;
-            new Chart(element, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: values,
-                        backgroundColor: horizontal ? '#2b59d9' : '#12b5c9',
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    indexAxis: horizontal ? 'y' : 'x',
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: horizontal ? { beginAtZero: true, ticks: { precision: 0 } } : { ticks: { maxRotation: 0, minRotation: 0 } },
-                        y: horizontal ? { ticks: { maxTicksLimit: 6 } } : { beginAtZero: true, ticks: { precision: 0 } }
-                    }
-                }
-            });
-        }
 
         function truncateLegendLabel(text) {
             if (!text) return '';
@@ -477,31 +451,45 @@ $messages = consume_flash();
             });
         }
 
+        function renderBarChart(id, labels, values, horizontal) {
+            var element = document.getElementById(id);
+            if (!element || !labels.length) return;
+            var chart = echarts.init(element);
+            chart.setOption({
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                grid: { left: horizontal ? 70 : 40, right: 16, top: 16, bottom: horizontal ? 16 : 28 },
+                xAxis: horizontal ? { type: 'value', minInterval: 1 } : { type: 'category', data: labels, axisLabel: { fontSize: 11 } },
+                yAxis: horizontal ? { type: 'category', data: labels, axisLabel: { fontSize: 11 } } : { type: 'value', minInterval: 1 },
+                series: [{
+                    type: 'bar',
+                    data: values,
+                    barMaxWidth: 28,
+                    itemStyle: { color: horizontal ? '#2b59d9' : '#12b5c9', borderRadius: 6 }
+                }]
+            });
+            charts.push(chart);
+        }
+
         function renderDonutChart(id, labels, values, asPie, legendId) {
             var element = document.getElementById(id);
             if (!element || !labels.length) return;
             var colors = labels.map(function (_, i) { return palette[i % palette.length]; });
-            var chart = new Chart(element, {
-                type: asPie ? 'pie' : 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: values,
-                        backgroundColor: colors,
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: asPie ? '0%' : '66%',
-                    plugins: {
-                        legend: { display: false }
-                    }
-                }
+            var chart = echarts.init(element);
+            chart.setOption({
+                tooltip: { trigger: 'item' },
+                series: [{
+                    type: 'pie',
+                    radius: asPie ? '70%' : ['45%', '70%'],
+                    itemStyle: { borderColor: '#fff', borderWidth: 1 },
+                    label: { show: false },
+                    labelLine: { show: false },
+                    data: labels.map(function (label, i) {
+                        return { name: label, value: values[i] || 0, itemStyle: { color: colors[i] } };
+                    })
+                }]
             });
             renderCustomLegend(legendId, labels, values, colors);
-            responsiveCharts.push(chart);
+            charts.push(chart);
         }
 
         renderBarChart('engagementChart', chartData.engagement.labels, chartData.engagement.values, false);
@@ -515,8 +503,8 @@ $messages = consume_flash();
             if (resizeTimer) clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
                 updateLegendStacking();
-                responsiveCharts.forEach(function (chart) {
-                    if (chart) chart.update('none');
+                charts.forEach(function (chart) {
+                    if (chart) chart.resize();
                 });
             }, 80);
         });

@@ -142,7 +142,7 @@ if ($linksView === 'links_rastreaveis') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Acompanhamento</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,500,0,0">
 </head>
 <body><?php include __DIR__ . '/../header.php'; ?>
@@ -539,6 +539,40 @@ if ($linksView === 'links_rastreaveis') {
             </div>
         </section>
         <?php endif; ?>
+
+        <section class="panel links-panel bitly-like-panel">
+            <h2>Estatísticas</h2>
+            <div class="graph-grid">
+                <div class="card">
+                    <h3>Cliques por dia</h3>
+                    <div class="canvas-wrap"><div id="dayChart" style="width:100%;height:100%;"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Cliques por semana</h3>
+                    <div class="canvas-wrap"><div id="weekChart" style="width:100%;height:100%;"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Cliques por mês</h3>
+                    <div class="canvas-wrap"><div id="monthChart" style="width:100%;height:100%;"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Cliques por país</h3>
+                    <div class="canvas-wrap"><div id="countryChart" style="width:100%;height:100%;"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Origem (app)</h3>
+                    <div class="canvas-wrap"><div id="appsChart" style="width:100%;height:100%;"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Horários de pico</h3>
+                    <div class="canvas-wrap"><div id="peakChart" style="width:100%;height:100%;"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Categorias</h3>
+                    <div class="canvas-wrap"><div id="categoryChart" style="width:100%;height:100%;"></div></div>
+                </div>
+            </div>
+        </section>
     </div>
 </main>
 <script>
@@ -754,19 +788,43 @@ downloadQrModalButton?.addEventListener('click', async () => {
 function renderChart(id, type, labels, values, color) {
     const element = document.getElementById(id);
     if (!element) return;
-    new Chart(element, {
-        type,
-        data: { labels, datasets: [{ data: values, label: id, backgroundColor: color, borderColor: color }] },
-        options: { responsive: true }
-    });
+    const chart = echarts.init(element);
+    const isPie = type === 'pie' || type === 'doughnut';
+    const option = {
+        tooltip: { trigger: isPie ? 'item' : 'axis' },
+        grid: isPie ? null : { left: 40, right: 16, top: 24, bottom: 28 },
+        xAxis: isPie ? null : { type: 'category', data: labels },
+        yAxis: isPie ? null : { type: 'value', minInterval: 1 },
+        series: isPie ? [{
+            type: 'pie',
+            radius: type === 'doughnut' ? ['45%', '70%'] : '70%',
+            itemStyle: { borderColor: '#fff', borderWidth: 1 },
+            label: { show: true, fontSize: 12 },
+            data: labels.map((name, i) => ({ name, value: Number(values[i]) || 0, itemStyle: { color: Array.isArray(color) ? color[i % color.length] : color } }))
+        }] : [{
+            type,
+            data: values,
+            smooth: type === 'line',
+            symbolSize: 6,
+            lineStyle: { color, width: 2 },
+            itemStyle: { color, borderColor: color, borderRadius: [3, 3, 0, 0] },
+            areaStyle: type === 'line' ? { color: color + '33' } : null
+        }]
+    };
+    chart.setOption(option);
+    window.dashboardCharts = window.dashboardCharts || [];
+    window.dashboardCharts.push(chart);
 }
-renderChart('appsChart', 'doughnut', dashboardData.apps.map(i => i.origem_app), dashboardData.apps.map(i => Number(i.total)), ['#b44c2f','#1f7a47','#234f8b','#d49a1f','#7d5a50']);
 renderChart('dayChart', 'line', dashboardData.by_day.map(i => i.dia), dashboardData.by_day.map(i => Number(i.total)), '#b44c2f');
-renderChart('countryChart', 'bar', dashboardData.countries.map(i => i.pais), dashboardData.countries.map(i => Number(i.total)), '#1f7a47');
 renderChart('weekChart', 'line', dashboardData.by_week.map(i => 'S' + i.semana), dashboardData.by_week.map(i => Number(i.total)), '#7d5a50');
 renderChart('monthChart', 'line', dashboardData.by_month.map(i => i.mes), dashboardData.by_month.map(i => Number(i.total)), '#d49a1f');
+renderChart('countryChart', 'bar', dashboardData.countries.map(i => i.pais), dashboardData.countries.map(i => Number(i.total)), '#1f7a47');
+renderChart('appsChart', 'doughnut', dashboardData.apps.map(i => i.origem_app), dashboardData.apps.map(i => Number(i.total)), ['#b44c2f','#1f7a47','#234f8b','#d49a1f','#7d5a50']);
 renderChart('peakChart', 'bar', dashboardData.peak_hours.map(i => i.hora + 'h'), dashboardData.peak_hours.map(i => Number(i.total)), '#234f8b');
 renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.categoria), dashboardData.category_metrics.map(i => Number(i.total)), ['#b44c2f','#1f7a47','#234f8b','#d49a1f','#7d5a50']);
+window.addEventListener('resize', () => {
+    (window.dashboardCharts || []).forEach((chart) => chart.resize());
+});
 </script>
 </body>
 </html>

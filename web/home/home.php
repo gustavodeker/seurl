@@ -29,7 +29,7 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Seurl - Encurtador de URL</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
@@ -55,22 +55,22 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
             </div>
         </section>
 
-        <section class="panel grid grid-2 public-charts">
+<section class="panel grid grid-2 public-charts">
             <div class="card">
                 <p id="totalClicksTitle">Cliques recentes</p>
-                <div class="canvas-wrap"><canvas id="publicClicks"></canvas></div>
+                <div class="canvas-wrap"><div id="publicClicks" class="echarts-box"></div></div>
             </div>
             <div class="card">
                 <p id="totalLinksTitle">Encurtamentos recentes</p>
-                <div class="canvas-wrap"><canvas id="publicLinks"></canvas></div>
+                <div class="canvas-wrap"><div id="publicLinks" class="echarts-box"></div></div>
             </div>
             <div class="card">
                 <p>Cliques por cidade (top 5)</p>
-                <div class="canvas-wrap"><canvas id="publicClicksCityTop"></canvas></div>
+                <div class="canvas-wrap"><div id="publicClicksCityTop" class="echarts-box"></div></div>
             </div>
             <div class="card">
                 <p>Encurtamentos por cidade (top 5)</p>
-                <div class="canvas-wrap"><canvas id="publicLinksCityTop"></canvas></div>
+                <div class="canvas-wrap"><div id="publicLinksCityTop" class="echarts-box"></div></div>
             </div>
         </section>
 
@@ -159,64 +159,39 @@ async function loadPublicCharts() {
     if (!response.ok) return;
     const data = await response.json();
 
-    const valueLabelsPlugin = {
-        id: 'valueLabelsPlugin',
-        afterDatasetsDraw(chart) {
-            const { ctx } = chart;
-            const datasets = chart.data.datasets || [];
-            ctx.save();
-            datasets.forEach((dataset, datasetIndex) => {
-                const meta = chart.getDatasetMeta(datasetIndex);
-                if (!meta || meta.hidden) return;
-                meta.data.forEach((element, index) => {
-                    const value = dataset.data[index];
-                    if (value === null || value === undefined) return;
-                    const pos = element.tooltipPosition();
-                    const text = String(value);
-                    const isArc = chart.config.type === 'pie' || chart.config.type === 'doughnut';
-                    const yOffset = isArc ? 0 : (chart.config.type === 'bar' ? -8 : -10);
+    const valueLabelSize = (type) => (type === 'pie' ? 12 : 11);
 
-                    ctx.font = '700 12px Verdana, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = isArc ? 'middle' : 'bottom';
-                    ctx.lineWidth = 3;
-                    ctx.strokeStyle = '#111827';
-                    ctx.strokeText(text, pos.x, pos.y + yOffset);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillText(text, pos.x, pos.y + yOffset);
-                });
-            });
-            ctx.restore();
-        }
-    };
-
-    new Chart(document.getElementById('publicClicks'), {
-        type: 'line',
-        data: {
-            labels: data.cc7.datas,
-            datasets: [{
-                label: 'Cliques',
-                data: data.cc7.contagens,
-                borderColor: '#16a34a',
-                backgroundColor: 'rgba(22,163,74,0.22)',
-                pointBackgroundColor: '#16a34a',
-                pointBorderColor: '#14532d',
-                fill: true,
-                tension: 0.25
-            }]
-        },
-        options: { responsive: true },
-        plugins: [valueLabelsPlugin]
+    const clicksChart = echarts.init(document.getElementById('publicClicks'));
+    clicksChart.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 40, right: 16, top: 24, bottom: 28 },
+        xAxis: { type: 'category', data: data.cc7.datas },
+        yAxis: { type: 'value', minInterval: 1 },
+        series: [{
+            type: 'line',
+            data: data.cc7.contagens,
+            smooth: true,
+            symbolSize: 6,
+            lineStyle: { color: '#16a34a', width: 2 },
+            itemStyle: { color: '#16a34a', borderColor: '#14532d' },
+            areaStyle: { color: 'rgba(22,163,74,0.22)' },
+            label: { show: true, position: 'top', fontSize: valueLabelSize('line'), color: '#111827', fontWeight: 700 }
+        }]
     });
 
-    new Chart(document.getElementById('publicLinks'), {
-        type: 'bar',
-        data: {
-            labels: data.e7.datas,
-            datasets: [{ label: 'Links', data: data.e7.contagens, backgroundColor: '#0ea5e9', borderColor: '#0369a1', borderWidth: 1 }]
-        },
-        options: { responsive: true },
-        plugins: [valueLabelsPlugin]
+    const linksChart = echarts.init(document.getElementById('publicLinks'));
+    linksChart.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 40, right: 16, top: 24, bottom: 28 },
+        xAxis: { type: 'category', data: data.e7.datas },
+        yAxis: { type: 'value', minInterval: 1 },
+        series: [{
+            type: 'bar',
+            data: data.e7.contagens,
+            itemStyle: { color: '#0ea5e9', borderColor: '#0369a1', borderWidth: 1, borderRadius: [3, 3, 0, 0] },
+            barMaxWidth: 40,
+            label: { show: true, position: 'top', fontSize: valueLabelSize('bar'), color: '#111827', fontWeight: 700 }
+        }]
     });
 
     const totalClicksTitle = document.getElementById('totalClicksTitle');
@@ -229,36 +204,49 @@ async function loadPublicCharts() {
         totalLinksTitle.textContent = 'Encurtamentos recentes - Total: ' + (data.total_links || 0);
     }
 
-    new Chart(document.getElementById('publicClicksCityTop'), {
-        type: 'doughnut',
-        data: {
-            labels: data.cidades_clicks_top5.labels,
-            datasets: [{
-                label: 'Cliques',
-                data: data.cidades_clicks_top5.valores,
-                backgroundColor: ['#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316'],
-                borderColor: ['#b45309', '#b91c1c', '#6d28d9', '#0f766e', '#c2410c'],
-                borderWidth: 1
-            }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '48%' },
-        plugins: [valueLabelsPlugin]
+    const clicksCityChart = echarts.init(document.getElementById('publicClicksCityTop'));
+    clicksCityChart.setOption({
+        tooltip: { trigger: 'item' },
+        series: [{
+            type: 'pie',
+            radius: ['48%', '70%'],
+            avoidLabelOverlap: true,
+            itemStyle: { borderColor: '#fff', borderWidth: 1 },
+            label: { show: true, fontSize: valueLabelSize('pie'), color: '#111827', fontWeight: 700, formatter: '{b}\n{c}' },
+            data: data.cidades_clicks_top5.labels.map((label, index) => ({
+                name: label,
+                value: data.cidades_clicks_top5.valores[index],
+                itemStyle: {
+                    color: ['#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316'][index % 5]
+                }
+            }))
+        }]
     });
 
-    new Chart(document.getElementById('publicLinksCityTop'), {
-        type: 'pie',
-        data: {
-            labels: data.cidades_links_top5.labels,
-            datasets: [{
-                label: 'Encurtamentos',
-                data: data.cidades_links_top5.valores,
-                backgroundColor: ['#22c55e', '#3b82f6', '#eab308', '#ec4899', '#06b6d4'],
-                borderColor: ['#15803d', '#1d4ed8', '#a16207', '#be185d', '#0e7490'],
-                borderWidth: 1
-            }]
-        },
-        options: { responsive: true, maintainAspectRatio: false },
-        plugins: [valueLabelsPlugin]
+    const linksCityChart = echarts.init(document.getElementById('publicLinksCityTop'));
+    linksCityChart.setOption({
+        tooltip: { trigger: 'item' },
+        series: [{
+            type: 'pie',
+            radius: ['0%', '70%'],
+            avoidLabelOverlap: true,
+            itemStyle: { borderColor: '#fff', borderWidth: 1 },
+            label: { show: true, fontSize: valueLabelSize('pie'), color: '#111827', fontWeight: 700, formatter: '{b}\n{c}' },
+            data: data.cidades_links_top5.labels.map((label, index) => ({
+                name: label,
+                value: data.cidades_links_top5.valores[index],
+                itemStyle: {
+                    color: ['#22c55e', '#3b82f6', '#eab308', '#ec4899', '#06b6d4'][index % 5]
+                }
+            }))
+        }]
+    });
+
+    window.addEventListener('resize', () => {
+        clicksChart.resize();
+        linksChart.resize();
+        clicksCityChart.resize();
+        linksCityChart.resize();
     });
 }
 loadPublicCharts();

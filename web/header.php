@@ -4,6 +4,7 @@ if (!function_exists('current_user')) {
 }
 $headerUser = current_user();
 ?>
+<link rel="stylesheet" href="/css/tailwind.css">
 <link rel="stylesheet" href="/css/app.css">
 <header class="header">
     <div class="container nav">

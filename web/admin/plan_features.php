@@ -50,11 +50,10 @@ $premiumPriceLabel = plan_price_display('premium');
         <?php endforeach; ?>
 
         <section class="panel links-panel">
-            <div class="actions" style="margin-bottom: 12px;">
-                <a class="button secondary" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin">Voltar</a>
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h1 class="text-lg font-bold">Funções por plano</h1>
+                <a class="button secondary btn-xs" href="index.php?page=admin">Voltar</a>
             </div>
-
-            <h1>Funções por plano</h1>
             <p class="muted">Ative ou desative cada função para Free (grátis) e Premium.</p>
 
             <form method="post" class="inline-form" style="margin-bottom: 12px;">
@@ -64,12 +63,12 @@ $premiumPriceLabel = plan_price_display('premium');
                     <input type="text" name="premium_price" value="<?= e($premiumPriceInput) ?>" placeholder="0,00" required>
                 </div>
                 <div style="flex-basis:100%;"></div>
-                <button type="submit" style="padding-left:18px;padding-right:18px;">Salvar valor premium</button>
+                <button type="submit" class="btn-xs">Salvar valor premium</button>
                 <span class="muted plan-feature-status">Atual: <?= e($premiumPriceLabel) ?></span>
             </form>
 
             <div class="table-wrap">
-                <table>
+                <table class="table-dense">
                     <thead>
                         <tr>
                             <th>Função</th>
@@ -92,7 +91,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                             <input type="hidden" name="action" value="update_plan_limit">
                                             <input type="hidden" name="plano" value="gratis">
                                             <input type="number" name="limit_value" min="0" step="1" value="<?= e((string) $feature['gratis']) ?>" required style="width:100%;max-width:260px;margin-bottom:8px;">
-                                            <button type="submit" style="padding-left:18px;padding-right:18px;display:block;">Salvar</button>
+                                            <button type="submit" style="display:block;">Salvar</button>
                                         </form>
                                     <?php else: ?>
                                         <form method="post" class="inline-form plan-feature-form">
@@ -100,7 +99,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                             <input type="hidden" name="feature" value="<?= e($feature['feature']) ?>">
                                             <input type="hidden" name="plano" value="gratis">
                                             <input type="hidden" name="target_state" value="<?= $feature['gratis'] ? '0' : '1' ?>">
-                                            <button type="submit" class="<?= $feature['gratis'] ? 'secondary' : '' ?>" style="padding-left:18px;padding-right:18px;">
+                                            <button type="submit" class="<?= $feature['gratis'] ? 'secondary' : '' ?>">
                                                 <?= $feature['gratis'] ? 'Desativar' : 'Ativar' ?>
                                             </button>
                                             <span class="muted plan-feature-status"><?= $feature['gratis'] ? 'Ativo' : 'Inativo' ?></span>
@@ -113,7 +112,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                             <input type="hidden" name="action" value="update_plan_limit">
                                             <input type="hidden" name="plano" value="premium">
                                             <input type="number" name="limit_value" min="0" step="1" value="<?= e((string) $feature['premium']) ?>" required style="width:100%;max-width:260px;margin-bottom:8px;">
-                                            <button type="submit" style="padding-left:18px;padding-right:18px;display:block;">Salvar</button>
+                                            <button type="submit" style="display:block;">Salvar</button>
                                         </form>
                                     <?php else: ?>
                                         <form method="post" class="inline-form plan-feature-form">
@@ -121,7 +120,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                             <input type="hidden" name="feature" value="<?= e($feature['feature']) ?>">
                                             <input type="hidden" name="plano" value="premium">
                                             <input type="hidden" name="target_state" value="<?= $feature['premium'] ? '0' : '1' ?>">
-                                            <button type="submit" class="<?= $feature['premium'] ? 'secondary' : '' ?>" style="padding-left:18px;padding-right:18px;">
+                                            <button type="submit" class="<?= $feature['premium'] ? 'secondary' : '' ?>">
                                                 <?= $feature['premium'] ? 'Desativar' : 'Ativar' ?>
                                             </button>
                                             <span class="muted plan-feature-status"><?= $feature['premium'] ? 'Ativo' : 'Inativo' ?></span>

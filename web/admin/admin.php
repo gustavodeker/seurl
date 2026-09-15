@@ -58,10 +58,12 @@ $queryBase = [
         <?php endforeach; ?>
 
         <section class="panel links-panel">
-            <h1>Admin (<?= (int) $total ?> membros)</h1>
-            <div class="actions" style="margin-bottom: 12px;">
-                <a class="button" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
-                <a class="button" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin-logs">Logs</a>
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+                <h1 class="text-lg font-bold">Admin (<?= (int) $total ?> membros)</h1>
+                <div class="flex gap-2">
+                    <a class="button btn-xs" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
+                    <a class="button btn-xs" href="index.php?page=admin-logs">Logs</a>
+                </div>
             </div>
 
             <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
@@ -94,7 +96,7 @@ $queryBase = [
             </form>
 
             <div class="table-wrap">
-                <table class="admin-users-table">
+                <table class="admin-users-table table-dense">
                     <thead>
                         <tr>
                             <th>Usuário</th>
@@ -114,7 +116,7 @@ $queryBase = [
                                 <td><?= e(ucfirst($usuario['plano'])) ?></td>
                                 <td><?= e(ucfirst($usuario['plano_status'])) ?></td>
                                 <td><?= !empty($usuario['email_confirmado_em']) ? 'Confirmado' : 'Pendente' ?></td>
-                                <td>
+                                <td class="actions-cell">
                                     <form method="post" class="inline-form admin-user-actions">
                                         <input type="hidden" name="action" value="update_plan">
                                         <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
@@ -129,7 +131,7 @@ $queryBase = [
                                         <button type="submit">Salvar</button>
                                     </form>
                                     <?php if (empty($usuario['email_confirmado_em'])): ?>
-                                        <form method="post" class="admin-user-resend">
+                                        <form method="post" class="inline-form admin-user-resend">
                                             <input type="hidden" name="action" value="resend_confirmation">
                                             <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
                                             <button type="submit" class="secondary">Reenviar confirmação</button>
