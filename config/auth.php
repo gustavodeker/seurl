@@ -3168,7 +3168,7 @@ function mp_webhook_signature_valid($xSignature, $xRequestId, $bodyQueryParams)
 
 {
 
-    if (empty(MP_WEBHOOK_SECRET) || $xSignature === '' || $xRequestId === '') {
+    if (empty(MP_WEBHOOK_SECRET) || $xSignature === '') {
 
         return false;
 
@@ -3212,9 +3212,33 @@ function mp_webhook_signature_valid($xSignature, $xRequestId, $bodyQueryParams)
 
     }
 
-    $dataId = isset($bodyQueryParams['data.id']) ? strtolower((string) $bodyQueryParams['data.id']) : '';
+    $dataId = '';
 
-    $manifest = "id:$dataId;request-id:$xRequestId;ts:$ts;";
+    if (isset($bodyQueryParams['data.id'])) {
+
+        $dataId = strtolower((string) $bodyQueryParams['data.id']);
+
+    } elseif (isset($bodyQueryParams['data_id'])) {
+
+        $dataId = strtolower((string) $bodyQueryParams['data_id']);
+
+    }
+
+    $manifest = '';
+
+    if ($dataId !== '') {
+
+        $manifest .= "id:$dataId;";
+
+    }
+
+    if ($xRequestId !== '') {
+
+        $manifest .= "request-id:$xRequestId;";
+
+    }
+
+    $manifest .= "ts:$ts;";
 
     $expected = hash_hmac('sha256', $manifest, MP_WEBHOOK_SECRET);
 
@@ -3363,38 +3387,54 @@ function criar_assinatura_mp($usuario)
 
     ensure_assinaturas_schema();
 
-    $planId = MP_PREAPPROVAL_PLAN_ID;
+    $price = plan_price_float('premium');
 
-    if ($planId === '') {
+    $payer = MP_ENV === 'sandbox' && MP_TEST_PAYER_EMAIL !== '' ? MP_TEST_PAYER_EMAIL : $usuario['email'];
 
-        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['motivo' => 'preapproval_plan_id nao configurado'], $usuario['id']);
+    $payload = [
+        'reason' => 'Seurl Premium - R$ ' . number_format($price, 2, ',', '.') . '/mes',
+        'external_reference' => (string) $usuario['id'],
+        'payer_email' => $payer,
+        'auto_recurring' => [
+            'frequency' => 1,
+            'frequency_type' => 'months',
+            'transaction_amount' => $price,
+            'currency_id' => 'BRL',
+        ],
+        'back_url' => app_url('index.php?page=meu-plano'),
+        'auto_return' => 'approved',
+    ];
+
+    $res = mp_api_request('POST', '/preapproval', $payload);
+
+    if (!$res['success']) {
+
+        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['http' => $res['http_code'], 'resposta' => $res['data']], $usuario['id']);
 
         return null;
 
     }
 
-    $initPoint = 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id='
-        . urlencode($planId)
-        . '&external_reference='
-        . urlencode((string) $usuario['id']);
+    $preapprovalId = (string) ($res['data']['id'] ?? '');
 
-    if (MP_ENV === 'sandbox') {
+    if ($preapprovalId === '') {
 
-        $initPoint = str_replace('https://www.mercadopago.com.br/', 'https://sandbox.mercadopago.com.br/', $initPoint);
+        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['motivo' => 'resposta sem id'], $usuario['id']);
 
-    }
-
-    $sync = sincronizar_preco_plano_mp($usuario['id']);
-
-    if (!$sync['ok']) {
-
-        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['motivo' => 'falha ao sincronizar preco no plano'], $usuario['id']);
+        return null;
 
     }
 
-    log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['plano' => $planId, 'init_point' => $initPoint], $usuario['id']);
+    execute_sql(
+        'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
+         VALUES (?, ?, "pending", NULL, NULL, ?, ?)
+         ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
+        [$usuario['id'], $preapprovalId, current_datetime(), current_datetime(), current_datetime()]
+    );
 
-    return ['init_point' => $initPoint];
+    log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['preapproval_id' => $preapprovalId], $usuario['id']);
+
+    return ['init_point' => (string) ($res['data']['init_point'] ?? '')];
 
 }
 
@@ -3542,6 +3582,16 @@ function processar_webhook_mp($body)
 
     $type = (string) ($body['type'] ?? ($body['topic'] ?? ''));
 
+    $typeNormalized = $type;
+
+    if (strpos($typeNormalized, 'subscription_') === 0) {
+
+        $typeNormalized = substr($typeNormalized, strlen('subscription_'));
+
+    }
+
+    $type = $typeNormalized;
+
     $resourceId = (string) ($body['data']['id'] ?? '');
 
     if ($resourceId === '') {
@@ -3586,9 +3636,13 @@ function processar_webhook_mp($body)
 
         if (!$usuario) {
 
-            $subId = (string) ($p['payer']['id'] ?? '');
+            $subId = (string) ($p['point_of_interaction']['transaction_data']['subscription_id'] ?? '');
 
-            $usuario = usuario_por_mp_preapproval($subId);
+            if ($subId !== '') {
+
+                $usuario = usuario_por_mp_preapproval($subId);
+
+            }
 
         }
 
@@ -3606,9 +3660,11 @@ function processar_webhook_mp($body)
 
         $statusLocal = $statusMp;
 
+        $subId = (string) ($p['point_of_interaction']['transaction_data']['subscription_id'] ?? '');
+
         registrar_pagamento($usuario['id'], [
             'mp_payment_id' => (int) ($p['id'] ?? 0),
-            'mp_subscription_id' => $resourceId,
+            'mp_subscription_id' => $subId !== '' ? $subId : $resourceId,
             'valor_centavos' => $valor,
             'status' => $statusLocal,
             'meio_pagamento' => $meio,
@@ -3680,7 +3736,23 @@ function processar_webhook_mp($body)
 
         if (!$usuario) {
 
-            $usuario = usuario_por_mp_preapproval($resourceId);
+            if ($type === 'authorized_payment' || $type === 'authorized_payment.update') {
+
+                $preapprovalId = (string) ($p['preapproval_id'] ?? '');
+
+                if ($preapprovalId !== '') {
+
+                    $usuario = usuario_por_mp_preapproval($preapprovalId);
+
+                }
+
+            }
+
+            if (!$usuario) {
+
+                $usuario = usuario_por_mp_preapproval($resourceId);
+
+            }
 
         }
 
@@ -3690,24 +3762,32 @@ function processar_webhook_mp($body)
 
         }
 
-        if ($type === 'preapproval' || $type === 'preapproval.update') {
+        $mpSubscriptionId = ($type === 'authorized_payment' || $type === 'authorized_payment.update')
+            ? (string) ($p['preapproval_id'] ?? $resourceId)
+            : $resourceId;
+
+        if ($type === 'preapproval' || $type === 'preapproval.update' || $type === 'authorized_payment' || $type === 'authorized_payment.update') {
 
             execute_sql(
                 'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
                  VALUES (?, ?, "pending", NULL, NULL, ?, ?)
                  ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
-                [$usuario['id'], $resourceId, current_datetime(), current_datetime(), current_datetime()]
+                [$usuario['id'], $mpSubscriptionId, current_datetime(), current_datetime(), current_datetime()]
             );
 
         }
 
         $statusMp = (string) ($p['status'] ?? '');
 
-        if ($statusMp === 'authorized') {
+        $statusPagamento = ($type === 'authorized_payment' || $type === 'authorized_payment.update')
+            ? (string) ($p['payment']['status'] ?? $statusMp)
+            : $statusMp;
 
-            ativar_plano_premium($usuario, $resourceId);
+        if ($statusMp === 'authorized' || $statusPagamento === 'approved') {
 
-        } elseif (in_array($statusMp, ['cancelled', 'paused'], true)) {
+            ativar_plano_premium($usuario, $mpSubscriptionId);
+
+        } elseif (in_array($statusMp, ['cancelled', 'paused', 'processed'], true)) {
 
             $current = current_plan($usuario);
 
