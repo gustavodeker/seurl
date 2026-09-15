@@ -15,6 +15,7 @@ $headerUser = current_user();
             <li><a href="/index.php?page=blog">Blog</a></li>
             <?php if ($headerUser): ?>
                 <li><a href="/index.php?page=acompanhamento">Acompanhamento</a></li>
+                <li><a href="/index.php?page=meu-plano">Meu plano</a></li>
                 <?php if (($headerUser['nivel'] ?? 'cliente') === 'admin'): ?>
                     <li><a href="/index.php?page=admin">Admin</a></li>
                 <?php endif; ?>

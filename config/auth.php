@@ -74,6 +74,18 @@ define('RESEND_API_KEY', getenv('RESEND_API_KEY') ?: 're_cw4nD2fb_FFDcC9QZRP3117
 
 define('RESEND_FROM', getenv('RESEND_FROM') ?: 'Seurl <no-reply@dataleave.com.br>');
 
+define('MP_ACCESS_TOKEN', getenv('MP_ACCESS_TOKEN') ?: '');
+
+define('MP_PUBLIC_KEY', getenv('MP_PUBLIC_KEY') ?: '');
+
+define('MP_WEBHOOK_SECRET', getenv('MP_WEBHOOK_SECRET') ?: '');
+
+define('MP_ENV', getenv('MP_ENV') ?: 'production');
+
+define('MP_API_BASE', 'https://api.mercadopago.com');
+
+define('MP_ITEM_TITLE', 'Seurl Premium - 1 mes');
+
 const TRACKING_FREE_LIMIT = 10;
 const TRACKING_PREMIUM_LIMIT = 0;
 const PASSWORD_LINK_MAX_ATTEMPTS = 5;
@@ -3022,6 +3034,534 @@ function admin_update_plan($admin, $userId, $plano, $status)
     log_action('alterar_plano', 'usuarios', $userId, ['plano' => $plano, 'status' => $status], $admin['id']);
 
     return null;
+
+}
+
+
+
+function mp_api_request($method, $endpoint, $data = null)
+
+{
+
+    $ch = curl_init(MP_API_BASE . $endpoint);
+
+    $headers = [
+        'Authorization: Bearer ' . MP_ACCESS_TOKEN,
+        'Content-Type: application/json',
+        'X-Idempotency-Key: ' . uniqid('', true),
+    ];
+
+    $options = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_CUSTOMREQUEST => strtoupper($method),
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_SSL_VERIFYPEER => true,
+    ];
+
+    if ($data !== null) {
+        $options[CURLOPT_POSTFIELDS] = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    curl_setopt_array($ch, $options);
+
+    $response = curl_exec($ch);
+
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    $curlError = curl_error($ch);
+
+    curl_close($ch);
+
+    if ($response === false) {
+        return ['success' => false, 'http_code' => 0, 'error' => $curlError, 'data' => null];
+    }
+
+    $decoded = json_decode((string) $response, true);
+
+    return [
+        'success' => $httpCode >= 200 && $httpCode < 300,
+        'http_code' => $httpCode,
+        'error' => null,
+        'data' => is_array($decoded) ? $decoded : ['raw' => $response],
+    ];
+
+}
+
+
+
+function mp_webhook_signature_valid($xSignature, $xRequestId, $bodyQueryParams)
+
+{
+
+    if (empty(MP_WEBHOOK_SECRET) || $xSignature === '' || $xRequestId === '') {
+
+        return false;
+
+    }
+
+    $parts = explode(',', $xSignature);
+
+    $ts = null;
+
+    $hash = null;
+
+    foreach ($parts as $part) {
+
+        $keyValue = explode('=', $part, 2);
+
+        if (count($keyValue) !== 2) {
+
+            continue;
+
+        }
+
+        $key = trim($keyValue[0]);
+
+        $value = trim($keyValue[1]);
+
+        if ($key === 'ts') {
+
+            $ts = $value;
+
+        } elseif ($key === 'v1') {
+
+            $hash = $value;
+
+        }
+
+    }
+
+    if ($ts === null || $hash === null) {
+
+        return false;
+
+    }
+
+    $dataId = isset($bodyQueryParams['data.id']) ? strtolower((string) $bodyQueryParams['data.id']) : '';
+
+    $manifest = "id:$dataId;request-id:$xRequestId;ts:$ts;";
+
+    $expected = hash_hmac('sha256', $manifest, MP_WEBHOOK_SECRET);
+
+    return hash_equals($expected, $hash);
+
+}
+
+
+
+function ensure_pagamentos_schema()
+
+{
+
+    static $ready = false;
+
+    if ($ready) {
+
+        return;
+
+    }
+
+    execute_sql(
+        'CREATE TABLE IF NOT EXISTS pagamentos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            usuario_id VARCHAR(36) NOT NULL,
+            mp_payment_id BIGINT NULL,
+            mp_subscription_id VARCHAR(100) NULL,
+            valor_centavos INT NOT NULL,
+            status VARCHAR(30) NOT NULL DEFAULT "pending",
+            meio_pagamento VARCHAR(30) NULL,
+            criado_em DATETIME NOT NULL,
+            atualizado_em DATETIME NULL,
+            INDEX idx_usuario (usuario_id),
+            INDEX idx_mp_payment (mp_payment_id),
+            INDEX idx_mp_subscription (mp_subscription_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
+    $ready = true;
+
+}
+
+
+
+function ensure_assinaturas_schema()
+
+{
+
+    static $ready = false;
+
+    if ($ready) {
+
+        return;
+
+    }
+
+    execute_sql(
+        'CREATE TABLE IF NOT EXISTS assinaturas (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            usuario_id VARCHAR(36) NOT NULL,
+            mp_preapproval_id VARCHAR(100) NOT NULL,
+            status VARCHAR(30) NOT NULL DEFAULT "pending",
+            data_inicio DATE NULL,
+            data_fim DATE NULL,
+            criado_em DATETIME NOT NULL,
+            atualizado_em DATETIME NULL,
+            UNIQUE KEY uk_usuario (usuario_id),
+            UNIQUE KEY uk_mp_preapproval (mp_preapproval_id),
+            INDEX idx_status (status)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+
+    $ready = true;
+
+}
+
+
+
+function plan_price_float($plan)
+
+{
+
+    return plan_price_cents($plan) / 100;
+
+}
+
+
+
+function criar_assinatura_mp($usuario)
+
+{
+
+    ensure_assinaturas_schema();
+
+    $price = plan_price_float('premium');
+
+    $payload = [
+        'reason' => MP_ITEM_TITLE,
+        'external_reference' => (string) $usuario['id'],
+        'payer_email' => $usuario['email'],
+        'auto_recurring' => [
+            'frequency' => 1,
+            'frequency_type' => 'months',
+            'transaction_amount' => $price,
+            'currency_id' => 'BRL',
+        ],
+        'back_url' => app_url('index.php?page=meu-plano'),
+        'auto_return' => 'approved',
+    ];
+
+    $res = mp_api_request('POST', '/preapproval', $payload);
+
+    if (!$res['success']) {
+
+        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['http' => $res['http_code'], 'resposta' => $res['data']], $usuario['id']);
+
+        return null;
+
+    }
+
+    $preapprovalId = (string) ($res['data']['id'] ?? '');
+
+    if ($preapprovalId === '') {
+
+        return null;
+
+    }
+
+    execute_sql(
+        'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
+         VALUES (?, ?, ?, NULL, NULL, ?, ?)
+         ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
+        [$usuario['id'], $preapprovalId, current_datetime(), current_datetime(), current_datetime()]
+    );
+
+    log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['preapproval_id' => $preapprovalId], $usuario['id']);
+
+    return $res['data'];
+
+}
+
+
+
+function ativar_plano_premium($usuario, $mpSubscriptionId = null)
+
+{
+
+    ensure_assinaturas_schema();
+
+    $now = current_datetime();
+
+    execute_sql('UPDATE usuarios SET plano = "premium", plano_status = "ativo", plano_origem = "mercadopago", plano_inicio = ?, plano_fim = NULL, updated_at = ? WHERE id = ?', [$now, $now, $usuario['id']]);
+
+    if ($mpSubscriptionId !== null && $mpSubscriptionId !== '') {
+
+        execute_sql('UPDATE assinaturas SET status = "ativo", data_inicio = ?, atualizado_em = ? WHERE mp_preapproval_id = ?', [date('Y-m-d'), $now, $mpSubscriptionId]);
+
+    }
+
+    log_action('ativar_plano_premium', 'usuarios', $usuario['id'], ['origem' => 'mercadopago'], $usuario['id']);
+
+}
+
+
+
+function cancelar_plano_premium($usuario)
+
+{
+
+    $now = current_datetime();
+
+    execute_sql('UPDATE usuarios SET plano = "gratis", plano_status = "ativo", plano_origem = "manual", plano_inicio = NULL, plano_fim = NULL, updated_at = ? WHERE id = ?', [$now, $usuario['id']]);
+
+    execute_sql('UPDATE assinaturas SET status = "cancelada", data_fim = ?, atualizado_em = ? WHERE usuario_id = ?', [date('Y-m-d'), $now, $usuario['id']]);
+
+    log_action('cancelar_plano_premium', 'usuarios', $usuario['id'], ['origem' => 'mercadopago'], $usuario['id']);
+
+}
+
+
+
+function registrar_pagamento($usuarioId, $paymentData)
+
+{
+
+    ensure_pagamentos_schema();
+
+    $mpPaymentId = (int) ($paymentData['mp_payment_id'] ?? 0);
+
+    $subId = (string) ($paymentData['mp_subscription_id'] ?? '');
+
+    $existing = null;
+
+    if ($mpPaymentId > 0) {
+
+        $existing = fetch_one('SELECT id FROM pagamentos WHERE mp_payment_id = ? LIMIT 1', [$mpPaymentId]);
+
+    }
+
+    if ($existing) {
+
+        execute_sql('UPDATE pagamentos SET status = ?, meio_pagamento = ?, atualizado_em = ? WHERE id = ?', [$paymentData['status'] ?? 'pending', $paymentData['meio_pagamento'] ?? null, current_datetime(), $existing['id']]);
+
+        return (int) $existing['id'];
+
+    }
+
+    execute_sql(
+        'INSERT INTO pagamentos (usuario_id, mp_payment_id, mp_subscription_id, valor_centavos, status, meio_pagamento, criado_em, atualizado_em)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+            $usuarioId,
+            $mpPaymentId > 0 ? $mpPaymentId : null,
+            $subId !== '' ? $subId : null,
+            (int) ($paymentData['valor_centavos'] ?? 0),
+            $paymentData['status'] ?? 'pending',
+            $paymentData['meio_pagamento'] ?? null,
+            current_datetime(),
+            current_datetime(),
+        ]
+    );
+
+    return (int) db()->lastInsertId();
+
+}
+
+
+
+function listar_pagamentos($usuarioId)
+
+{
+
+    ensure_pagamentos_schema();
+
+    return fetch_all('SELECT * FROM pagamentos WHERE usuario_id = ? ORDER BY criado_em DESC LIMIT 50', [$usuarioId]);
+
+}
+
+
+
+function usuario_por_mp_preapproval($mpPreapprovalId)
+
+{
+
+    $assinatura = fetch_one('SELECT usuario_id FROM assinaturas WHERE mp_preapproval_id = ? LIMIT 1', [$mpPreapprovalId]);
+
+    if (!$assinatura) {
+
+        return null;
+
+    }
+
+    return fetch_one('SELECT * FROM usuarios WHERE id = ? LIMIT 1', [$assinatura['usuario_id']]);
+
+}
+
+
+
+function processar_webhook_mp($body)
+
+{
+
+    ensure_pagamentos_schema();
+
+    ensure_assinaturas_schema();
+
+    $type = (string) ($body['type'] ?? ($body['topic'] ?? ''));
+
+    $resourceId = (string) ($body['data']['id'] ?? '');
+
+    if ($resourceId === '') {
+
+        return ['ok' => false, 'motivo' => 'recurso sem id'];
+
+    }
+
+    if ($type === 'payment' || $type === 'payment.update') {
+
+        $res = mp_api_request('GET', '/v1/payments/' . urlencode($resourceId));
+
+        if (!$res['success']) {
+
+            return ['ok' => false, 'motivo' => 'falha ao consultar pagamento'];
+
+        }
+
+        $p = $res['data'];
+
+        $externalReference = (string) ($p['external_reference'] ?? '');
+
+        $usuario = null;
+
+        if ($externalReference !== '') {
+
+            $usuario = fetch_one('SELECT * FROM usuarios WHERE id = ? LIMIT 1', [$externalReference]);
+
+        }
+
+        if (!$usuario) {
+
+            $subId = (string) ($p['payer']['id'] ?? '');
+
+            $usuario = usuario_por_mp_preapproval($subId);
+
+        }
+
+        if (!$usuario) {
+
+            return ['ok' => false, 'motivo' => 'usuario nao encontrado'];
+
+        }
+
+        $valor = round(((float) ($p['transaction_amount'] ?? 0)) * 100);
+
+        $meio = (string) ($p['payment_method']['id'] ?? ($p['payment_method_id'] ?? ''));
+
+        $statusMp = (string) ($p['status'] ?? '');
+
+        $statusLocal = $statusMp;
+
+        registrar_pagamento($usuario['id'], [
+            'mp_payment_id' => (int) ($p['id'] ?? 0),
+            'mp_subscription_id' => $resourceId,
+            'valor_centavos' => $valor,
+            'status' => $statusLocal,
+            'meio_pagamento' => $meio,
+        ]);
+
+        if ($statusMp === 'approved') {
+
+            ativar_plano_premium($usuario);
+
+        } elseif (in_array($statusMp, ['cancelled', 'rejected', 'refunded', 'charged_back'], true)) {
+
+            $current = current_plan($usuario);
+
+            if ($current === 'premium') {
+
+                $pagamentosAtivos = fetch_one('SELECT COUNT(*) AS total FROM pagamentos WHERE usuario_id = ? AND status = "approved"', [$usuario['id']]);
+
+                if ((int) ($pagamentosAtivos['total'] ?? 0) === 0) {
+
+                    cancelar_plano_premium($usuario);
+
+                }
+
+            }
+
+        }
+
+        return ['ok' => true, 'usuario' => $usuario['id'], 'status' => $statusLocal];
+
+    }
+
+    if ($type === 'preapproval' || $type === 'preapproval.update' || $type === 'authorized_payment' || $type === 'authorized_payment.update') {
+
+        $endpoint = $type === 'preapproval' || $type === 'preapproval.update'
+            ? '/preapproval/' . urlencode($resourceId)
+            : '/authorized_payments/' . urlencode($resourceId);
+
+        $res = mp_api_request('GET', $endpoint);
+
+        if (!$res['success']) {
+
+            return ['ok' => false, 'motivo' => 'falha ao consultar preapproval'];
+
+        }
+
+        $p = $res['data'];
+
+        $externalReference = (string) ($p['external_reference'] ?? '');
+
+        $usuario = null;
+
+        if ($externalReference !== '') {
+
+            $usuario = fetch_one('SELECT * FROM usuarios WHERE id = ? LIMIT 1', [$externalReference]);
+
+        }
+
+        if (!$usuario) {
+
+            $usuario = usuario_por_mp_preapproval($resourceId);
+
+        }
+
+        if (!$usuario) {
+
+            return ['ok' => false, 'motivo' => 'usuario nao encontrado'];
+
+        }
+
+        $statusMp = (string) ($p['status'] ?? '');
+
+        if ($statusMp === 'authorized') {
+
+            ativar_plano_premium($usuario, $resourceId);
+
+        } elseif (in_array($statusMp, ['cancelled', 'paused'], true)) {
+
+            $current = current_plan($usuario);
+
+            if ($current === 'premium') {
+
+                $pagamentosAtivos = fetch_one('SELECT COUNT(*) AS total FROM pagamentos WHERE usuario_id = ? AND status = "approved"', [$usuario['id']]);
+
+                if ((int) ($pagamentosAtivos['total'] ?? 0) === 0) {
+
+                    cancelar_plano_premium($usuario);
+
+                }
+
+            }
+
+        }
+
+        return ['ok' => true, 'usuario' => $usuario['id'], 'status' => $statusMp];
+
+    }
+
+    return ['ok' => false, 'motivo' => 'tipo nao tratado: ' . $type];
 
 }
 

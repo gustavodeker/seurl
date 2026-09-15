@@ -48,6 +48,27 @@ switch ($page) {
     case 'admin-logs':
         include 'web/admin/logs.php';
         break;
+    case 'assinar-premium':
+        include 'web/pagamento/assinar.php';
+        break;
+    case 'pagamento-sucesso':
+        include 'web/pagamento/sucesso.php';
+        break;
+    case 'pagamento-falha':
+        include 'web/pagamento/falha.php';
+        break;
+    case 'pagamento-pendente':
+        include 'web/pagamento/pendente.php';
+        break;
+    case 'webhook-mp':
+        include 'web/pagamento/webhook.php';
+        break;
+    case 'meu-plano':
+        include 'web/pagamento/meu_plano.php';
+        break;
+    case 'cancelar-assinatura':
+        include 'web/pagamento/cancelar_assinatura.php';
+        break;
     case 'redirect':
         include 'web/home/redirect.php';
         break;
