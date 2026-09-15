@@ -2745,6 +2745,62 @@ function admin_users()
 
 
 
+function build_admin_users_filters($filters = [])
+
+{
+
+    $where = ['1=1'];
+    $params = [];
+
+    if (!empty($filters['plano'])) {
+        $where[] = 'u.plano = ?';
+        $params[] = $filters['plano'];
+    }
+
+    if (!empty($filters['status'])) {
+        $where[] = 'u.plano_status = ?';
+        $params[] = $filters['status'];
+    }
+
+    if (!empty($filters['search'])) {
+        $search = '%' . $filters['search'] . '%';
+        $where[] = '(u.nome LIKE ? OR u.email LIKE ?)';
+        $params[] = $search;
+        $params[] = $search;
+    }
+
+    return [$where, $params];
+
+}
+
+
+
+function count_admin_users($filters = [])
+
+{
+
+    [$where, $params] = build_admin_users_filters($filters);
+    $row = fetch_one('SELECT COUNT(*) AS total FROM usuarios u WHERE ' . implode(' AND ', $where), $params);
+    return (int) ($row['total'] ?? 0);
+
+}
+
+
+
+function admin_users_filtered($filters = [], $limit = 20, $offset = 0)
+
+{
+
+    [$where, $params] = build_admin_users_filters($filters);
+    $limit = max(1, (int) $limit);
+    $offset = max(0, (int) $offset);
+
+    return fetch_all('SELECT * FROM usuarios u WHERE ' . implode(' AND ', $where) . ' ORDER BY created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset, $params);
+
+}
+
+
+
 function build_admin_logs_filters($filters = [])
 
 {

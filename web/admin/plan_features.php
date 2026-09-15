@@ -43,13 +43,13 @@ $premiumPriceLabel = plan_price_display('premium');
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
-<main class="main">
+<main class="main admin-main">
     <div class="container grid">
         <?php foreach ($messages as $message): ?>
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
-        <section class="panel">
+        <section class="panel links-panel">
             <div class="actions" style="margin-bottom: 12px;">
                 <a class="button secondary" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin">Voltar</a>
             </div>

@@ -96,6 +96,13 @@ a:hover { text-decoration: underline; }
     width: calc(100% - 32px);
     max-width: none;
 }
+.admin-main .container {
+    width: calc(100% - 32px);
+    max-width: none;
+}
+.admin-main {
+    overflow-x: hidden;
+}
 .acompanhamento-main {
     overflow-x: hidden;
 }
@@ -285,6 +292,60 @@ th { background: #f5f6f1; }
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+.admin-users-table {
+    table-layout: fixed;
+}
+.admin-users-table th:nth-child(1),
+.admin-users-table td:nth-child(1) { width: 24%; }
+.admin-users-table th:nth-child(2),
+.admin-users-table td:nth-child(2) { width: 9%; }
+.admin-users-table th:nth-child(3),
+.admin-users-table td:nth-child(3) { width: 9%; }
+.admin-users-table th:nth-child(4),
+.admin-users-table td:nth-child(4) { width: 12%; }
+.admin-users-table th:nth-child(5),
+.admin-users-table td:nth-child(5) { width: 46%; }
+.admin-users-table td {
+    vertical-align: middle;
+}
+.admin-users-table td:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.admin-user-name {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.admin-user-email {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.admin-user-actions {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.admin-user-actions > * {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.admin-user-actions select {
+    min-width: 90px;
+}
+.admin-user-actions button {
+    min-width: 90px;
+}
+.admin-user-resend {
+    margin-top: 8px;
+}
+.admin-user-resend button {
+    min-width: 130px;
 }
 .links-table { table-layout: auto; }
 .links-table th,

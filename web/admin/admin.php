@@ -19,34 +19,85 @@ if (is_post()) {
 }
 
 $messages = consume_flash();
-$usuarios = admin_users();
+$filters = [
+    'plano' => query('plano', ''),
+    'status' => query('status', ''),
+    'search' => trim(query('search', '')),
+];
+
+$perPage = 20;
+$currentPage = max(1, (int) query('membros_page', '1'));
+$total = count_admin_users($filters);
+$totalPages = max(1, (int) ceil($total / $perPage));
+if ($currentPage > $totalPages) {
+    $currentPage = $totalPages;
+}
+
+$offset = ($currentPage - 1) * $perPage;
+$usuarios = admin_users_filtered($filters, $perPage, $offset);
+
+$queryBase = [
+    'page' => 'admin',
+    'plano' => $filters['plano'],
+    'status' => $filters['status'],
+    'search' => $filters['search'],
+];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin</title>
+    <title>Admin - Membros</title>
 </head>
 <body><?php include __DIR__ . '/../header.php'; ?>
-<main class="main">
+<main class="main admin-main">
     <div class="container grid">
         <?php foreach ($messages as $message): ?>
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
-        <section class="panel">
-            <h1>Admin</h1>
+        <section class="panel links-panel">
+            <h1>Admin (<?= (int) $total ?> membros)</h1>
             <div class="actions" style="margin-bottom: 12px;">
                 <a class="button" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
                 <a class="button" style="padding-left:18px;padding-right:18px;" href="index.php?page=admin-logs">Logs</a>
             </div>
+
+            <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
+                <input type="hidden" name="page" value="admin">
+                <input type="hidden" name="membros_page" value="1">
+
+                <select name="plano" class="compact-control" aria-label="Filtro de plano">
+                    <option value="">Plano: todos</option>
+                    <option value="gratis" <?= $filters['plano'] === 'gratis' ? 'selected' : '' ?>>Grátis</option>
+                    <option value="premium" <?= $filters['plano'] === 'premium' ? 'selected' : '' ?>>Premium</option>
+                </select>
+
+                <select name="status" class="compact-control" aria-label="Filtro de status">
+                    <option value="">Status: todos</option>
+                    <option value="ativo" <?= $filters['status'] === 'ativo' ? 'selected' : '' ?>>Ativo</option>
+                    <option value="inativo" <?= $filters['status'] === 'inativo' ? 'selected' : '' ?>>Inativo</option>
+                </select>
+
+                <input
+                    type="text"
+                    name="search"
+                    class="compact-control"
+                    aria-label="Pesquisa de membros"
+                    placeholder="Pesquisar por nome ou e-mail"
+                    value="<?= e($filters['search']) ?>"
+                >
+
+                <button type="submit" class="compact-control">Pesquisar</button>
+                <a class="button secondary compact-control" href="index.php?page=admin&membros_page=1">Limpar</a>
+            </form>
+
             <div class="table-wrap">
-                <table>
+                <table class="admin-users-table">
                     <thead>
                         <tr>
                             <th>Usuário</th>
-                            <th>Nível</th>
                             <th>Plano</th>
                             <th>Status</th>
                             <th>Confirmação</th>
@@ -56,27 +107,29 @@ $usuarios = admin_users();
                     <tbody>
                         <?php foreach ($usuarios as $usuario): ?>
                             <tr>
-                                <td><?= e($usuario['nome']) ?><br><span class="muted"><?= e($usuario['email']) ?></span></td>
-                                <td><?= e($usuario['nivel']) ?></td>
-                                <td><?= e($usuario['plano']) ?></td>
-                                <td><?= e($usuario['plano_status']) ?></td>
+                                <td title="<?= e($usuario['nome']) ?> (<?= e($usuario['email']) ?>)">
+                                    <span class="admin-user-name"><?= e($usuario['nome']) ?></span>
+                                    <span class="muted admin-user-email"><?= e($usuario['email']) ?></span>
+                                </td>
+                                <td><?= e(ucfirst($usuario['plano'])) ?></td>
+                                <td><?= e(ucfirst($usuario['plano_status'])) ?></td>
                                 <td><?= !empty($usuario['email_confirmado_em']) ? 'Confirmado' : 'Pendente' ?></td>
                                 <td>
-                                    <form method="post" class="inline-form">
+                                    <form method="post" class="inline-form admin-user-actions">
                                         <input type="hidden" name="action" value="update_plan">
                                         <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
-                                        <select name="plano">
+                                        <select name="plano" aria-label="Plano">
                                             <option value="gratis" <?= $usuario['plano'] === 'gratis' ? 'selected' : '' ?>>Grátis</option>
                                             <option value="premium" <?= $usuario['plano'] === 'premium' ? 'selected' : '' ?>>Premium</option>
                                         </select>
-                                        <select name="status_plano">
+                                        <select name="status_plano" aria-label="Status do plano">
                                             <option value="ativo" <?= $usuario['plano_status'] === 'ativo' ? 'selected' : '' ?>>Ativo</option>
                                             <option value="inativo" <?= $usuario['plano_status'] === 'inativo' ? 'selected' : '' ?>>Inativo</option>
                                         </select>
                                         <button type="submit">Salvar</button>
                                     </form>
                                     <?php if (empty($usuario['email_confirmado_em'])): ?>
-                                        <form method="post" class="inline-form" style="margin-top:8px;">
+                                        <form method="post" class="admin-user-resend">
                                             <input type="hidden" name="action" value="resend_confirmation">
                                             <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
                                             <button type="submit" class="secondary">Reenviar confirmação</button>
@@ -87,6 +140,16 @@ $usuarios = admin_users();
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+            </div>
+
+            <div class="actions" style="margin-top: 12px; align-items: center;">
+                <?php if ($currentPage > 1): ?>
+                    <a class="button secondary" href="index.php?<?= e(http_build_query(array_merge($queryBase, ['membros_page' => $currentPage - 1]))) ?>">Anterior</a>
+                <?php endif; ?>
+                <span class="muted">Página <?= (int) $currentPage ?> de <?= (int) $totalPages ?> (<?= (int) $total ?> membros)</span>
+                <?php if ($currentPage < $totalPages): ?>
+                    <a class="button secondary" href="index.php?<?= e(http_build_query(array_merge($queryBase, ['membros_page' => $currentPage + 1]))) ?>">Próxima</a>
+                <?php endif; ?>
             </div>
         </section>
     </div>
