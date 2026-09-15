@@ -3063,6 +3063,12 @@ function admin_update_plan_price($admin, $plano, $rawValue)
         [$plano, $cents, $now, $cents, $now]
     );
 
+    $sync = sincronizar_preco_plano_mp($admin['id']);
+
+    if (!$sync['ok'] && MP_PREAPPROVAL_PLAN_ID !== '') {
+        return 'Valor salvo localmente, mas nao foi possivel atualizar o preco no Mercado Pago. ' . (string) ($sync['motivo'] ?? '');
+    }
+
     log_action('alterar_preco_plano', 'plano_precos', $plano, ['valor_centavos' => $cents], $admin['id']);
     return null;
 
@@ -3297,6 +3303,58 @@ function plan_price_float($plan)
 
 
 
+function sincronizar_preco_plano_mp($actorId = null)
+
+{
+
+    $planId = MP_PREAPPROVAL_PLAN_ID;
+
+    if ($planId === '') {
+
+        return ['ok' => false, 'motivo' => 'preapproval_plan_id nao configurado'];
+
+    }
+
+    $amount = round(plan_price_float('premium'), 2);
+
+    $res = mp_api_request('PUT', '/preapproval_plan/' . urlencode($planId), [
+
+        'auto_recurring' => [
+
+            'transaction_amount' => $amount,
+
+            'currency_id' => 'BRL',
+
+        ],
+
+    ]);
+
+    if (!$res['success']) {
+
+        log_action('mp_sincronizar_preco_erro', 'plano_precos', $planId, [
+
+            'valor' => $amount,
+
+            'http_code' => $res['http_code'],
+
+            'error' => $res['error'],
+
+            'data' => $res['data'] ?? null,
+
+        ], $actorId);
+
+        return ['ok' => false, 'motivo' => 'falha ao atualizar preco no mercadopago', 'http_code' => $res['http_code'], 'data' => $res['data'] ?? null];
+
+    }
+
+    log_action('mp_sincronizar_preco', 'plano_precos', $planId, ['valor' => $amount], $actorId);
+
+    return ['ok' => true, 'valor' => $amount];
+
+}
+
+
+
 function criar_assinatura_mp($usuario)
 
 {
@@ -3321,6 +3379,14 @@ function criar_assinatura_mp($usuario)
     if (MP_ENV === 'sandbox') {
 
         $initPoint = str_replace('https://www.mercadopago.com.br/', 'https://sandbox.mercadopago.com.br/', $initPoint);
+
+    }
+
+    $sync = sincronizar_preco_plano_mp($usuario['id']);
+
+    if (!$sync['ok']) {
+
+        log_action('mp_criar_assinatura_erro', 'assinaturas', $usuario['id'], ['motivo' => 'falha ao sincronizar preco no plano'], $usuario['id']);
 
     }
 
