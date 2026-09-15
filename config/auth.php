@@ -3319,6 +3319,8 @@ function sincronizar_preco_plano_mp($actorId = null)
 
     $res = mp_api_request('PUT', '/preapproval_plan/' . urlencode($planId), [
 
+        'reason' => 'Seurl Premium - R$ ' . number_format($amount, 2, ',', '.') . '/mes',
+
         'auto_recurring' => [
 
             'transaction_amount' => $amount,
