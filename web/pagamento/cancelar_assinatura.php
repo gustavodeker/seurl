@@ -1,5 +1,7 @@
 <?php
 include __DIR__ . '/../../config/auth.php';
+ensure_pagamentos_schema();
+ensure_assinaturas_schema();
 
 $usuario = current_user();
 if (!$usuario) {
