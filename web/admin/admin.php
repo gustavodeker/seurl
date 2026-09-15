@@ -25,7 +25,11 @@ $filters = [
     'search' => trim(query('search', '')),
 ];
 
-$perPage = 20;
+$perPageChoices = [10, 20, 50];
+$perPage = (int) query('membros_qtd', '10');
+if (!in_array($perPage, $perPageChoices, true)) {
+    $perPage = 10;
+}
 $currentPage = max(1, (int) query('membros_page', '1'));
 $total = count_admin_users($filters);
 $totalPages = max(1, (int) ceil($total / $perPage));
@@ -41,6 +45,7 @@ $queryBase = [
     'plano' => $filters['plano'],
     'status' => $filters['status'],
     'search' => $filters['search'],
+    'membros_qtd' => $perPage,
 ];
 ?>
 <!DOCTYPE html>
@@ -57,13 +62,17 @@ $queryBase = [
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
+        <section class="panel links-submenu-panel">
+            <nav class="links-submenu" aria-label="Submenu de administração">
+                <a class="submenu-link active" href="index.php?page=admin">Usuários</a>
+                <a class="submenu-link" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
+                <a class="submenu-link" href="index.php?page=admin-logs">Logs</a>
+            </nav>
+        </section>
+
         <section class="panel links-panel">
             <div class="flex flex-wrap items-center gap-3 mb-3">
-                <h1 class="text-lg font-bold">Admin (<?= (int) $total ?> membros)</h1>
-                <div class="flex gap-2">
-                    <a class="button btn-xs" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
-                    <a class="button btn-xs" href="index.php?page=admin-logs">Logs</a>
-                </div>
+                <h1 class="text-lg font-bold">Membros (<?= (int) $total ?>)</h1>
             </div>
 
             <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
@@ -93,6 +102,15 @@ $queryBase = [
 
                 <button type="submit" class="compact-control">Pesquisar</button>
                 <a class="button secondary compact-control" href="index.php?page=admin&membros_page=1">Limpar</a>
+
+                <label class="membros-per-page" style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+                    <span class="muted">Por página:</span>
+                    <select name="membros_qtd" class="compact-control" aria-label="Quantidade por página" onchange="this.form.submit()">
+                        <?php foreach ($perPageChoices as $choice): ?>
+                            <option value="<?= (int) $choice ?>" <?= $perPage === $choice ? 'selected' : '' ?>><?= (int) $choice ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
             </form>
 
             <div class="table-wrap">
@@ -100,6 +118,7 @@ $queryBase = [
                     <thead>
                         <tr>
                             <th>Usuário</th>
+                            <th>Cadastro</th>
                             <th>Plano</th>
                             <th>Status</th>
                             <th>Confirmação</th>
@@ -113,30 +132,33 @@ $queryBase = [
                                     <span class="admin-user-name"><?= e($usuario['nome']) ?></span>
                                     <span class="muted admin-user-email"><?= e($usuario['email']) ?></span>
                                 </td>
+                                <td><?= !empty($usuario['created_at']) ? e(date('d/m/Y', strtotime($usuario['created_at']))) : '-' ?></td>
                                 <td><?= e(ucfirst($usuario['plano'])) ?></td>
                                 <td><?= e(ucfirst($usuario['plano_status'])) ?></td>
                                 <td><?= !empty($usuario['email_confirmado_em']) ? 'Confirmado' : 'Pendente' ?></td>
                                 <td class="actions-cell">
-                                    <form method="post" class="inline-form admin-user-actions">
-                                        <input type="hidden" name="action" value="update_plan">
-                                        <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
-                                        <select name="plano" aria-label="Plano">
-                                            <option value="gratis" <?= $usuario['plano'] === 'gratis' ? 'selected' : '' ?>>Grátis</option>
-                                            <option value="premium" <?= $usuario['plano'] === 'premium' ? 'selected' : '' ?>>Premium</option>
-                                        </select>
-                                        <select name="status_plano" aria-label="Status do plano">
-                                            <option value="ativo" <?= $usuario['plano_status'] === 'ativo' ? 'selected' : '' ?>>Ativo</option>
-                                            <option value="inativo" <?= $usuario['plano_status'] === 'inativo' ? 'selected' : '' ?>>Inativo</option>
-                                        </select>
-                                        <button type="submit">Salvar</button>
-                                    </form>
-                                    <?php if (empty($usuario['email_confirmado_em'])): ?>
-                                        <form method="post" class="inline-form admin-user-resend">
-                                            <input type="hidden" name="action" value="resend_confirmation">
+                                    <div class="row-actions admin-row-actions">
+                                        <form method="post" class="inline-form admin-user-actions">
+                                            <input type="hidden" name="action" value="update_plan">
                                             <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
-                                            <button type="submit" class="secondary">Reenviar confirmação</button>
+                                            <select name="plano" aria-label="Plano">
+                                                <option value="gratis" <?= $usuario['plano'] === 'gratis' ? 'selected' : '' ?>>Grátis</option>
+                                                <option value="premium" <?= $usuario['plano'] === 'premium' ? 'selected' : '' ?>>Premium</option>
+                                            </select>
+                                            <select name="status_plano" aria-label="Status do plano">
+                                                <option value="ativo" <?= $usuario['plano_status'] === 'ativo' ? 'selected' : '' ?>>Ativo</option>
+                                                <option value="inativo" <?= $usuario['plano_status'] === 'inativo' ? 'selected' : '' ?>>Inativo</option>
+                                            </select>
+                                            <button type="submit">Salvar</button>
                                         </form>
-                                    <?php endif; ?>
+                                        <?php if (empty($usuario['email_confirmado_em'])): ?>
+                                            <form method="post" class="admin-user-resend">
+                                                <input type="hidden" name="action" value="resend_confirmation">
+                                                <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
+                                                <button type="submit" class="secondary" title="Reenviar confirmação">Reenviar</button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

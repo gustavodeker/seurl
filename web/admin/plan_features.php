@@ -49,6 +49,14 @@ $premiumPriceLabel = plan_price_display('premium');
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
+        <section class="panel links-submenu-panel">
+            <nav class="links-submenu" aria-label="Submenu de administração">
+                <a class="submenu-link" href="index.php?page=admin">Usuários</a>
+                <a class="submenu-link active" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
+                <a class="submenu-link" href="index.php?page=admin-logs">Logs</a>
+            </nav>
+        </section>
+
         <section class="panel links-panel">
             <div class="flex items-center justify-between gap-3 mb-3">
                 <h1 class="text-lg font-bold">Funções por plano</h1>

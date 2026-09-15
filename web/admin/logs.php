@@ -41,12 +41,19 @@ $queryBase = [
             <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
         <?php endforeach; ?>
 
-        <section class="panel links-panel">
-            <div class="actions" style="margin-bottom: 12px;">
-                <a class="button secondary" href="index.php?page=admin">Voltar</a>
-            </div>
+        <section class="panel links-submenu-panel">
+            <nav class="links-submenu" aria-label="Submenu de administração">
+                <a class="submenu-link" href="index.php?page=admin">Usuários</a>
+                <a class="submenu-link" href="index.php?page=admin-planos-funcoes">Funções de planos</a>
+                <a class="submenu-link active" href="index.php?page=admin-logs">Logs</a>
+            </nav>
+        </section>
 
-            <h1>Logs (<?= (int) $total ?>)</h1>
+        <section class="panel links-panel">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h1 class="text-lg font-bold">Logs (<?= (int) $total ?>)</h1>
+                <a class="button secondary btn-xs" href="index.php?page=admin">Voltar</a>
+            </div>
 
             <form method="get" class="links-filter-row" style="margin-bottom: 10px;">
                 <input type="hidden" name="page" value="admin-logs">

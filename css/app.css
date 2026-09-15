@@ -360,15 +360,17 @@ th { background: #f5f6f1; }
     table-layout: fixed;
 }
 .admin-users-table th:nth-child(1),
-.admin-users-table td:nth-child(1) { width: 24%; }
+.admin-users-table td:nth-child(1) { width: 22%; }
 .admin-users-table th:nth-child(2),
-.admin-users-table td:nth-child(2) { width: 9%; }
+.admin-users-table td:nth-child(2) { width: 11%; }
 .admin-users-table th:nth-child(3),
 .admin-users-table td:nth-child(3) { width: 9%; }
 .admin-users-table th:nth-child(4),
-.admin-users-table td:nth-child(4) { width: 12%; }
+.admin-users-table td:nth-child(4) { width: 9%; }
 .admin-users-table th:nth-child(5),
-.admin-users-table td:nth-child(5) { width: 46%; }
+.admin-users-table td:nth-child(5) { width: 11%; }
+.admin-users-table th:nth-child(6),
+.admin-users-table td:nth-child(6) { width: 38%; }
 .admin-users-table td {
     vertical-align: middle;
 }
@@ -390,7 +392,7 @@ th { background: #f5f6f1; }
     text-overflow: ellipsis;
 }
 .admin-user-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 6px;
 }
@@ -399,16 +401,29 @@ th { background: #f5f6f1; }
     min-width: 0;
 }
 .admin-user-actions select {
-    min-width: 90px;
+    min-width: 72px;
 }
 .admin-user-actions button {
-    min-width: 90px;
+    min-width: 60px;
+}
+.admin-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+.admin-row-actions .inline-form {
+    flex-wrap: nowrap;
+}
+.admin-row-actions .inline-form > * {
+    flex: 0 1 auto;
 }
 .admin-user-resend {
-    margin-top: 8px;
+    margin: 0;
+    display: inline-flex;
 }
 .admin-user-resend button {
-    min-width: 130px;
+    min-width: 70px;
 }
 .links-table { table-layout: auto; }
 .links-table th,
