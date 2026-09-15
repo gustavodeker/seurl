@@ -3392,6 +3392,13 @@ function registrar_pagamento($usuarioId, $paymentData)
 
         execute_sql('UPDATE pagamentos SET status = ?, meio_pagamento = ?, atualizado_em = ? WHERE id = ?', [$paymentData['status'] ?? 'pending', $paymentData['meio_pagamento'] ?? null, current_datetime(), $existing['id']]);
 
+        log_action('pagamento_atualizado', 'pagamentos', (int) $existing['id'], [
+            'status' => $paymentData['status'] ?? 'pending',
+            'valor_centavos' => (int) ($paymentData['valor_centavos'] ?? 0),
+            'meio_pagamento' => $paymentData['meio_pagamento'] ?? null,
+            'mp_payment_id' => (int) ($paymentData['mp_payment_id'] ?? 0),
+        ], $usuarioId);
+
         return (int) $existing['id'];
 
     }
@@ -3411,7 +3418,17 @@ function registrar_pagamento($usuarioId, $paymentData)
         ]
     );
 
-    return (int) db()->lastInsertId();
+    $newPaymentId = (int) db()->lastInsertId();
+
+    log_action('pagamento', 'pagamentos', $newPaymentId, [
+        'status' => $paymentData['status'] ?? 'pending',
+        'valor_centavos' => (int) ($paymentData['valor_centavos'] ?? 0),
+        'meio_pagamento' => $paymentData['meio_pagamento'] ?? null,
+        'mp_payment_id' => $mpPaymentId > 0 ? $mpPaymentId : null,
+        'mp_subscription_id' => $subId !== '' ? $subId : null,
+    ], $usuarioId);
+
+    return $newPaymentId;
 
 }
 
