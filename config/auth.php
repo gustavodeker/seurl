@@ -82,6 +82,8 @@ define('MP_WEBHOOK_SECRET', getenv('MP_WEBHOOK_SECRET') ?: '');
 
 define('MP_ENV', getenv('MP_ENV') ?: 'production');
 
+define('MP_TEST_PAYER_EMAIL', getenv('MP_TEST_PAYER_EMAIL') ?: '');
+
 define('MP_API_BASE', 'https://api.mercadopago.com');
 
 define('MP_ITEM_TITLE', 'Seurl Premium - 1 mes');
@@ -3237,10 +3239,12 @@ function criar_assinatura_mp($usuario)
 
     $price = plan_price_float('premium');
 
+    $payer = MP_ENV === 'sandbox' && MP_TEST_PAYER_EMAIL !== '' ? MP_TEST_PAYER_EMAIL : $usuario['email'];
+
     $payload = [
         'reason' => MP_ITEM_TITLE,
         'external_reference' => (string) $usuario['id'],
-        'payer_email' => $usuario['email'],
+        'payer_email' => $payer,
         'auto_recurring' => [
             'frequency' => 1,
             'frequency_type' => 'months',
