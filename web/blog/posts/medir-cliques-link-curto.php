@@ -14,7 +14,7 @@
 <p>Esses quatro números já dão uma leitura sólida de qualquer campanha.</p>
 
 <h2>Como funciona o rastreamento no Seurl</h2>
-<p>No painel de <a href="index.php?page=cadastro">acompanhamento</a> do Seurl, cada link rastreável mostra:</p>
+<p>No painel de <a href="/index.php?page=cadastro">acompanhamento</a> do Seurl, cada link rastreável mostra:</p>
 <ul>
     <li>total de cliques e visitantes únicos;</li>
     <li>cliques nos últimos 7 dias;</li>
@@ -52,7 +52,7 @@
 
 <h2>Perguntas frequentes</h2>
 <h3>Preciso de plano pago para medir cliques?</h3>
-<p>Não. A <a href="index.php?page=planos">conta grátis</a> já conta com rastreamento de cliques totais, únicos e por período. Os gráficos avançados e o horário de pico estão no plano premium.</p>
+<p>Não. A <a href="/index.php?page=planos">conta grátis</a> já conta com rastreamento de cliques totais, únicos e por período. Os gráficos avançados e o horário de pico estão no plano premium.</p>
 <h3>Links anônimos também são medidos?</h3>
 <p>Não. Para medir, é preciso usar um link rastreável atrelado à sua conta.</p>
 <h3>O click é contado mais de uma vez?</h3>
@@ -60,4 +60,4 @@
 
 <h2>Conclusão</h2>
 <p>Medir cliques transforma intuição em estratégia. Com as métricas certas no lugar, você sabe onde investir, quando publicar e o que repetir. Escolha um encurtador com painel completo, crie o hábito da revisão semanal e seus resultados vão acompanhar.</p>
-<p>Crie sua conta no <a href="index.php?page=cadastro">Seurl</a>, encurte um link com rastreamento e veja suas primeiras métricas hoje. Para entender a parte técnica dos redirecionamentos, leia <a href="/blog/url-curta-seo">se links curtos ajudam no SEO</a>.</p>
+<p>Crie sua conta no <a href="/index.php?page=cadastro">Seurl</a>, encurte um link com rastreamento e veja suas primeiras métricas hoje. Para entender a parte técnica dos redirecionamentos, leia <a href="/blog/url-curta-seo">se links curtos ajudam no SEO</a>.</p>

@@ -47,7 +47,7 @@
 
 <h2>Perguntas frequentes</h2>
 <h3>Preciso de cadastro para encurtar links?</h3>
-<p>Não. No Seurl você encurta anonimamente e grátis. Mas, para salvar o histórico e medir cliques, vale criar uma <a href="index.php?page=cadastro">conta gratuita</a>.</p>
+<p>Não. No Seurl você encurta anonimamente e grátis. Mas, para salvar o histórico e medir cliques, vale criar uma <a href="/index.php?page=cadastro">conta gratuita</a>.</p>
 <h3>Posso editar o destino depois de encurtar?</h3>
 <p>No plano premium, sim. Você mantém o mesmo link curto e apenas troca o endereço de destino — ideal quando a página muda.</p>
 <h3>Os links curtos funcionam em qualquer dispositivo?</h3>

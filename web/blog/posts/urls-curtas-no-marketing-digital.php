@@ -37,7 +37,7 @@
 <p>Com esses dados, você decide onde ampliar o investimento e onde corrigir a rota — faça <a href="/blog/medir-cliques-link-curto">como medir cliques de links curtos</a> passo a passo.</p>
 
 <h2>Organização: o segredo para escalar</h2>
-<p>Campanhas pequenas funcionam no improviso; campanhas grandes exigem organização. Use categorias e nomes padronizados para cada link, mantenha um histórico de tudo o que você publicou e crie o hábito de revisar os números semanalmente. Ferramentas com <em>dashboard</em> completo, como o painel do <a href="index.php?page=planos">plano premium do Seurl</a>, transformam esse acompanhamento em uma rotina simples.</p>
+<p>Campanhas pequenas funcionam no improviso; campanhas grandes exigem organização. Use categorias e nomes padronizados para cada link, mantenha um histórico de tudo o que você publicou e crie o hábito de revisar os números semanalmente. Ferramentas com <em>dashboard</em> completo, como o painel do <a href="/index.php?page=planos">plano premium do Seurl</a>, transformam esse acompanhamento em uma rotina simples.</p>
 
 <h2>Perguntas frequentes</h2>
 <h3>Links curtos interferem nos dados do Google Analytics?</h3>
@@ -49,4 +49,4 @@
 
 <h2>Conclusão</h2>
 <p>URLs curtas não são um detalhe cosmético: são uma alavanca de conversão. Elas melhoram o CTR, centralizam métricas de todas as suas fontes de tráfego e mantêm a consistência da sua marca em qualquer canal. Incorpore links curtos ao seu fluxo de marketing hoje.</p>
-<p>Crie sua conta gratuita no <a href="index.php?page=cadastro">Seurl</a> e comece a medir suas campanhas. Quer se aprofundar? Veja como <a href="/blog/urls-curtas-no-marketing-digital">aproveitar links curtos em cada mídia</a> e na <a href="/blog/link-curto-whatsapp">sua estratégia de WhatsApp</a>.</p>
+<p>Crie sua conta gratuita no <a href="/index.php?page=cadastro">Seurl</a> e comece a medir suas campanhas. Quer se aprofundar? Veja como <a href="/blog/links-curtos-redes-sociais">aproveitar links curtos em cada mídia social</a> e na <a href="/blog/link-curto-whatsapp">sua estratégia de WhatsApp</a>.</p>

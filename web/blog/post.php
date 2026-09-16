@@ -52,11 +52,13 @@ $breadcrumbLd = [
 function blog_related_posts($currentSlug)
 {
     global $BLOG_POSTS;
-    $others = array_filter($BLOG_POSTS, function ($slug) use ($currentSlug) {
-        return $slug !== $currentSlug;
-    }, ARRAY_FILTER_USE_KEY);
+    $others = array_keys(array_diff_key($BLOG_POSTS, [$currentSlug => true]));
     shuffle($others);
-    return array_slice($others, 0, 3, true);
+    $related = [];
+    foreach (array_slice($others, 0, 3) as $relSlug) {
+        $related[$relSlug] = $BLOG_POSTS[$relSlug];
+    }
+    return $related;
 }
 
 function blog_post_neighbors($currentSlug)

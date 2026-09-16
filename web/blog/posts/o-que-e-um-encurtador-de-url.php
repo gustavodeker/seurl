@@ -8,7 +8,7 @@
 <h2>Por que os links ficam tão longos?</h2>
 <p>Links longos raramente são obra do acaso. Na maioria das vezes, eles crescem por causa de rastreamentos e configurações técnicas. Veja os principais motivos:</p>
 <ul>
-    <li><strong>Parâmetros de rastreamento:</strong> gases como <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code> são adicionados para medir campanhas de marketing, mas deixam a URL enorme.</li>
+    <li><strong>Parâmetros de rastreamento:</strong> parâmetros como <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code> são adicionados para medir campanhas de marketing, mas deixam a URL enorme.</li>
     <li><strong>Lojas virtuais e sistemas:</strong> URLs de produtos costumam conter IDs, categorias e tokens que aumentam o tamanho do endereço.</li>
     <li><strong>Buscas e abas dinâmicas:</strong> muitas páginas geram URLs com consultas extensas para filtrar conteúdo.</li>
     <li><strong>Tokens de sessão:</strong> alguns sistemas embutem identificadores longos na própria URL.</li>
@@ -60,5 +60,5 @@
 <p>Prefira encurtadores confiáveis, que verificam os destinos e oferecem ferramentas de segurança. No Seurl, você protege o link com senha e define quando ele expira.</p>
 
 <h2>Conclusão</h2>
-<p>Um encurtador de URL é uma daquelas ferramentas simples que simplificam o dia a dia de quem compartilha links. Ele torna o compartilhamento mais profissional, habilita o rastreamento de cliques e ainda melhora a experiencia em plataformas cheias de restrições de caracteres.</p>
-<p>Pronto para experimentar? Crie seu primeiro link curto agora mesmo no <a href="/">Seurl</a>, de forma gratuita e sem cadastro. Quando precisar de métricas e recursos avançados, faça uma <a href="index.php?page=cadastro">conta grátis</a> e veja a diferença.</p>
+<p>Um encurtador de URL é uma daquelas ferramentas simples que simplificam o dia a dia de quem compartilha links. Ele torna o compartilhamento mais profissional, habilita o rastreamento de cliques e ainda melhora a experiência em plataformas cheias de restrições de caracteres.</p>
+<p>Pronto para experimentar? Crie seu primeiro link curto agora mesmo no <a href="/">Seurl</a>, de forma gratuita e sem cadastro. Quando precisar de métricas e recursos avançados, faça uma <a href="/index.php?page=cadastro">conta grátis</a> e veja a diferença.</p>
