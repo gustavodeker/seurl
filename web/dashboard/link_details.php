@@ -417,7 +417,7 @@ $messages = consume_flash();
             }
         };
 
-        var palette = ['#2fdd9a', '#34d399', '#fb7185', '#60a5fa', '#fbbf24', '#c084fc', '#2dd4bf'];
+        var palette = ['#2fdd9a', '#3b82f6', '#fb7185', '#fbbf24', '#a78bfa', '#14b8a6'];
 
         function truncateLegendLabel(text) {
             if (!text) return '';
@@ -465,7 +465,7 @@ $messages = consume_flash();
                     type: 'bar',
                     data: values,
                     barMaxWidth: 28,
-                    itemStyle: { color: horizontal ? '#2fdd9a' : '#3ddc97', borderRadius: 6 }
+                    itemStyle: { color: horizontal ? '#38bdf8' : '#2dd4bf', borderRadius: 6 }
                 }]
             });
             charts.push(chart);

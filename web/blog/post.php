@@ -104,7 +104,7 @@ $nextPost = $neighbors['next'] ? $BLOG_POSTS[$neighbors['next']] : null;
     <meta name="twitter:image" content="<?= blog_seo_esc(app_url('img/preview.png')) ?>">
     <meta property="article:published_time" content="<?= blog_seo_esc($postDate) ?>">
     <meta property="article:modified_time" content="<?= blog_seo_esc($postModified) ?>">
-    <link rel="stylesheet" href="/web/blog/posts/posts.css?v=3">
+    <link rel="stylesheet" href="/web/blog/posts/posts.css?v=4">
     <script type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <script type="application/ld+json"><?= json_encode($breadcrumbLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>

@@ -245,7 +245,7 @@ async function loadPublicCharts() {
         series: [{
             type: 'bar',
             data: data.e7.contagens,
-            itemStyle: { color: '#2fdd9a', borderColor: '#0e9f6e', borderWidth: 1, borderRadius: [3, 3, 0, 0] },
+            itemStyle: { color: '#3b82f6', borderColor: '#1d4ed8', borderWidth: 1, borderRadius: [3, 3, 0, 0] },
             barMaxWidth: 40,
             label: { show: true, position: 'top', fontSize: valueLabelSize('bar'), color: '#d6e6dc', fontWeight: 700 }
         }]

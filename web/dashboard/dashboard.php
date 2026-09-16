@@ -915,11 +915,11 @@ function renderChart(id, type, labels, values, color) {
 }
 renderChart('dayChart', 'line', dashboardData.by_day.map(i => i.dia), dashboardData.by_day.map(i => Number(i.total)), '#34d399');
 renderChart('weekChart', 'line', dashboardData.by_week.map(i => 'S' + i.semana), dashboardData.by_week.map(i => Number(i.total)), '#fbbf24');
-renderChart('monthChart', 'line', dashboardData.by_month.map(i => i.mes), dashboardData.by_month.map(i => Number(i.total)), '#38bdf8');
-renderChart('countryChart', 'bar', dashboardData.countries.map(i => i.pais), dashboardData.countries.map(i => Number(i.total)), '#34d399');
-renderChart('appsChart', 'doughnut', dashboardData.apps.map(i => i.origem_app), dashboardData.apps.map(i => Number(i.total)), ['#34d399','#fb7185','#60a5fa','#fbbf24','#c084fc','#2dd4bf']);
+renderChart('monthChart', 'line', dashboardData.by_month.map(i => i.mes), dashboardData.by_month.map(i => Number(i.total)), '#3b82f6');
+renderChart('countryChart', 'bar', dashboardData.countries.map(i => i.pais), dashboardData.countries.map(i => Number(i.total)), '#94a3b8');
+renderChart('appsChart', 'doughnut', dashboardData.apps.map(i => i.origem_app), dashboardData.apps.map(i => Number(i.total)), ['#34d399', '#3b82f6', '#fbbf24', '#fb7185', '#a78bfa', '#14b8a6']);
 renderChart('peakChart', 'bar', dashboardData.peak_hours.map(i => i.hora + 'h'), dashboardData.peak_hours.map(i => Number(i.total)), '#a78bfa');
-renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.categoria), dashboardData.category_metrics.map(i => Number(i.total)), ['#34d399','#fb7185','#60a5fa','#fbbf24','#c084fc']);
+renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.categoria), dashboardData.category_metrics.map(i => Number(i.total)), ['#34d399', '#3b82f6', '#fbbf24', '#fb7185', '#a78bfa']);
 window.addEventListener('resize', () => {
     (window.dashboardCharts || []).forEach((chart) => chart.resize());
 });

@@ -16,6 +16,15 @@
     --ok: #4ade80;
     --danger: #f87171;
     --danger-deep: #b91c1c;
+    --azure: #3b82f6;
+    --azure-2: #60a5fa;
+    --azure-deep: #2563eb;
+    --azure-soft: rgba(59, 130, 246, 0.12);
+    --grau: #98a7b2;
+    --amber: #f59e0b;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+    --teal: #2dd4bf;
     --r: 14px;
     --r-sm: 9px;
     --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
@@ -200,9 +209,9 @@ a:hover { text-decoration: underline; }
     justify-content: center;
     min-height: 34px;
     padding: 6px 14px;
-    border: 1px solid var(--acc);
+    border: 1px solid var(--azure);
     border-radius: 8px;
-    color: var(--acc-2);
+    color: var(--azure-2);
     background: transparent;
     font-weight: 700;
     text-decoration: none;
@@ -210,12 +219,13 @@ a:hover { text-decoration: underline; }
 }
 .submenu-link:hover {
     text-decoration: none;
-    background: rgba(18, 184, 134, 0.12);
+    background: rgba(59, 130, 246, 0.12);
 }
 .submenu-link.active {
-    color: #05130c;
-    background: linear-gradient(180deg, var(--acc-2), var(--acc));
-    border-color: var(--acc);
+    color: #fff;
+    background: linear-gradient(180deg, var(--azure-2), var(--azure-deep));
+    border-color: var(--azure);
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.25);
 }
 .graph-kpis {
     display: grid;
@@ -339,13 +349,13 @@ button:disabled {
 }
 button.secondary, .button.secondary {
     background: transparent;
-    color: var(--acc-2);
-    border: 1px solid var(--acc);
+    color: var(--azure-2);
+    border: 1px solid var(--azure);
     box-shadow: none;
 }
 button.secondary:hover, .button.secondary:hover {
-    background: rgba(18, 184, 134, 0.12);
-    border-color: var(--acc-2);
+    background: rgba(59, 130, 246, 0.12);
+    border-color: var(--azure-2);
     box-shadow: none;
 }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -653,9 +663,9 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     justify-content: center;
     min-height: 28px !important;
     border-radius: 8px !important;
-    border: 1px solid var(--acc) !important;
-    background: linear-gradient(180deg, var(--acc-2), var(--acc)) !important;
-    color: #05130c !important;
+    border: 1px solid var(--azure) !important;
+    background: linear-gradient(180deg, var(--azure-2), var(--azure-deep)) !important;
+    color: #fff !important;
     text-decoration: none !important;
 }
 .details-link-text {
@@ -668,8 +678,8 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     color: inherit;
 }
 .details-link-btn:hover {
-    background: linear-gradient(180deg, #3ef0a8, #14c98f) !important;
-    border-color: var(--acc-2) !important;
+    background: linear-gradient(180deg, #7ab8ff, var(--azure-deep)) !important;
+    border-color: var(--azure-2) !important;
 }
 .icon-form { margin: 0; }
 .hidden-form { display: none; }
@@ -695,7 +705,7 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 }
 .kpi-label {
     display: block;
-    color: var(--muted);
+    color: var(--grau);
     font-size: 12px;
     margin-bottom: 4px;
 }
@@ -717,8 +727,8 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     font-size: 14px;
 }
 .bitly-like-panel .links-table th {
-    background: #1a241f;
-    color: #b9d0c3;
+    background: #16222b;
+    color: #b8cdde;
     font-size: 12px;
     letter-spacing: 0.03em;
     text-transform: uppercase;

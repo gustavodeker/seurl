@@ -42,7 +42,7 @@ $blogTotal = count($BLOG_POSTS);
     <meta name="twitter:title" content="<?= blog_index_esc($blogPageTitle) ?>">
     <meta name="twitter:description" content="<?= blog_index_esc($blogPageDescription) ?>">
     <meta name="twitter:image" content="<?= blog_index_esc(app_url('img/preview.png')) ?>">
-    <link rel="stylesheet" href="/web/blog/blog.css?v=3">
+    <link rel="stylesheet" href="/web/blog/blog.css?v=4">
     <script type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body>
