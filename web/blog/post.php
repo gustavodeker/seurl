@@ -58,6 +58,28 @@ function blog_related_posts($currentSlug)
     shuffle($others);
     return array_slice($others, 0, 3, true);
 }
+
+function blog_post_neighbors($currentSlug)
+{
+    global $BLOG_POSTS;
+    $ordered = $BLOG_POSTS;
+    uasort($ordered, function ($a, $b) {
+        return strcmp($a['data'], $b['data']);
+    });
+    $slugs = array_keys($ordered);
+    $idx = array_search($currentSlug, $slugs, true);
+    if ($idx === false) {
+        return ['prev' => null, 'next' => null];
+    }
+    return [
+        'prev' => ($idx > 0) ? $slugs[$idx - 1] : null,
+        'next' => ($idx < count($slugs) - 1) ? $slugs[$idx + 1] : null,
+    ];
+}
+
+$neighbors = blog_post_neighbors($slug);
+$prevPost = $neighbors['prev'] ? $BLOG_POSTS[$neighbors['prev']] : null;
+$nextPost = $neighbors['next'] ? $BLOG_POSTS[$neighbors['next']] : null;
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -80,7 +102,7 @@ function blog_related_posts($currentSlug)
     <meta name="twitter:image" content="<?= blog_seo_esc(app_url('img/preview.png')) ?>">
     <meta property="article:published_time" content="<?= blog_seo_esc($postDate) ?>">
     <meta property="article:modified_time" content="<?= blog_seo_esc($postModified) ?>">
-    <link rel="stylesheet" href="/web/blog/posts/posts.css?v=2">
+    <link rel="stylesheet" href="/web/blog/posts/posts.css?v=3">
     <script type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <script type="application/ld+json"><?= json_encode($breadcrumbLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
@@ -90,21 +112,54 @@ function blog_related_posts($currentSlug)
 <div class="blog-container">
     <nav class="blog-breadcrumb" aria-label="Trilha de navegação">
         <a href="/">Início</a>
-        <span>›</span>
+        <span>/</span>
         <a href="/blog">Blog</a>
+        <span>/</span>
+        <span aria-current="page"><?= blog_seo_esc($postTitle) ?></span>
     </nav>
     <a href="/blog" class="blog-voltar">← Voltar para o blog</a>
 
-    <?php include __DIR__ . '/posts/' . $slug . '.php'; ?>
+    <article class="blog-article">
+        <?php include __DIR__ . '/posts/' . $slug . '.php'; ?>
+    </article>
 
-    <div class="blog-related" style="margin-top:32px;">
-        <h2 style="font-size:20px;">Leia também</h2>
-        <ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px;">
+    <nav class="post-nav" aria-label="Navegação entre artigos">
+        <?php if ($prevPost): ?>
+            <a class="post-nav-link post-nav-prev" href="/blog/<?= blog_seo_esc($neighbors['prev']) ?>">
+                <span class="post-nav-label">← Anterior</span>
+                <strong><?= blog_seo_esc($prevPost['titulo']) ?></strong>
+            </a>
+        <?php else: ?>
+            <span class="post-nav-spacer" aria-hidden="true"></span>
+        <?php endif; ?>
+        <?php if ($nextPost): ?>
+            <a class="post-nav-link post-nav-next" href="/blog/<?= blog_seo_esc($neighbors['next']) ?>">
+                <span class="post-nav-label">Próximo →</span>
+                <strong><?= blog_seo_esc($nextPost['titulo']) ?></strong>
+            </a>
+        <?php endif; ?>
+    </nav>
+
+    <div class="blog-related">
+        <h2>Leia também</h2>
+        <div class="blog-related-grid">
             <?php foreach (blog_related_posts($slug) as $relSlug => $relPost): ?>
-                <li><a href="/blog/<?= blog_seo_esc($relSlug) ?>"><?= blog_seo_esc($relPost['titulo']) ?></a></li>
+                <a class="blog-related-card" href="/blog/<?= blog_seo_esc($relSlug) ?>">
+                    <span class="blog-related-meta"><?= blog_seo_esc(blog_format_br_date($relPost['data'])) ?> · <?= blog_seo_esc((int) ($relPost['leitura'] ?? 4)) ?> min</span>
+                    <strong><?= blog_seo_esc($relPost['titulo']) ?></strong>
+                    <span class="blog-related-go">Ler artigo &rarr;</span>
+                </a>
             <?php endforeach; ?>
-        </ul>
+        </div>
     </div>
+
+    <aside class="blog-cta">
+        <div class="blog-cta-text">
+            <strong>Encurte seus links agora, grátis</strong>
+            <p>Crie links curtos em segundos, gere QR Code e acompanhe os cliques sem criar conta.</p>
+        </div>
+        <a class="blog-cta-btn" href="/">Encurtar link</a>
+    </aside>
 </div>
 
 <?php include __DIR__ . '/../footer.php'; ?>

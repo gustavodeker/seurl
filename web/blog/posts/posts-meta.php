@@ -11,6 +11,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['encurtador de URL', 'link curto', 'URL curta', 'encurtar link'],
+        'leitura' => 5,
     ],
     'como-encurtar-links-corretamente' => [
         'titulo' => 'Como encurtar links corretamente e evitar erros comuns',
@@ -19,6 +20,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['encurtar link', 'como encurtar url', 'link curto', 'encurtador de URL'],
+        'leitura' => 5,
     ],
     'urls-curtas-no-marketing-digital' => [
         'titulo' => 'Como usar URLs curtas no marketing digital',
@@ -27,6 +29,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['url curta marketing', 'encurtar link campanha', 'link curto marketing digital'],
+        'leitura' => 5,
     ],
     'links-curtos-redes-sociais' => [
         'titulo' => 'Como usar links curtos nas redes sociais para aumentar o engajamento',
@@ -35,6 +38,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['link curto redes sociais', 'encurtar link instagram', 'url curta tiktok'],
+        'leitura' => 5,
     ],
     'medir-cliques-link-curto' => [
         'titulo' => 'Como medir cliques de um link curto e interpretar métricas',
@@ -43,6 +47,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['medir cliques link', 'métricas link curto', 'rastrear cliques url'],
+        'leitura' => 5,
     ],
     'url-curta-seo' => [
         'titulo' => 'URLs curtas ajudam no SEO? Entenda a verdade',
@@ -51,6 +56,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['url curta seo', 'encurtador seo', 'link curto google'],
+        'leitura' => 5,
     ],
     'link-curto-whatsapp' => [
         'titulo' => 'Como usar links curtos em campanhas de WhatsApp e Telegram',
@@ -59,6 +65,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['link curto whatsapp', 'encurtar url whatsapp', 'link curto telegram'],
+        'leitura' => 5,
     ],
     'erros-ao-encurtar-links' => [
         'titulo' => 'Erros comuns ao encurtar links e como evitar',
@@ -67,6 +74,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['erros encurtar link', 'link quebrado', 'encurtador problemas'],
+        'leitura' => 5,
     ],
     'quando-nao-usar-link-curto' => [
         'titulo' => 'Quando NÃO usar um link curto',
@@ -75,6 +83,7 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['quando não usar link curto', 'url original', 'link curto desvantagens'],
+        'leitura' => 5,
     ],
     'link-curto-qr-code' => [
         'titulo' => 'Por que usar links curtos com QR Code',
@@ -83,5 +92,22 @@ $BLOG_POSTS = [
         'modificado' => '2026-09-15',
         'autor' => 'Equipe Seurl',
         'palavras' => ['link curto qr code', 'qr code url curta', 'rastrear qr code'],
+        'leitura' => 5,
     ],
 ];
+
+if (!function_exists('blog_format_br_date')) {
+    function blog_format_br_date($isoDate)
+    {
+        $ts = strtotime((string) $isoDate);
+        if (!$ts) {
+            return (string) $isoDate;
+        }
+        $meses = [
+            1 => 'janeiro', 2 => 'fevereiro', 3 => 'março', 4 => 'abril',
+            5 => 'maio', 6 => 'junho', 7 => 'julho', 8 => 'agosto',
+            9 => 'setembro', 10 => 'outubro', 11 => 'novembro', 12 => 'dezembro',
+        ];
+        return date('j', $ts) . ' de ' . $meses[(int) date('n', $ts)] . ' de ' . date('Y', $ts);
+    }
+}
