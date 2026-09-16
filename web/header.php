@@ -8,7 +8,12 @@ $headerUser = current_user();
 <link rel="stylesheet" href="/css/app.css">
 <header class="header">
     <div class="container nav">
-        <a class="brand" href="/">Seurl</a>
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            Seurl
+        </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">☰</button>
         <ul class="menu" id="menu-principal">
             <li><a href="/">Encurtar</a></li>

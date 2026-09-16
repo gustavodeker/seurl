@@ -147,7 +147,7 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
                     <li>Número de acessos por dia, semana e mês</li>
                 </ul>
             </div>
-            <div class="card plan-card">
+            <div class="card plan-card plan-premium">
                 <h3>Conta premium</h3>
                 <p class="plan-price"><?= e($premiumPrice) ?></p>
                 <a class="button plan-cta" href="index.php?page=cadastro">Criar conta e assinar</a>
@@ -174,14 +174,21 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
             </div>
         </section>
 
-        <section class="panel">
-            <div class="card">
-                <h3>O que é um encurtador de URL?</h3>
-                <p>Um encurtador de URL converte links longos em versões menores, mais limpas e fáceis de compartilhar.</p>
-                <h3>Quando usar links curtos?</h3>
-                <p>Campanhas digitais, redes sociais, WhatsApp, vídeos, QR Codes, e-mails e materiais impressos.</p>
-                <h3>Como funciona no Seurl?</h3>
-                <p>Usuários anônimos criam links simples. Contas grátis e premium liberam recursos extras conforme o plano.</p>
+<section class="panel">
+            <h2 style="margin:0 0 6px;">Perguntas frequentes</h2>
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>O que é um encurtador de URL?</summary>
+                    <p class="faq-body">Um encurtador de URL converte links longos em versões menores, mais limpas e fáceis de compartilhar.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Quando usar links curtos?</summary>
+                    <p class="faq-body">Campanhas digitais, redes sociais, WhatsApp, vídeos, QR Codes, e-mails e materiais impressos.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Como funciona no Seurl?</summary>
+                    <p class="faq-body">Usuários anônimos criam links simples. Contas grátis e premium liberam recursos extras conforme o plano.</p>
+                </details>
             </div>
         </section>
     </div>
@@ -205,59 +212,65 @@ async function loadPublicCharts() {
     const data = await response.json();
 
     const valueLabelSize = (type) => (type === 'pie' ? 12 : 11);
+    const tickColor = (chart) => {
+        chart.setOption({ textStyle: { color: '#d6e6dc' } });
+    };
 
     const clicksChart = echarts.init(document.getElementById('publicClicks'));
+    tickColor(clicksChart);
     clicksChart.setOption({
         tooltip: { trigger: 'axis' },
         grid: { left: 40, right: 16, top: 24, bottom: 28 },
-        xAxis: { type: 'category', data: data.cc7.datas },
-        yAxis: { type: 'value', minInterval: 1 },
+        xAxis: { type: 'category', data: data.cc7.datas, axisLabel: { color: '#a9bcb0' } },
+        yAxis: { type: 'value', minInterval: 1, axisLabel: { color: '#a9bcb0' }, splitLine: { lineStyle: { color: '#22302a' } } },
         series: [{
             type: 'line',
             data: data.cc7.contagens,
             smooth: true,
             symbolSize: 6,
-            lineStyle: { color: '#16a34a', width: 2 },
-            itemStyle: { color: '#16a34a', borderColor: '#14532d' },
-            areaStyle: { color: 'rgba(22,163,74,0.22)' },
-            label: { show: true, position: 'top', fontSize: valueLabelSize('line'), color: '#111827', fontWeight: 700 }
+            lineStyle: { color: '#34d399', width: 2 },
+            itemStyle: { color: '#34d399', borderColor: '#0e9f6e' },
+            areaStyle: { color: 'rgba(52,211,153,0.18)' },
+            label: { show: true, position: 'top', fontSize: valueLabelSize('line'), color: '#d6e6dc', fontWeight: 700 }
         }]
     });
 
     const linksChart = echarts.init(document.getElementById('publicLinks'));
+    tickColor(linksChart);
     linksChart.setOption({
         tooltip: { trigger: 'axis' },
         grid: { left: 40, right: 16, top: 24, bottom: 28 },
-        xAxis: { type: 'category', data: data.e7.datas },
-        yAxis: { type: 'value', minInterval: 1 },
+        xAxis: { type: 'category', data: data.e7.datas, axisLabel: { color: '#a9bcb0' } },
+        yAxis: { type: 'value', minInterval: 1, axisLabel: { color: '#a9bcb0' }, splitLine: { lineStyle: { color: '#22302a' } } },
         series: [{
             type: 'bar',
             data: data.e7.contagens,
-            itemStyle: { color: '#0ea5e9', borderColor: '#0369a1', borderWidth: 1, borderRadius: [3, 3, 0, 0] },
+            itemStyle: { color: '#2fdd9a', borderColor: '#0e9f6e', borderWidth: 1, borderRadius: [3, 3, 0, 0] },
             barMaxWidth: 40,
-            label: { show: true, position: 'top', fontSize: valueLabelSize('bar'), color: '#111827', fontWeight: 700 }
+            label: { show: true, position: 'top', fontSize: valueLabelSize('bar'), color: '#d6e6dc', fontWeight: 700 }
         }]
     });
 
     const totalClicksTitle = document.getElementById('totalClicksTitle');
     if (totalClicksTitle) {
-        totalClicksTitle.textContent = 'Cliques recentes - Total: ' + (data.total_clicks || 0);
+        animateCount(totalClicksTitle, 'Cliques recentes - Total: ', data.total_clicks || 0);
     }
 
     const totalLinksTitle = document.getElementById('totalLinksTitle');
     if (totalLinksTitle) {
-        totalLinksTitle.textContent = 'Encurtamentos recentes - Total: ' + (data.total_links || 0);
+        animateCount(totalLinksTitle, 'Encurtamentos recentes - Total: ', data.total_links || 0);
     }
 
     const clicksCityChart = echarts.init(document.getElementById('publicClicksCityTop'));
+    tickColor(clicksCityChart);
     clicksCityChart.setOption({
         tooltip: { trigger: 'item' },
         series: [{
             type: 'pie',
             radius: ['48%', '70%'],
             avoidLabelOverlap: true,
-            itemStyle: { borderColor: '#fff', borderWidth: 1 },
-            label: { show: true, fontSize: valueLabelSize('pie'), color: '#111827', fontWeight: 700, formatter: '{b}\n{c}' },
+            itemStyle: { borderColor: '#121a16', borderWidth: 2 },
+            label: { show: true, fontSize: valueLabelSize('pie'), color: '#d6e6dc', fontWeight: 700, formatter: '{b}\n{c}' },
             data: data.cidades_clicks_top5.labels.map((label, index) => ({
                 name: label,
                 value: data.cidades_clicks_top5.valores[index],
@@ -269,14 +282,15 @@ async function loadPublicCharts() {
     });
 
     const linksCityChart = echarts.init(document.getElementById('publicLinksCityTop'));
+    tickColor(linksCityChart);
     linksCityChart.setOption({
         tooltip: { trigger: 'item' },
         series: [{
             type: 'pie',
             radius: ['0%', '70%'],
             avoidLabelOverlap: true,
-            itemStyle: { borderColor: '#fff', borderWidth: 1 },
-            label: { show: true, fontSize: valueLabelSize('pie'), color: '#111827', fontWeight: 700, formatter: '{b}\n{c}' },
+            itemStyle: { borderColor: '#121a16', borderWidth: 2 },
+            label: { show: true, fontSize: valueLabelSize('pie'), color: '#d6e6dc', fontWeight: 700, formatter: '{b}\n{c}' },
             data: data.cidades_links_top5.labels.map((label, index) => ({
                 name: label,
                 value: data.cidades_links_top5.valores[index],
@@ -295,6 +309,20 @@ async function loadPublicCharts() {
     });
 }
 if (window.echarts) { loadPublicCharts(); } else { window.addEventListener('load', loadPublicCharts); }
+
+function animateCount(el, prefix, end) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { el.textContent = prefix + end; return; }
+    const duration = 700;
+    const start = performance.now();
+    function tick(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const value = Math.round(end * (1 - Math.pow(1 - t, 3)));
+        el.textContent = prefix + value;
+        if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+}
 
 function initResultModal() {
     const overlay = document.getElementById('result-modal-overlay');

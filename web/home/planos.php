@@ -63,7 +63,7 @@ $jsonLd = [
                 <?php if (!$usuario): ?>
                     <a class="button plan-cta" href="index.php?page=cadastro">Criar conta</a>
                 <?php elseif ($planoAtual === 'gratis'): ?>
-                    <button type="button" class="button secondary plan-cta" disabled style="border-color:#9ca3af;color:#6b7280;background:#f3f4f6;cursor:not-allowed;">Plano atual</button>
+                    <button type="button" class="button secondary plan-cta" disabled style="border-color:#2b3932;color:#93a69c;background:#0e1512;cursor:not-allowed;">Plano atual</button>
                 <?php endif; ?>
                 <ul class="plan-list">
                     <li>Links simples ilimitados</li>
@@ -73,13 +73,13 @@ $jsonLd = [
                     <li>Gerar QRCODE</li>
                 </ul>
             </div>
-            <div class="card plan-card">
+            <div class="card plan-card plan-premium">
                 <h3>Conta premium</h3>
                 <p class="plan-price"><?= e($premiumPrice) ?></p>
                 <?php if (!$usuario): ?>
                     <a class="button plan-cta" href="index.php?page=cadastro">Criar conta e assinar</a>
                 <?php elseif ($planoAtual === 'premium'): ?>
-                    <button type="button" class="button secondary plan-cta" disabled style="border-color:#9ca3af;color:#6b7280;background:#f3f4f6;cursor:not-allowed;">Plano atual</button>
+                    <button type="button" class="button secondary plan-cta" disabled style="border-color:#2b3932;color:#93a69c;background:#0e1512;cursor:not-allowed;">Plano atual</button>
                 <?php else: ?>
                     <a class="button plan-cta" href="index.php?page=assinar-premium">Assinar agora</a>
                 <?php endif; ?>

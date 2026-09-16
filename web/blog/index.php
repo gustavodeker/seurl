@@ -55,7 +55,7 @@ $jsonLd = [
             <li>
                 <h2><a href="/blog/<?= blog_index_esc($slug) ?>"><?= blog_index_esc($meta['titulo']) ?></a></h2>
                 <p><?= blog_index_esc($meta['descricao']) ?></p>
-                <p style="font-size:13px;color:#888;margin-top:4px;">Publicado em <?= blog_index_esc($meta['data']) ?></p>
+                <p style="font-size:13px;color:#93a69c;margin-top:4px;">Publicado em <?= blog_index_esc($meta['data']) ?></p>
             </li>
         <?php endforeach; ?>
     </ul>

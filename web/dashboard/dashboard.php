@@ -560,7 +560,7 @@ if ($linksView === 'links_rastreaveis') {
                     Cliques no período: <strong><?= number_format((int) $cmp['current'], 0, ',', '.') ?></strong>
                     <?php if ($cmp['variation'] !== null): ?>
                         <?php $up = $cmp['variation'] >= 0; ?>
-                        <span class="comparison-badge <?= $up ? 'up' : 'down' ?>" style="display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:13px;margin-left:4px;<?= $up ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;' ?>"><?= $up ? '&#8593;' : '&#8595;' ?> <?= e(number_format(abs((float) $cmp['variation']), 1, ',', '.')) ?>%</span>
+                        <span class="comparison-badge <?= $up ? 'up' : 'down' ?>" style="display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:13px;margin-left:4px;<?= $up ? 'background:rgba(74,222,128,0.14);color:#7ff0b0;' : 'background:rgba(248,113,113,0.14);color:#fca5a5;' ?>"><?= $up ? '&#8593;' : '&#8595;' ?> <?= e(number_format(abs((float) $cmp['variation']), 1, ',', '.')) ?>%</span>
                         vs período anterior (<?= number_format((int) $cmp['previous'], 0, ',', '.') ?>)
                     <?php else: ?>
                         (sem período anterior para comparar)
@@ -886,16 +886,17 @@ function renderChart(id, type, labels, values, color) {
     if (!element) return;
     const chart = echarts.init(element);
     const isPie = type === 'pie' || type === 'doughnut';
+    const axisLabel = { color: '#a9bcb0' };
     const option = {
-        tooltip: { trigger: isPie ? 'item' : 'axis' },
+        tooltip: { trigger: isPie ? 'item' : 'axis', backgroundColor: '#121a16', borderColor: '#25312b', textStyle: { color: '#e8efe9' } },
         grid: isPie ? null : { left: 40, right: 16, top: 24, bottom: 28 },
-        xAxis: isPie ? null : { type: 'category', data: labels },
-        yAxis: isPie ? null : { type: 'value', minInterval: 1 },
+        xAxis: isPie ? null : { type: 'category', data: labels, axisLabel },
+        yAxis: isPie ? null : { type: 'value', minInterval: 1, axisLabel, splitLine: { lineStyle: { color: '#22302a' } } },
         series: isPie ? [{
             type: 'pie',
             radius: type === 'doughnut' ? ['45%', '70%'] : '70%',
-            itemStyle: { borderColor: '#fff', borderWidth: 1 },
-            label: { show: true, fontSize: 12 },
+            itemStyle: { borderColor: '#121a16', borderWidth: 2 },
+            label: { show: true, fontSize: 12, color: '#d6e6dc' },
             data: labels.map((name, i) => ({ name, value: Number(values[i]) || 0, itemStyle: { color: Array.isArray(color) ? color[i % color.length] : color } }))
         }] : [{
             type,
@@ -904,6 +905,7 @@ function renderChart(id, type, labels, values, color) {
             symbolSize: 6,
             lineStyle: { color, width: 2 },
             itemStyle: { color, borderColor: color, borderRadius: [3, 3, 0, 0] },
+            label: { show: true, position: 'top', fontSize: 11, color: '#d6e6dc', fontWeight: 700 },
             areaStyle: type === 'line' ? { color: color + '33' } : null
         }]
     };
@@ -911,13 +913,13 @@ function renderChart(id, type, labels, values, color) {
     window.dashboardCharts = window.dashboardCharts || [];
     window.dashboardCharts.push(chart);
 }
-renderChart('dayChart', 'line', dashboardData.by_day.map(i => i.dia), dashboardData.by_day.map(i => Number(i.total)), '#b44c2f');
-renderChart('weekChart', 'line', dashboardData.by_week.map(i => 'S' + i.semana), dashboardData.by_week.map(i => Number(i.total)), '#7d5a50');
-renderChart('monthChart', 'line', dashboardData.by_month.map(i => i.mes), dashboardData.by_month.map(i => Number(i.total)), '#d49a1f');
-renderChart('countryChart', 'bar', dashboardData.countries.map(i => i.pais), dashboardData.countries.map(i => Number(i.total)), '#1f7a47');
-renderChart('appsChart', 'doughnut', dashboardData.apps.map(i => i.origem_app), dashboardData.apps.map(i => Number(i.total)), ['#b44c2f','#1f7a47','#234f8b','#d49a1f','#7d5a50']);
-renderChart('peakChart', 'bar', dashboardData.peak_hours.map(i => i.hora + 'h'), dashboardData.peak_hours.map(i => Number(i.total)), '#234f8b');
-renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.categoria), dashboardData.category_metrics.map(i => Number(i.total)), ['#b44c2f','#1f7a47','#234f8b','#d49a1f','#7d5a50']);
+renderChart('dayChart', 'line', dashboardData.by_day.map(i => i.dia), dashboardData.by_day.map(i => Number(i.total)), '#34d399');
+renderChart('weekChart', 'line', dashboardData.by_week.map(i => 'S' + i.semana), dashboardData.by_week.map(i => Number(i.total)), '#fbbf24');
+renderChart('monthChart', 'line', dashboardData.by_month.map(i => i.mes), dashboardData.by_month.map(i => Number(i.total)), '#38bdf8');
+renderChart('countryChart', 'bar', dashboardData.countries.map(i => i.pais), dashboardData.countries.map(i => Number(i.total)), '#34d399');
+renderChart('appsChart', 'doughnut', dashboardData.apps.map(i => i.origem_app), dashboardData.apps.map(i => Number(i.total)), ['#34d399','#fb7185','#60a5fa','#fbbf24','#c084fc','#2dd4bf']);
+renderChart('peakChart', 'bar', dashboardData.peak_hours.map(i => i.hora + 'h'), dashboardData.peak_hours.map(i => Number(i.total)), '#a78bfa');
+renderChart('categoryChart', 'pie', dashboardData.category_metrics.map(i => i.categoria), dashboardData.category_metrics.map(i => Number(i.total)), ['#34d399','#fb7185','#60a5fa','#fbbf24','#c084fc']);
 window.addEventListener('resize', () => {
     (window.dashboardCharts || []).forEach((chart) => chart.resize());
 });

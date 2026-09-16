@@ -1,32 +1,22 @@
-/* ======== ESTILO BASE DO BLOG ======== */
-
-body {
-    line-height: 1.7;
-    color: #222;
-    background: #f9f9f9;
-    margin: 0;
-    padding: 0;
-}
-
 /* ======== CONTAINER ======== */
-
 .blog-container {
-    font-family: Arial, Helvetica, sans-serif;
-    max-width: 900px;
+    max-width: 760px;
     margin: 40px auto;
-    background: #fff;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
     padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
 }
 
 /* ======== TITULOS ======== */
-
 .blog-container h1,
 .blog-container h2,
 .blog-container h3 {
-    color: #222;
+    color: var(--text);
     margin-top: 25px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
 }
 
 .blog-container h1 {
@@ -44,10 +34,11 @@ body {
 }
 
 /* ======== PARÁGRAFOS ======== */
-
 .blog-container p {
     margin: 12px 0;
-    font-size: 1.05rem;
+    font-size: 1.06rem;
+    line-height: 1.8;
+    color: var(--text);
 }
 
 .blog-container ul,
@@ -59,13 +50,14 @@ body {
 .blog-container li {
     margin-bottom: 8px;
     font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--text);
 }
 
 /* ======== LINKS ======== */
-
 .blog-container a {
-    color: black;
-    font-weight: bolder;
+    color: var(--link);
+    font-weight: 700;
     text-decoration: none;
 }
 
@@ -74,86 +66,70 @@ body {
 }
 
 /* ======== IMAGENS ======== */
-
 .blog-container img {
     width: 100%;
-    border-radius: 10px;
+    border-radius: var(--r);
     margin: 25px 0;
+    border: 1px solid var(--line);
 }
 
 /* ======== CAIXAS DE DESTAQUE ======== */
-
 .blog-highlight {
-    background: #eef6ff;
-    border-left: 5px solid #1a73e8;
-    padding: 15px;
-    border-radius: 4px;
+    background: #15201b;
+    border-left: 4px solid var(--acc);
+    padding: 15px 18px;
+    border-radius: var(--r-sm);
     margin: 20px 0;
-    color: #0d2a4d;
+    color: #cfe0d6;
+    box-shadow: inset 0 0 0 1px var(--line-soft);
 }
 
 /* ======== NAVEGAÇÃO ENTRE POSTAGENS ======== */
-
 .post-nav {
     display: flex;
     justify-content: space-between;
+    gap: 12px;
     margin-top: 40px;
 }
 
 .post-nav a {
     padding: 10px 15px;
-    border-radius: 6px;
-    background: #f1f1f1;
+    border-radius: var(--r-sm);
+    background: var(--panel-3);
+    border: 1px solid var(--line);
+    color: var(--text);
 }
 
 .post-nav a:hover {
-    background: #e6e6e6;
+    background: #24312b;
+    text-decoration: none;
 }
 
-/* ======== LISTA DO BLOG (INDEX) ======== */
-
-.blog-list {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 0 20px;
-}
-
-.blog-list h1 {
-    margin-bottom: 25px;
-}
-
-.blog-list .post-item {
-    background: white;
-    padding: 20px;
+/* ======== VOLTAR ======== */
+.blog-voltar {
+    display: inline-block;
     margin-bottom: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    padding: 8px 14px;
+    background: var(--panel-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.95rem;
     transition: 0.2s;
 }
 
-.blog-list .post-item:hover {
-    transform: translateY(-3px);
-}
-
-.post-item h2 {
-    margin: 0 0 10px 0;
-}
-
-.post-item p {
-    margin: 0;
-    color: #555;
-}
-
-.post-item a {
-    display: block;
-    margin-top: 12px;
-    color: #0066cc;
+.blog-voltar:hover {
+    background: #24312b;
+    border-color: #33483e;
+    text-decoration: none;
 }
 
 /* MOBILE */
 @media (max-width: 600px) {
     .blog-container {
         padding: 20px;
+        width: calc(100% - 24px);
     }
 
     .post-nav {
@@ -161,22 +137,3 @@ body {
         gap: 10px;
     }
 }
-
-.blog-voltar {
-    display: inline-block;
-    margin-bottom: 20px;
-    padding: 8px 14px;
-    background: #f3f3f3;
-    border: 1px solid #dcdcdc;
-    border-radius: 8px;
-    text-decoration: none;
-    color: #333;
-    font-size: 0.95rem;
-    transition: 0.2s;
-}
-
-.blog-voltar:hover {
-    background: #e7e7e7;
-    border-color: #c6c6c6;
-}
-

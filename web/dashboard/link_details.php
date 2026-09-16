@@ -417,7 +417,7 @@ $messages = consume_flash();
             }
         };
 
-        var palette = ['#12b5c9', '#2b59d9', '#f58a0a', '#8f98ab', '#57b86e', '#c06df0'];
+        var palette = ['#2fdd9a', '#34d399', '#fb7185', '#60a5fa', '#fbbf24', '#c084fc', '#2dd4bf'];
 
         function truncateLegendLabel(text) {
             if (!text) return '';
@@ -457,15 +457,15 @@ $messages = consume_flash();
             if (!element || !labels.length) return;
             var chart = echarts.init(element);
             chart.setOption({
-                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#121a16', borderColor: '#25312b', textStyle: { color: '#e8efe9' } },
                 grid: { left: horizontal ? 70 : 40, right: 16, top: 16, bottom: horizontal ? 16 : 28 },
-                xAxis: horizontal ? { type: 'value', minInterval: 1 } : { type: 'category', data: labels, axisLabel: { fontSize: 11 } },
-                yAxis: horizontal ? { type: 'category', data: labels, axisLabel: { fontSize: 11 } } : { type: 'value', minInterval: 1 },
+                xAxis: horizontal ? { type: 'value', minInterval: 1, axisLabel: { fontSize: 11, color: '#a9bcb0' } } : { type: 'category', data: labels, axisLabel: { fontSize: 11, color: '#a9bcb0' } },
+                yAxis: horizontal ? { type: 'category', data: labels, axisLabel: { fontSize: 11, color: '#a9bcb0' } } : { type: 'value', minInterval: 1, axisLabel: { fontSize: 11, color: '#a9bcb0' }, splitLine: { lineStyle: { color: '#22302a' } } },
                 series: [{
                     type: 'bar',
                     data: values,
                     barMaxWidth: 28,
-                    itemStyle: { color: horizontal ? '#2b59d9' : '#12b5c9', borderRadius: 6 }
+                    itemStyle: { color: horizontal ? '#2fdd9a' : '#3ddc97', borderRadius: 6 }
                 }]
             });
             charts.push(chart);
@@ -477,11 +477,11 @@ $messages = consume_flash();
             var colors = labels.map(function (_, i) { return palette[i % palette.length]; });
             var chart = echarts.init(element);
             chart.setOption({
-                tooltip: { trigger: 'item' },
+                tooltip: { trigger: 'item', backgroundColor: '#121a16', borderColor: '#25312b', textStyle: { color: '#e8efe9' } },
                 series: [{
                     type: 'pie',
                     radius: asPie ? '70%' : ['45%', '70%'],
-                    itemStyle: { borderColor: '#fff', borderWidth: 1 },
+                    itemStyle: { borderColor: '#121a16', borderWidth: 2 },
                     label: { show: false },
                     labelLine: { show: false },
                     data: labels.map(function (label, i) {

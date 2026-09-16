@@ -9,14 +9,14 @@
 .blog-container h1 {
     font-size: 2.4rem;
     margin-bottom: 10px;
-    color: #222;
+    color: var(--text);
 }
 
 /* Descrição do topo */
 .blog-container > p {
     font-size: 1.1rem;
     margin-bottom: 25px;
-    color: #555;
+    color: var(--muted);
 }
 
 /* Lista de posts */
@@ -28,17 +28,19 @@
 
 /* Cada post */
 .blog-list li {
-    background: #fff;
-    border: 1px solid #e8e8e8;
-    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
     padding: 20px;
     margin-bottom: 25px;
-    transition: 0.2s;
+    box-shadow: var(--shadow-sm);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
 .blog-list li:hover {
-    border-color: #c9c9c9;
+    border-color: #33483e;
     transform: translateY(-2px);
+    box-shadow: var(--shadow);
 }
 
 /* Título do post */
@@ -49,18 +51,19 @@
 
 .blog-list h2 a {
     text-decoration: none;
-    color: #0073e6;
-    transition: 0.2s;
+    color: var(--link);
+    transition: color 0.2s;
 }
 
 .blog-list h2 a:hover {
-    color: #005fcc;
+    color: var(--acc-2);
+    text-decoration: underline;
 }
 
 /* Descrição do post */
 .blog-list p {
     font-size: 0.95rem;
-    color: #555;
+    color: var(--muted);
 }
 
 /* Responsividade */

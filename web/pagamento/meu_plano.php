@@ -51,7 +51,7 @@ $statusLabel = [
         <section class="panel" style="max-width: 720px; margin: 0 auto;">
             <h1>Meu Plano</h1>
 
-            <div style="border:1px solid #ddd; border-radius:8px; padding:16px; margin-bottom:24px;">
+            <div style="border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:24px;">
                 <p><strong>Plano atual:</strong> <?= $planoAtual === 'premium' ? 'Premium' : 'Grátis' ?></p>
                 <?php if ($planoAtual === 'premium'): ?>
                     <p><strong>Valor:</strong> <?= e($premiumPrice) ?>/mês</p>
@@ -68,7 +68,7 @@ $statusLabel = [
                 <h2>Histórico de pagamentos</h2>
                 <table style="width:100%; border-collapse:collapse;">
                     <thead>
-                        <tr style="text-align:left; border-bottom:2px solid #ddd;">
+                        <tr style="text-align:left; border-bottom:2px solid var(--line);">
                             <th style="padding:8px;">Data</th>
                             <th style="padding:8px;">Valor</th>
                             <th style="padding:8px;">Status</th>
@@ -77,7 +77,7 @@ $statusLabel = [
                     </thead>
                     <tbody>
                         <?php foreach ($pagamentos as $pag): ?>
-                            <tr style="border-bottom:1px solid #eee;">
+                            <tr style="border-bottom:1px solid var(--line);">
                                 <td style="padding:8px;"><?= e(date('d/m/Y H:i', strtotime($pag['criado_em']))) ?></td>
                                 <td style="padding:8px;">R$ <?= e(number_format($pag['valor_centavos'] / 100, 2, ',', '.')) ?></td>
                                 <td style="padding:8px;"><?= e($statusLabel[$pag['status']] ?? $pag['status']) ?></td>
