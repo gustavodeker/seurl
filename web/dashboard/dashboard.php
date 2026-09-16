@@ -69,6 +69,17 @@ $graphCountries = fetch_all(
     'SELECT pais FROM clicks WHERE usuario_id = ? AND pais IS NOT NULL AND pais <> "" GROUP BY pais ORDER BY pais ASC',
     [$usuario['id']]
 );
+$exportParams = [
+    'periodo' => $graphFilters['periodo'],
+    'categoria_id' => $graphFilters['categoria_id'] !== '' ? $graphFilters['categoria_id'] : $trackableFilters['categoria_id'],
+    'app' => $graphFilters['app'],
+    'pais' => $graphFilters['pais'],
+    'slug' => $graphFilters['slug'],
+];
+$exportQuery = http_build_query(array_filter($exportParams, function ($value) {
+    return $value !== '' && $value !== null;
+}));
+$exportHref = 'index.php?page=export_csv' . ($exportQuery !== '' ? '&' . $exportQuery : '');
 $linksPerPage = 10;
 $linksPage = 1;
 $linksTotal = 0;
@@ -110,13 +121,13 @@ $trackableQueryBase = [
 ];
 if ($linksView === 'links_rastreaveis') {
     $trackablePage = max(1, (int) query('rastreaveis_page', '1'));
-    $trackableTotal = count_user_links($usuario, $trackableFilters);
+    $trackableTotal = count_user_trackable_links($usuario, $trackableFilters);
     $trackableTotalPages = max(1, (int) ceil($trackableTotal / $trackablePerPage));
     if ($trackablePage > $trackableTotalPages) {
         $trackablePage = $trackableTotalPages;
     }
     $trackableOffset = ($trackablePage - 1) * $trackablePerPage;
-    $trackableLinks = list_user_links($usuario, $trackableFilters, $trackablePerPage, $trackableOffset);
+    $trackableLinks = list_user_trackable_links_stats($usuario, $trackableFilters, $trackablePerPage, $trackableOffset);
     $trackableSummaryRow = fetch_one(
         'SELECT
             COUNT(c.id) AS total_clicks,
@@ -419,6 +430,7 @@ if ($linksView === 'links_rastreaveis') {
                 >
                 <button type="submit" class="compact-control">Filtrar</button>
                 <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=links_rastreaveis&rastreaveis_page=1">Limpar</a>
+                <a class="button secondary compact-control compact-link-btn" href="<?= e($exportHref) ?>">Exportar CSV</a>
             </form>
             <div class="table-wrap">
                 <table class="links-table">
@@ -426,11 +438,11 @@ if ($linksView === 'links_rastreaveis') {
                         <tr>
                             <th>Slug</th>
                             <th>Destino</th>
-                            <th>Plano</th>
                             <th>Senha</th>
-                            <th>Expira em</th>
                             <th>Categoria</th>
-                            <th>Data/Hora</th>
+                            <th>Cliques</th>
+                            <th>Únicos</th>
+                            <th>7 dias</th>
                             <th>QR</th>
                             <th>Ações</th>
                         </tr>
@@ -447,11 +459,11 @@ if ($linksView === 'links_rastreaveis') {
                                         aria-label="Ver destino completo"
                                     ><?= e($link['urldestino']) ?></button>
                                 </td>
-                                <td>Rastreável</td>
                                 <td><?= !empty($link['senha_hash']) ? 'Sim' : 'Não' ?></td>
-                                <td><?= !empty($link['expira_em']) ? e(date('d/m/Y H:i', strtotime($link['expira_em']))) : 'Não expira' ?></td>
                                 <td><?= e($link['categoria']) ?></td>
-                                <td><?= !empty($link['created_at']) ? e(date('d/m/Y H:i', strtotime($link['created_at']))) : '-' ?></td>
+                                <td><strong><?= number_format((int) ($link['total_clicks'] ?? 0), 0, ',', '.') ?></strong></td>
+                                <td><?= number_format((int) ($link['unique_clicks'] ?? 0), 0, ',', '.') ?></td>
+                                <td><?= number_format((int) ($link['clicks_7d'] ?? 0), 0, ',', '.') ?></td>
                                 <td>
                                     <?php if (!empty($link['qr_code_url'])): ?>
                                         <button
@@ -542,6 +554,55 @@ if ($linksView === 'links_rastreaveis') {
 
         <section class="panel links-panel bitly-like-panel">
             <h2>Estatísticas</h2>
+            <?php $cmp = $summary['comparison'] ?? null; ?>
+            <?php if (!empty($cmp['has_period'])): ?>
+                <p class="muted" style="margin:0 0 10px;font-size:14px;">
+                    Cliques no período: <strong><?= number_format((int) $cmp['current'], 0, ',', '.') ?></strong>
+                    <?php if ($cmp['variation'] !== null): ?>
+                        <?php $up = $cmp['variation'] >= 0; ?>
+                        <span class="comparison-badge <?= $up ? 'up' : 'down' ?>" style="display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:13px;margin-left:4px;<?= $up ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;' ?>"><?= $up ? '&#8593;' : '&#8595;' ?> <?= e(number_format(abs((float) $cmp['variation']), 1, ',', '.')) ?>%</span>
+                        vs período anterior (<?= number_format((int) $cmp['previous'], 0, ',', '.') ?>)
+                    <?php else: ?>
+                        (sem período anterior para comparar)
+                    <?php endif; ?>
+                </p>
+            <?php endif; ?>
+            <form method="get" class="links-filter-row" style="margin-bottom:12px;">
+                <input type="hidden" name="page" value="acompanhamento">
+                <input type="hidden" name="links_view" value="<?= e($linksView) ?>">
+                <select name="periodo" class="compact-control" aria-label="Periodo">
+                    <option value="">Todos</option>
+                    <option value="7d" <?= ($graphFilters['periodo'] ?? '') === '7d' ? 'selected' : '' ?>>Últimos 7 dias</option>
+                    <option value="30d" <?= ($graphFilters['periodo'] ?? '') === '30d' ? 'selected' : '' ?>>Últimos 30 dias</option>
+                    <option value="90d" <?= ($graphFilters['periodo'] ?? '') === '90d' ? 'selected' : '' ?>>Últimos 90 dias</option>
+                </select>
+                <select name="categoria_id" class="compact-control" aria-label="Categoria">
+                    <option value="">Categoria: todas</option>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <option value="<?= e($categoria['id']) ?>" <?= ($graphFilters['categoria_id'] ?? '') === $categoria['id'] ? 'selected' : '' ?>><?= e($categoria['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (!empty($graphApps)): ?>
+                <select name="app" class="compact-control" aria-label="App">
+                    <option value="">App: todos</option>
+                    <?php foreach ($graphApps as $app): ?>
+                        <option value="<?= e($app['origem_app']) ?>" <?= ($graphFilters['app'] ?? '') === $app['origem_app'] ? 'selected' : '' ?>><?= e($app['origem_app']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php endif; ?>
+                <?php if (!empty($graphCountries)): ?>
+                <select name="pais" class="compact-control" aria-label="Pais">
+                    <option value="">Pais: todos</option>
+                    <?php foreach ($graphCountries as $country): ?>
+                        <option value="<?= e($country['pais']) ?>" <?= ($graphFilters['pais'] ?? '') === $country['pais'] ? 'selected' : '' ?>><?= e($country['pais']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <?php endif; ?>
+                <input type="text" name="slug" class="compact-control" aria-label="Slug" placeholder="Slug" value="<?= e($graphFilters['slug'] ?? '') ?>">
+                <button type="submit" class="compact-control">Filtrar</button>
+                <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento&links_view=<?= e($linksView) ?>">Limpar</a>
+                <a class="button secondary compact-control compact-link-btn" href="<?= e($exportHref) ?>">Exportar CSV</a>
+            </form>
             <div class="graph-grid">
                 <div class="card">
                     <h3>Cliques por dia</h3>
@@ -563,15 +624,50 @@ if ($linksView === 'links_rastreaveis') {
                     <h3>Origem (app)</h3>
                     <div class="canvas-wrap"><div id="appsChart" style="width:100%;height:100%;"></div></div>
                 </div>
+                <?php if (plan_can('peak_hours', $usuario)): ?>
                 <div class="card">
                     <h3>Horários de pico</h3>
                     <div class="canvas-wrap"><div id="peakChart" style="width:100%;height:100%;"></div></div>
                 </div>
+                <?php else: ?>
+                <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;text-align:center;">
+                    <h3>Horários de pico</h3>
+                    <p class="muted" style="margin:0 0 10px;">Disponível no plano Premium.</p>
+                    <a class="button" href="index.php?page=assinar-premium" style="width:auto;">Fazer upgrade</a>
+                </div>
+                <?php endif; ?>
+                <?php if (plan_can('category_metrics', $usuario)): ?>
                 <div class="card">
                     <h3>Categorias</h3>
                     <div class="canvas-wrap"><div id="categoryChart" style="width:100%;height:100%;"></div></div>
                 </div>
+                <?php endif; ?>
             </div>
+            <?php if (!empty($summary['top_links'])): ?>
+            <div style="margin-top:16px;">
+                <h3 style="margin:0 0 8px;">Top links</h3>
+                <table class="links-table table-dense" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Slug</th>
+                            <th>Destino</th>
+                            <th>Cliques</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($summary['top_links'] as $i => $top): ?>
+                            <tr>
+                                <td><?= (int) ($i + 1) ?></td>
+                                <td><a class="code" href="<?= e(build_short_url($top['url'])) ?>" target="_blank" title="<?= e(build_short_url($top['url'])) ?>"><?= e($top['url']) ?></a></td>
+                                <td class="destino-cell" title="<?= e($top['urldestino']) ?>"><?= e(mb_strimwidth($top['urldestino'], 0, 60, '...')) ?></td>
+                                <td><strong><?= number_format((int) $top['total'], 0, ',', '.') ?></strong></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php endif; ?>
         </section>
     </div>
 </main>

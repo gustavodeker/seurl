@@ -2166,7 +2166,7 @@ function list_user_trackable_links_stats($usuario, $filters = [], $limit = 10, $
     $offset = max(0, (int) $offset);
 
     return fetch_all(
-        'SELECT u.url, u.urldestino, u.categoria, u.created_at, u.qr_code_url,
+        'SELECT u.url, u.urldestino, u.categoria, u.categoria_id, u.senha_hash, u.expira_em, u.created_at, u.qr_code_url,
                 COUNT(c.url) AS total_clicks,
                 COUNT(DISTINCT c.ip) AS unique_clicks,
                 COALESCE(SUM(CASE WHEN c.click_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END), 0) AS clicks_7d,
@@ -2174,7 +2174,7 @@ function list_user_trackable_links_stats($usuario, $filters = [], $limit = 10, $
          FROM urls u
          LEFT JOIN clicks c ON c.url = u.url AND c.usuario_id = u.usuario_id
          WHERE ' . implode(' AND ', $where) . '
-         GROUP BY u.url, u.urldestino, u.categoria, u.created_at, u.qr_code_url
+         GROUP BY u.url, u.urldestino, u.categoria, u.categoria_id, u.senha_hash, u.expira_em, u.created_at, u.qr_code_url
          ORDER BY u.created_at DESC
          LIMIT ' . $limit . ' OFFSET ' . $offset,
         $params
@@ -2541,27 +2541,19 @@ function dashboard_summary($usuario, $filters = [])
 
     $whereClick = ['c.usuario_id = ?'];
 
+    $periodDays = [
+        '7d' => 7,
+        '30d' => 30,
+        '90d' => 90,
+    ];
 
+    $activePeriodDays = isset($periodDays[$filters['periodo'] ?? '']) ? $periodDays[$filters['periodo']] : null;
 
-    if (!empty($filters['periodo'])) {
+    if ($activePeriodDays !== null) {
 
-        $periodMap = [
+        $whereUrl[] = 'u.created_at >= DATE_SUB(NOW(), INTERVAL ' . $activePeriodDays . ' DAY)';
 
-            '7d' => '7 DAY',
-
-            '30d' => '30 DAY',
-
-            '90d' => '90 DAY',
-
-        ];
-
-        if (isset($periodMap[$filters['periodo']])) {
-
-            $whereUrl[] = 'u.created_at >= DATE_SUB(NOW(), INTERVAL ' . $periodMap[$filters['periodo']] . ')';
-
-            $whereClick[] = 'c.click_at >= DATE_SUB(NOW(), INTERVAL ' . $periodMap[$filters['periodo']] . ')';
-
-        }
+        $whereClick[] = 'c.click_at >= DATE_SUB(NOW(), INTERVAL ' . $activePeriodDays . ' DAY)';
 
     }
 
@@ -2615,9 +2607,53 @@ function dashboard_summary($usuario, $filters = [])
 
     $byMonth = fetch_all('SELECT DATE_FORMAT(c.click_at, "%Y-%m") AS mes, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY DATE_FORMAT(c.click_at, "%Y-%m") ORDER BY mes ASC', $clickParams);
 
-    $peak = fetch_all('SELECT HOUR(c.click_at) AS hora, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY HOUR(c.click_at) ORDER BY hora ASC', $clickParams);
+    $peak = [];
 
+    if (plan_can('peak_hours', $usuario)) {
 
+        $peak = fetch_all('SELECT HOUR(c.click_at) AS hora, COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $whereClick) . ' GROUP BY HOUR(c.click_at) ORDER BY hora ASC', $clickParams);
+
+    }
+
+    $topLinks = fetch_all(
+        'SELECT u.url, u.urldestino, COUNT(c.id) AS total
+         FROM urls u
+         INNER JOIN clicks c ON c.url = u.url AND c.usuario_id = u.usuario_id
+         WHERE ' . implode(' AND ', $whereClick) . ' AND u.ativo = 1 AND u.tracking_ativo = 1
+         GROUP BY u.url, u.urldestino
+         ORDER BY total DESC
+         LIMIT 10',
+        $clickParams
+    );
+
+    $currentClicks = (int) ($clicks['total'] ?? 0);
+
+    $comparison = [
+        'has_period' => $activePeriodDays !== null,
+        'current' => $currentClicks,
+        'previous' => null,
+        'variation' => null,
+    ];
+
+    if ($activePeriodDays !== null) {
+
+        $prevWhere = $whereClick;
+
+        $prevWhere[] = 'c.click_at >= DATE_SUB(NOW(), INTERVAL ' . ($activePeriodDays * 2) . ' DAY)';
+
+        $prevWhere[] = 'c.click_at < DATE_SUB(NOW(), INTERVAL ' . $activePeriodDays . ' DAY)';
+
+        $prevClicksRow = fetch_one('SELECT COUNT(*) AS total FROM clicks c WHERE ' . implode(' AND ', $prevWhere), $clickParams);
+
+        $previousClicks = (int) ($prevClicksRow['total'] ?? 0);
+
+        $comparison['previous'] = $previousClicks;
+
+        $comparison['variation'] = $previousClicks > 0
+            ? round((($currentClicks - $previousClicks) / $previousClicks) * 100, 1)
+            : null;
+
+    }
 
     $categoryMetrics = [];
 
@@ -2652,6 +2688,10 @@ function dashboard_summary($usuario, $filters = [])
         'by_month' => $byMonth,
 
         'peak_hours' => $peak,
+
+        'top_links' => $topLinks,
+
+        'comparison' => $comparison,
 
         'category_metrics' => $categoryMetrics,
 
@@ -2696,6 +2736,16 @@ function export_clicks_csv($usuario, $filters = [])
         $where[] = 'c.pais = ?';
 
         $params[] = $filters['pais'];
+
+    }
+
+
+
+    if (!empty($filters['slug'])) {
+
+        $where[] = 'c.url = ?';
+
+        $params[] = $filters['slug'];
 
     }
 

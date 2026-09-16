@@ -162,6 +162,7 @@ $messages = consume_flash();
                     </select>
                     <button type="submit" class="compact-control">Filtrar</button>
                     <a class="button secondary compact-control compact-link-btn" href="index.php?page=acompanhamento-detalhes&slug=<?= urlencode($slug) ?>&clicks_page=1">Limpar</a>
+                    <a class="button secondary compact-control compact-link-btn" href="index.php?page=export_csv&slug=<?= urlencode($slug) ?>&periodo=<?= urlencode($periodo) ?>">Exportar CSV</a>
                 </form>
 
                 <div class="detail-grid-2">
