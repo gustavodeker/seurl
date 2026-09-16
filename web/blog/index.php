@@ -1,4 +1,5 @@
 <?php
+include __DIR__ . '/../../config/auth.php';
 include __DIR__ . '/posts/posts-meta.php';
 
 $blogPageTitle = 'Blog do Seurl – Dicas de URLs, Links Curtos e Marketing';
