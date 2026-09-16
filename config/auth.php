@@ -770,7 +770,7 @@ function resend_confirmation_for_user($usuario, $actorId = null)
 
     if (!$usuario) {
 
-        return 'UsuÃ¡rio nÃ£o encontrado.';
+        return 'Usuário não encontrado.';
 
     }
 
@@ -786,7 +786,7 @@ function resend_confirmation_for_user($usuario, $actorId = null)
 
     if (!send_confirmation_email($usuario)) {
 
-        return 'Falha ao reenviar e-mail de confirmaÃ§Ã£o.';
+        return 'Falha ao reenviar e-mail de confirmação.';
 
     }
 
@@ -916,7 +916,7 @@ function register_user($nome, $email, $password)
 
     if ($nome === '' || mb_strlen($nome) < 3) {
 
-        return 'Nome invÃ¡lido.';
+        return 'Nome inválido.';
 
     }
 
@@ -924,7 +924,7 @@ function register_user($nome, $email, $password)
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-        return 'E-mail invÃ¡lido.';
+        return 'E-mail inválido.';
 
     }
 
@@ -932,7 +932,7 @@ function register_user($nome, $email, $password)
 
     if (!password_is_strong($password)) {
 
-        return 'Senha deve ter ao menos 8 caracteres com letras e nÃºmeros.';
+        return 'Senha deve ter ao menos 8 caracteres com letras e números.';
 
     }
 
@@ -940,7 +940,7 @@ function register_user($nome, $email, $password)
 
     if (find_user_by_email($email)) {
 
-        return 'E-mail jÃ¡ cadastrado.';
+        return 'E-mail já cadastrado.';
 
     }
 
@@ -978,7 +978,7 @@ function login_user($email, $password)
 
     if (!$usuario || !password_verify($password, $usuario['senha_hash'])) {
 
-        return [null, 'Dados invÃ¡lidos.'];
+        return [null, 'Dados inválidos.'];
 
     }
 
@@ -1148,7 +1148,7 @@ function require_auth()
 
     if (!current_user()) {
 
-        flash('error', 'FaÃ§a login para continuar.');
+        flash('error', 'Faça login para continuar.');
 
         redirect_to('login');
 
@@ -1712,7 +1712,7 @@ function create_link($payload, $usuario = null)
 
     if ($destino === '' || mb_strlen($destino) > URL_DESTINO_MAX_LENGTH || !filter_var($destino, FILTER_VALIDATE_URL)) {
 
-        return [null, 'URL invÃ¡lida. Use uma URL vÃ¡lida com atÃ© 2048 caracteres.'];
+        return [null, 'URL inválida. Use uma URL válida com até 2048 caracteres.'];
 
     }
 
@@ -1748,13 +1748,13 @@ function create_link($payload, $usuario = null)
 
     if (!in_array($inputType, ['anonimo', 'sem_acompanhamento', 'com_acompanhamento'], true)) {
 
-        return [null, 'Tipo invÃ¡lido. Valores aceitos: anÃ´nimo, sem acompanhamento ou com acompanhamento.'];
+        return [null, 'Tipo inválido. Valores aceitos: anônimo, sem acompanhamento ou com acompanhamento.'];
 
     }
 
     if (!in_array($generateQrCodeRaw, ['0', '1'], true)) {
 
-        return [null, 'OpÃ§Ã£o de QR Code invÃ¡lida. Valores aceitos: Sim ou NÃ£o.'];
+        return [null, 'Opção de QR Code inválida. Valores aceitos: Sim ou Não.'];
 
     }
 
@@ -1766,7 +1766,7 @@ function create_link($payload, $usuario = null)
 
     if ($tracking && !plan_can('tracking', $usuario)) {
 
-        return [null, 'Plano atual nÃ£o permite rastreamento.'];
+        return [null, 'Plano atual não permite rastreamento.'];
 
     }
 
@@ -1774,7 +1774,7 @@ function create_link($payload, $usuario = null)
 
     if ($tracking && plan_shared_links_limit($plan) > 0 && tracked_links_count($usuario['id']) >= plan_shared_links_limit($plan)) {
 
-        return [null, 'Limite do plano grÃ¡tis atingido para links com acompanhamento.'];
+        return [null, 'Limite do plano grátis atingido para links com acompanhamento.'];
 
     }
 
@@ -1782,7 +1782,7 @@ function create_link($payload, $usuario = null)
 
     if ($password !== '' && !plan_can('password', $usuario)) {
 
-        return [null, 'Plano atual nÃ£o permite senha no link.'];
+        return [null, 'Plano atual não permite senha no link.'];
 
     }
 
@@ -1790,7 +1790,7 @@ function create_link($payload, $usuario = null)
 
     if ($expiresAt !== '' && !plan_can('expiration', $usuario)) {
 
-        return [null, 'Plano atual nÃ£o permite expiraÃ§Ã£o.'];
+        return [null, 'Plano atual não permite expiração.'];
 
     }
 
@@ -1798,7 +1798,7 @@ function create_link($payload, $usuario = null)
 
     if (($categoryId !== '' || $newCategoryName !== '') && !plan_can('categories', $usuario)) {
 
-        return [null, 'Plano atual nÃ£o permite categorias.'];
+        return [null, 'Plano atual não permite categorias.'];
 
     }
 
@@ -1808,7 +1808,7 @@ function create_link($payload, $usuario = null)
 
     if ($generateQrCode && !plan_can('qrcode', $usuario)) {
 
-        return [null, 'Plano atual nÃ£o permite QR Code.'];
+        return [null, 'Plano atual não permite QR Code.'];
 
     }
 
@@ -1816,7 +1816,7 @@ function create_link($payload, $usuario = null)
 
     if ($password !== '' && !is_alphanumeric_between($password, PASSWORD_LINK_MIN_LENGTH, PASSWORD_LINK_MAX_LENGTH)) {
 
-        return [null, 'Senha do link deve ser alfanumÃ©rica entre 4 e 20 caracteres.'];
+        return [null, 'Senha do link deve ser alfanumérica entre 4 e 20 caracteres.'];
 
     }
 
@@ -1827,7 +1827,7 @@ function create_link($payload, $usuario = null)
 
         if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $expiresAt)) {
 
-            return [null, 'Data de expiraÃ§Ã£o invÃ¡lida.'];
+            return [null, 'Data de expiração inválida.'];
 
         }
 
@@ -1835,13 +1835,13 @@ function create_link($payload, $usuario = null)
         $dateErrors = DateTime::getLastErrors();
         if (!$expiresDateTime || !empty($dateErrors['warning_count']) || !empty($dateErrors['error_count'])) {
 
-            return [null, 'Data de expiraÃ§Ã£o invÃ¡lida.'];
+            return [null, 'Data de expiração inválida.'];
 
         }
 
         if ($expiresDateTime->getTimestamp() < (time() + LINK_EXPIRES_MIN_SECONDS)) {
 
-            return [null, 'ExpiraÃ§Ã£o deve ser de no mÃ­nimo 3 minutos a partir de agora.'];
+            return [null, 'Expiração deve ser de no mínimo 3 minutos a partir de agora.'];
 
         }
 
@@ -1853,19 +1853,19 @@ function create_link($payload, $usuario = null)
 
         if (!plan_can('custom_slug', $usuario)) {
 
-            return [null, 'Plano atual nÃ£o permite URL personalizada.'];
+            return [null, 'Plano atual não permite URL personalizada.'];
 
         }
 
         if (!validate_slug($customSlug)) {
 
-            return [null, 'Slug invÃ¡lida. Use de 3 a 40 caracteres com letras, nÃºmeros, traÃ§o (-) e underline (_).'];
+            return [null, 'Slug inválida. Use de 3 a 40 caracteres com letras, números, traço (-) e underline (_).'];
 
         }
 
         if (slug_exists($customSlug)) {
 
-            return [null, 'Slug jÃ¡ em uso.'];
+            return [null, 'Slug já em uso.'];
 
         }
 
@@ -1897,7 +1897,7 @@ function create_link($payload, $usuario = null)
 
         if (!is_alphanumeric_between($newCategoryName, CATEGORY_NAME_MIN_LENGTH, CATEGORY_NAME_MAX_LENGTH)) {
 
-            return [null, 'Nova categoria deve ser alfanumÃ©rica entre 4 e 20 caracteres.'];
+            return [null, 'Nova categoria deve ser alfanumérica entre 4 e 20 caracteres.'];
 
         }
 
@@ -1927,7 +1927,7 @@ function create_link($payload, $usuario = null)
 
         if (!$category) {
 
-            return [null, 'Categoria invÃ¡lida. Selecione uma categoria existente ou crie uma nova alfanumÃ©rica (4 a 20 caracteres).'];
+            return [null, 'Categoria inválida. Selecione uma categoria existente ou crie uma nova alfanumérica (4 a 20 caracteres).'];
 
         }
 
@@ -1949,7 +1949,7 @@ function create_link($payload, $usuario = null)
 
     $usuarioId = $usuario['id'] ?? null;
 
-    $nome = $usuario['nome'] ?? 'AnÃ´nimo';
+    $nome = $usuario['nome'] ?? 'Anônimo';
 
     $tipo = $inputType;
 
@@ -2039,7 +2039,7 @@ function create_category($usuario, $nome)
 
     if (!plan_can('categories', $usuario)) {
 
-        return 'Plano atual nÃ£o permite categorias.';
+        return 'Plano atual não permite categorias.';
 
     }
 
@@ -2049,7 +2049,7 @@ function create_category($usuario, $nome)
 
     if ($nome === '') {
 
-        return 'Nome da categoria Ã© obrigatÃ³rio.';
+        return 'Nome da categoria é obrigatório.';
 
     }
 
@@ -2059,7 +2059,7 @@ function create_category($usuario, $nome)
 
     if ($exists) {
 
-        return 'Categoria jÃ¡ existe.';
+        return 'Categoria já existe.';
 
     }
 
@@ -2219,7 +2219,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if (!plan_can('edit_destination', $usuario)) {
 
-        return 'Plano atual nÃ£o permite editar destino mantendo slug.';
+        return 'Plano atual não permite editar destino mantendo slug.';
 
     }
 
@@ -2227,7 +2227,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if ($destino === '' || mb_strlen($destino) > URL_DESTINO_MAX_LENGTH || !filter_var($destino, FILTER_VALIDATE_URL)) {
 
-        return 'URL invÃ¡lida. Use uma URL vÃ¡lida com atÃ© 2048 caracteres.';
+        return 'URL inválida. Use uma URL válida com até 2048 caracteres.';
 
     }
 
@@ -2237,7 +2237,7 @@ function update_link_destination($usuario, $slug, $destino)
 
     if (!$link) {
 
-        return 'Link nÃ£o encontrado.';
+        return 'Link não encontrado.';
 
     }
 
@@ -2261,7 +2261,7 @@ function update_link_category($usuario, $slug, $categoryId, $newCategoryName = '
 
     if (!$link) {
 
-        return 'Link nÃ£o encontrado.';
+        return 'Link não encontrado.';
 
     }
 
@@ -2273,13 +2273,13 @@ function update_link_category($usuario, $slug, $categoryId, $newCategoryName = '
 
     if ($categoryId === '__nova__') {
         if (!plan_can('categories', $usuario)) {
-            return 'Plano atual nÃ£o permite categorias.';
+            return 'Plano atual não permite categorias.';
         }
         if ($newCategoryName === '') {
             return 'Informe o nome da nova categoria.';
         }
         if (!is_alphanumeric_between($newCategoryName, CATEGORY_NAME_MIN_LENGTH, CATEGORY_NAME_MAX_LENGTH)) {
-            return 'Nova categoria deve ser alfanumÃ©rica entre 4 e 20 caracteres.';
+            return 'Nova categoria deve ser alfanumérica entre 4 e 20 caracteres.';
         }
 
         $existingCategory = fetch_one('SELECT * FROM categorias WHERE usuario_id = ? AND nome = ? LIMIT 1', [$usuario['id'], $newCategoryName]);
@@ -2295,7 +2295,7 @@ function update_link_category($usuario, $slug, $categoryId, $newCategoryName = '
     } elseif ($categoryId !== '') {
         $category = fetch_one('SELECT * FROM categorias WHERE id = ? AND usuario_id = ? LIMIT 1', [$categoryId, $usuario['id']]);
         if (!$category) {
-            return 'Categoria invÃ¡lida.';
+            return 'Categoria inválida.';
         }
         $categoryName = $category['nome'];
     }
@@ -2320,7 +2320,7 @@ function delete_link($usuario, $slug)
 
     if (!$link) {
 
-        return 'Link nÃ£o encontrado.';
+        return 'Link não encontrado.';
 
     }
 
@@ -3137,7 +3137,7 @@ function admin_update_plan($admin, $userId, $plano, $status)
 
     if (!in_array($plano, $allowedPlans, true) || !in_array($status, $allowedStatus, true)) {
 
-        return 'ParÃ¢metros invÃ¡lidos.';
+        return 'Parâmetros inválidos.';
 
     }
 

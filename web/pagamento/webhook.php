@@ -2,7 +2,7 @@
 include __DIR__ . '/../../config/auth.php';
 
 http_response_code(200);
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 $rawBody = file_get_contents('php://input');
 $body = json_decode($rawBody, true);

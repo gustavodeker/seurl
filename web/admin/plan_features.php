@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 include __DIR__ . '/../../config/auth.php';
 require_admin();
 $admin = current_user();

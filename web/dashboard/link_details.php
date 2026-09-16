@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 include __DIR__ . '/../../config/auth.php';
 require_auth();
 $usuario = current_user();
