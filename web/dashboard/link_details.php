@@ -417,7 +417,7 @@ $messages = consume_flash();
             }
         };
 
-        var palette = ['#2dd4bf', '#3b82f6', '#fb7185', '#fbbf24', '#a78bfa', '#0d9488'];
+        var palette = ['#2fdd9a', '#3b82f6', '#fb7185', '#fbbf24', '#a78bfa', '#14b8a6'];
 
         function truncateLegendLabel(text) {
             if (!text) return '';

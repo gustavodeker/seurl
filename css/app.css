@@ -9,10 +9,10 @@
     --line-soft: #1c271f;
     --text: #e8efe9;
     --muted: #93a69c;
-    --acc: #14b8a6;
-    --acc-2: #2dd4bf;
-    --acc-deep: #0d9488;
-    --link: #2dd4bf;
+    --acc: #12b886;
+    --acc-2: #2fdd9a;
+    --acc-deep: #0e9f6e;
+    --link: #3ddc97;
     --ok: #4ade80;
     --danger: #f87171;
     --danger-deep: #b91c1c;
@@ -25,9 +25,6 @@
     --violet: #a78bfa;
     --rose: #fb7185;
     --teal: #2dd4bf;
-    --teal-2: #5eead4;
-    --teal-deep: #0d9488;
-    --teal-soft: rgba(45, 212, 191, 0.12);
     --r: 14px;
     --r-sm: 9px;
     --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
@@ -45,8 +42,8 @@ body {
 body {
     font-family: var(--font);
     background:
-        radial-gradient(1100px 420px at 50% -120px, rgba(45, 212, 191, 0.14), transparent 60%),
-        radial-gradient(900px 500px at 100% 0%, rgba(59, 130, 246, 0.1), transparent 55%),
+        radial-gradient(1100px 420px at 50% -120px, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(59, 130, 246, 0.07), transparent 55%),
         var(--bg);
     background-attachment: fixed;
     color: var(--text);
@@ -103,7 +100,7 @@ a:hover { text-decoration: underline; }
     color: #05130c;
     font-size: 15px;
     font-weight: 900;
-    box-shadow: 0 0 18px rgba(20, 184, 166, 0.4);
+    box-shadow: 0 0 18px rgba(18, 184, 134, 0.4);
 }
 .menu {
     display: flex;
@@ -189,7 +186,7 @@ a:hover { text-decoration: underline; }
 }
 .home-main .hero {
     background:
-        radial-gradient(900px 320px at 50% -70px, rgba(45, 212, 191, 0.16), transparent 60%),
+        radial-gradient(900px 320px at 50% -70px, rgba(16, 185, 129, 0.16), transparent 60%),
         var(--panel);
 }
 .links-panel {
@@ -312,7 +309,7 @@ input, select, textarea, button {
 input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--acc);
-    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.22);
+    box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.22);
     background: #101914;
 }
 ::placeholder { color: #5f7268; }
@@ -330,14 +327,14 @@ button, .button {
     padding: 10px 20px;
     text-align: center;
     font-weight: 800;
-    box-shadow: 0 4px 14px rgba(20, 184, 166, 0.28);
+    box-shadow: 0 4px 14px rgba(18, 184, 134, 0.28);
     text-decoration: none;
 }
 button:hover, .button:hover {
     background: linear-gradient(180deg, #3ef0a8, #14c98f);
     transform: translateY(-1px);
     text-decoration: none;
-    box-shadow: 0 6px 18px rgba(20, 184, 166, 0.38);
+    box-shadow: 0 6px 18px rgba(18, 184, 134, 0.38);
 }
 button:active, .button:active { transform: translateY(0); }
 button:focus-visible, .button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -892,7 +889,7 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 .details-panel .bar-col .bar {
     width: 100%;
     max-width: 24px;
-    background: linear-gradient(180deg, #2dd4bf, #0d9488);
+    background: linear-gradient(180deg, #2fdd9a, #0e9f6e);
     border-radius: 4px 4px 0 0;
 }
 .details-panel .bar-col small {
@@ -1304,10 +1301,10 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     box-shadow: var(--shadow);
 }
 .plan-card.plan-premium {
-    border: 1px solid var(--acc);
-    box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.35), 0 10px 30px rgba(20, 184, 166, 0.15);
+    border: 1px solid var(--azure);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35), 0 10px 30px rgba(59, 130, 246, 0.15);
     background:
-        radial-gradient(600px 200px at 50% -40px, rgba(45, 212, 191, 0.16), transparent 60%),
+        radial-gradient(600px 200px at 50% -40px, rgba(59, 130, 246, 0.14), transparent 60%),
         var(--panel-2);
 }
 .plan-card h3 {
@@ -1328,6 +1325,9 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
 }
 .plan-premium .plan-cta {
     background: linear-gradient(180deg, var(--acc-2), var(--acc));
+}
+.plan-card:not(.plan-premium) .plan-cta {
+    background: linear-gradient(180deg, var(--azure-2), var(--azure-deep));
 }
 .plan-group {
     margin: 10px 0 8px;
@@ -1478,7 +1478,7 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
     font-size: 13px;
     font-weight: 800;
     line-height: 1.2;
-    box-shadow: 0 3px 10px rgba(20, 184, 166, 0.25);
+    box-shadow: 0 3px 10px rgba(18, 184, 134, 0.25);
 }
 .result-mini-btn:hover {
     background: linear-gradient(180deg, #3ef0a8, #14c98f);

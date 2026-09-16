@@ -24,7 +24,7 @@ $notFoundDescription = 'A página que você procura não foi encontrada.';
         <section class="panel">
             <h1>404</h1>
             <p>Página não encontrada.</p>
-            <p style="margin-top:16px;"><a href="/" style="color:#2dd4bf;">Voltar para a página inicial</a></p>
+            <p style="margin-top:16px;"><a href="/" style="color:#16a34a;">Voltar para a página inicial</a></p>
         </section>
     </div>
 </main>

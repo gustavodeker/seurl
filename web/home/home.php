@@ -228,8 +228,8 @@ async function loadPublicCharts() {
             data: data.cc7.contagens,
             smooth: true,
             symbolSize: 6,
-            lineStyle: { color: '#2dd4bf', width: 2 },
-            itemStyle: { color: '#2dd4bf', borderColor: '#0d9488' },
+            lineStyle: { color: '#34d399', width: 2 },
+            itemStyle: { color: '#34d399', borderColor: '#0e9f6e' },
             areaStyle: { color: 'rgba(52,211,153,0.18)' },
             label: { show: true, position: 'top', fontSize: valueLabelSize('line'), color: '#d6e6dc', fontWeight: 700 }
         }]
@@ -295,7 +295,7 @@ async function loadPublicCharts() {
                 name: label,
                 value: data.cidades_links_top5.valores[index],
                 itemStyle: {
-                    color: ['#14b8a6', '#3b82f6', '#eab308', '#ec4899', '#06b6d4'][index % 5]
+                    color: ['#22c55e', '#3b82f6', '#eab308', '#ec4899', '#06b6d4'][index % 5]
                 }
             }))
         }]
