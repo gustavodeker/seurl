@@ -17,11 +17,6 @@ $jsonLdWebSite = [
     'name' => 'Seurl',
     'url' => $homeCanonical,
     'description' => $homeDescription,
-    'potentialAction' => [
-        '@type' => 'SearchAction',
-        'target' => $homeCanonical . '?page=admin&q={search_term_string}',
-        'query-input' => 'required name=search_term_string',
-    ],
 ];
 $jsonLdOrg = [
     '@context' => 'https://schema.org',
