@@ -7,6 +7,40 @@ if ($usuario) {
     return;
 }
 
+$homeTitle = 'Seurl – Encurtador de URL grátis, rápido e com métricas';
+$homeDescription = 'Encurte links longos gratuitamente com o Seurl. Ferramenta simples e rápida com QR Code, rastreamento de cliques, senhas e data de expiração.';
+$homeCanonical = app_url('');
+
+$jsonLdWebSite = [
+    '@context' => 'https://schema.org',
+    '@type' => 'WebSite',
+    'name' => 'Seurl',
+    'url' => $homeCanonical,
+    'description' => $homeDescription,
+    'potentialAction' => [
+        '@type' => 'SearchAction',
+        'target' => $homeCanonical . '?page=admin&q={search_term_string}',
+        'query-input' => 'required name=search_term_string',
+    ],
+];
+$jsonLdOrg = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Organization',
+    'name' => 'Seurl',
+    'url' => $homeCanonical,
+    'logo' => $homeCanonical . 'img/preview.png',
+    'description' => 'Encurtador de URL com métricas, QR Code e gestão de links para marketing digital.',
+];
+$jsonLdFAQ = [
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => [
+        ['@type' => 'Question', 'name' => 'O que é um encurtador de URL?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Um encurtador de URL converte links longos em versões menores, mais limpas e fáceis de compartilhar.']],
+        ['@type' => 'Question', 'name' => 'Quando usar links curtos?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Campanhas digitais, redes sociais, WhatsApp, vídeos, QR Codes, e-mails e materiais impressos.']],
+        ['@type' => 'Question', 'name' => 'Como funciona no Seurl?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Usuários anônimos criam links simples. Contas grátis e premium liberam recursos extras conforme o plano.']],
+    ],
+];
+
 $linkGerado = null;
 
 if (is_post()) {
@@ -28,8 +62,24 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Seurl - Encurtador de URL</title>
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <title><?= e($homeTitle) ?></title>
+    <meta name="description" content="<?= e($homeDescription) ?>">
+    <link rel="canonical" href="<?= e($homeCanonical) ?>">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Seurl">
+    <meta property="og:title" content="<?= e($homeTitle) ?>">
+    <meta property="og:description" content="<?= e($homeDescription) ?>">
+    <meta property="og:url" content="<?= e($homeCanonical) ?>">
+    <meta property="og:image" content="<?= e(app_url('img/preview.png')) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= e($homeTitle) ?>">
+    <meta name="twitter:description" content="<?= e($homeDescription) ?>">
+    <meta name="twitter:image" content="<?= e(app_url('img/preview.png')) ?>">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js" defer></script>
+    <script type="application/ld+json"><?= json_encode($jsonLdWebSite, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <script type="application/ld+json"><?= json_encode($jsonLdOrg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <script type="application/ld+json"><?= json_encode($jsonLdFAQ, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body>
 <?php include __DIR__ . '/../header.php'; ?>
@@ -249,7 +299,7 @@ async function loadPublicCharts() {
         linksCityChart.resize();
     });
 }
-loadPublicCharts();
+if (window.echarts) { loadPublicCharts(); } else { window.addEventListener('load', loadPublicCharts); }
 
 function initResultModal() {
     const overlay = document.getElementById('result-modal-overlay');
@@ -292,5 +342,6 @@ function initResultModal() {
 
 initResultModal();
 </script>
+<?php include __DIR__ . '/../footer.php'; ?>
 </body>
 </html>

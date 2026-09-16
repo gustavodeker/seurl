@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+Disallow: /index.php?page=login
+Disallow: /index.php?page=cadastro
+Disallow: /index.php?page=esqueci
+Disallow: /index.php?page=reenviar-confirmacao
+Disallow: /index.php?page=redefinir
+Disallow: /index.php?page=confirmar
+Disallow: /index.php?page=acompanhamento
+Disallow: /index.php?page=acompanhamento-detalhes
+Disallow: /index.php?page=admin
+Disallow: /index.php?page=admin-planos-funcoes
+Disallow: /index.php?page=admin-logs
+Disallow: /index.php?page=assinar-premium
+Disallow: /index.php?page=pagamento-sucesso
+Disallow: /index.php?page=pagamento-falha
+Disallow: /index.php?page=pagamento-pendente
+Disallow: /index.php?page=meu-plano
+Disallow: /index.php?page=cancelar-assinatura
+Disallow: /index.php?page=webhook-mp
+Disallow: /index.php?page=export_csv
+Disallow: /index.php?page=redirect
+
+Sitemap: https://seurl.com.br/sitemap.xml

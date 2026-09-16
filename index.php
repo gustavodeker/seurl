@@ -78,6 +78,18 @@ switch ($page) {
     case 'blogpost':
         include 'web/blog/post.php';
         break;
+    case 'sobre':
+        include 'web/home/sobre.php';
+        break;
+    case 'contato':
+        include 'web/home/contato.php';
+        break;
+    case 'termos':
+        include 'web/home/termos.php';
+        break;
+    case 'privacidade':
+        include 'web/home/privacidade.php';
+        break;
     default:
         include 'web/404/404.php';
         break;

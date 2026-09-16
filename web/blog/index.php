@@ -1,101 +1,65 @@
+<?php
+include __DIR__ . '/posts/posts-meta.php';
+
+$blogPageTitle = 'Blog do Seurl – Dicas de URLs, Links Curtos e Marketing';
+$blogPageDescription = 'Artigos e guias sobre encurtadores de URL, marketing digital, links curtos, SEO, QR Codes e estratégias de compartilhamento.';
+$blogCanonical = app_url('blog');
+
+function blog_index_esc($v)
+{
+    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+}
+
+$jsonLd = [
+    '@context' => 'https://schema.org',
+    '@type' => 'CollectionPage',
+    'name' => 'Blog do Seurl',
+    'description' => $blogPageDescription,
+    'url' => $blogCanonical,
+    'publisher' => ['@type' => 'Organization', 'name' => 'Seurl', 'url' => app_url('')],
+    'image' => app_url('img/preview.png'),
+];
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <title>Blog do Seurl – Dicas sobre URLs, Marketing e Tecnologia</title>
-
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Artigos e conteúdos sobre encurtadores de URL, marketing digital e uso de links curtos.">
-    <meta name="keywords" content="encurtador de url, encurtar link, url curta, criar link curto, short url, encurtador grátis, reduzir link, link curto">
-    <meta property="og:title" content="Seurl - Encurtador de URL grátis e rápido">
-    <meta property="og:description" content="Transforme links longos em URLs curtas com um clique. Simples, rápido e gratuito.">
-    <meta property="og:url" content="https://seurl.com.br">
+    <title><?= blog_index_esc($blogPageTitle) ?></title>
+    <meta name="description" content="<?= blog_index_esc($blogPageDescription) ?>">
+    <link rel="canonical" href="<?= blog_index_esc($blogCanonical) ?>">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://seurl.com.br/img/preview.png">
+    <meta property="og:site_name" content="Seurl">
+    <meta property="og:title" content="<?= blog_index_esc($blogPageTitle) ?>">
+    <meta property="og:description" content="<?= blog_index_esc($blogPageDescription) ?>">
+    <meta property="og:url" content="<?= blog_index_esc($blogCanonical) ?>">
+    <meta property="og:image" content="<?= blog_index_esc(app_url('img/preview.png')) ?>">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Seurl - Encurtador de URL rápido e gratuito">
-    <meta name="twitter:description" content="Crie links curtos com facilidade. Ideal para redes sociais e marketing.">
-    <meta name="twitter:image" content="https://seurl.com.br/img/preview.png">
-    <link rel="canonical" href="https://seurl.com.br/">
-
+    <meta name="twitter:title" content="<?= blog_index_esc($blogPageTitle) ?>">
+    <meta name="twitter:description" content="<?= blog_index_esc($blogPageDescription) ?>">
+    <meta name="twitter:image" content="<?= blog_index_esc(app_url('img/preview.png')) ?>">
     <link rel="stylesheet" href="/web/blog/blog.css">
+    <script type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
+<body>
+<?php include __DIR__ . '/../header.php'; ?>
 
-<?php
-$posts = [
-    [
-        "titulo" => "O que é um encurtador de URL? Entenda de forma simples",
-        "slug" => "o-que-e-um-encurtador-de-url",
-        "descricao" => "Aprenda o que é um encurtador de URL, como funciona e por que ele é essencial para quem compartilha links."
-    ],
-    [
-        "titulo" => "Como encurtar links corretamente e evitar erros comuns",
-        "slug" => "como-encurtar-links-corretamente",
-        "descricao" => "Veja boas práticas para encurtar URLs sem problemas, garantindo segurança, estabilidade e compatibilidade."
-    ],
-    [
-        "titulo" => "Como usar URLs curtas no marketing digital",
-        "slug" => "urls-curtas-no-marketing-digital",
-        "descricao" => "Entenda como links curtos aumentam o alcance, melhoram a taxa de cliques e otimizam campanhas."
-    ],
-    [
-        "titulo" => "Como usar links curtos nas redes sociais para aumentar o engajamento",
-        "slug" => "links-curtos-redes-sociais",
-        "descricao" => "Aprenda a melhorar o engajamento no Instagram, TikTok e outras redes usando URLs curtas."
-    ],
-    [
-        "titulo" => "Como medir cliques de um link curto",
-        "slug" => "medir-cliques-link-curto",
-        "descricao" => "Entenda como acompanhar cliques e interpretar métricas para melhorar resultados."
-    ],
-    [
-        "titulo" => "URLs curtas ajudam no SEO? Entenda a verdade",
-        "slug" => "url-curta-seo",
-        "descricao" => "Saiba se URLs curtas influenciam no SEO e descubra seus impactos em campanhas digitais."
-    ],
-    [
-        "titulo" => "Como usar links curtos em campanhas de WhatsApp e Telegram",
-        "slug" => "link-curto-whatsapp",
-        "descricao" => "Veja como melhorar campanhas e conversões no WhatsApp usando URLs curtas."
-    ],
-    [
-        "titulo" => "Erros comuns ao encurtar links e como evitar",
-        "slug" => "erros-ao-encurtar-links",
-        "descricao" => "Conheça os erros mais comuns ao encurtar links e como preveni-los."
-    ],
-    [
-        "titulo" => "Quando NÃO usar um link curto",
-        "slug" => "quando-nao-usar-link-curto",
-        "descricao" => "Veja situações em que é melhor usar o link original em vez de uma URL curta."
-    ],
-    [
-        "titulo" => "Por que usar links curtos com QR Code",
-        "slug" => "link-curto-qr-code",
-        "descricao" => "Descubra como URLs curtas melhoram QR Codes e permitem rastreamento."
-    ],
-];
+<div class="blog-container">
+    <h1>Blog do Seurl</h1>
+    <p>Conteúdos sobre links, tecnologia, produtividade e marketing digital.</p>
 
-?>
+    <ul class="blog-list">
+        <?php foreach ($BLOG_POSTS as $slug => $meta): ?>
+            <li>
+                <h2><a href="/blog/<?= blog_index_esc($slug) ?>"><?= blog_index_esc($meta['titulo']) ?></a></h2>
+                <p><?= blog_index_esc($meta['descricao']) ?></p>
+                <p style="font-size:13px;color:#888;margin-top:4px;">Publicado em <?= blog_index_esc($meta['data']) ?></p>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>
 
-<body><?php include($_SERVER["DOCUMENT_ROOT"] . "/web/header.php"); ?>
-
-    <div class="blog-container">
-
-        <h1>Blog do Seurl</h1>
-        <p>Conteúdos sobre links, tecnologia, produtividade e marketing digital.</p>
-
-        <ul class="blog-list">
-            <?php foreach ($posts as $p): ?>
-                <li>
-                    <h2><a href="/blog/<?= $p["slug"] ?>"><?= $p["titulo"] ?></a></h2>
-                    <p><?= $p["descricao"] ?></p>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-
-    </div>
-
+<?php include __DIR__ . '/../footer.php'; ?>
 </body>
-
 </html>
