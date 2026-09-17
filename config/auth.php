@@ -3456,7 +3456,7 @@ function sincronizar_preco_plano_mp($actorId = null)
 
 
 
-function criar_assinatura_mp($usuario, $payerEmail = null)
+function criar_assinatura_mp($usuario)
 
 {
 
@@ -3464,26 +3464,19 @@ function criar_assinatura_mp($usuario, $payerEmail = null)
 
     $price = plan_price_float('premium');
 
-    if (is_string($payerEmail) && $payerEmail !== '') {
-
-        $payer = mb_strtolower(trim($payerEmail));
-
-    } else {
-
-        $payer = (string) $usuario['email'];
-
-    }
-
     if (MP_ENV === 'sandbox' && MP_TEST_PAYER_EMAIL !== '') {
 
         $payer = MP_TEST_PAYER_EMAIL;
+
+    } else {
+
+        $payer = null;
 
     }
 
     $payload = [
         'reason' => 'Seurl Premium - R$ ' . number_format($price, 2, ',', '.') . '/mes',
         'external_reference' => (string) $usuario['id'],
-        'payer_email' => $payer,
         'auto_recurring' => [
             'frequency' => 1,
             'frequency_type' => 'months',
