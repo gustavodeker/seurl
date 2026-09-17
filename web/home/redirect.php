@@ -15,7 +15,8 @@ if (!empty($link['expira_em']) && strtotime($link['expira_em']) < time()) {
     <!DOCTYPE html>
     <html lang="pt-BR">
     <head>
-        <meta charset="utf-8">
+<?php include __DIR__ . '/../_head_adsense.php'; ?>
+<meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Link expirado</title>
     </head>
@@ -104,7 +105,8 @@ if (!empty($link['senha_hash'])) {
     <!DOCTYPE html>
     <html lang="pt-BR">
     <head>
-        <meta charset="utf-8">
+<?php include __DIR__ . '/../_head_adsense.php'; ?>
+<meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Link protegido</title>
     </head>

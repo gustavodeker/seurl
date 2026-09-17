@@ -8,7 +8,8 @@ $termosCanonical = app_url('index.php?page=termos');
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
+<?php include __DIR__ . '/../_head_adsense.php'; ?>
+<meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($termosTitle) ?></title>
     <meta name="description" content="<?= e($termosDescription) ?>">

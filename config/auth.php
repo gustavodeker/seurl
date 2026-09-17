@@ -90,6 +90,8 @@ define('MP_ITEM_TITLE', 'Seurl Premium - 1 mes');
 
 define('MP_PREAPPROVAL_PLAN_ID', getenv('MP_PREAPPROVAL_PLAN_ID') ?: '');
 
+define('ADSENSE_CLIENT', getenv('ADSENSE_CLIENT') ?: '');
+
 const TRACKING_FREE_LIMIT = 10;
 const TRACKING_PREMIUM_LIMIT = 0;
 const PASSWORD_LINK_MAX_ATTEMPTS = 5;

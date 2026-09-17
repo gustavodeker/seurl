@@ -19,7 +19,8 @@ $messages = consume_flash();
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
+<?php include __DIR__ . '/../_head_adsense.php'; ?>
+<meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Cadastro</title>
