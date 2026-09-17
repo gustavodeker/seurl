@@ -3352,6 +3352,7 @@ function ensure_assinaturas_schema()
             id INT AUTO_INCREMENT PRIMARY KEY,
             usuario_id VARCHAR(36) NOT NULL,
             mp_preapproval_id VARCHAR(100) NOT NULL,
+            payer_email VARCHAR(190) NULL,
             status VARCHAR(30) NOT NULL DEFAULT "pending",
             data_inicio DATE NULL,
             data_fim DATE NULL,
@@ -3362,6 +3363,28 @@ function ensure_assinaturas_schema()
             INDEX idx_status (status)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
+
+    $cols = fetch_all('SHOW COLUMNS FROM assinaturas');
+
+    $hasPayerEmail = false;
+
+    foreach ($cols as $c) {
+
+        if (($c['Field'] ?? '') === 'payer_email') {
+
+            $hasPayerEmail = true;
+
+            break;
+
+        }
+
+    }
+
+    if (!$hasPayerEmail) {
+
+        execute_sql('ALTER TABLE assinaturas ADD COLUMN payer_email VARCHAR(190) NULL AFTER mp_preapproval_id');
+
+    }
 
     $ready = true;
 
@@ -3433,7 +3456,7 @@ function sincronizar_preco_plano_mp($actorId = null)
 
 
 
-function criar_assinatura_mp($usuario)
+function criar_assinatura_mp($usuario, $payerEmail = null)
 
 {
 
@@ -3441,7 +3464,21 @@ function criar_assinatura_mp($usuario)
 
     $price = plan_price_float('premium');
 
-    $payer = MP_ENV === 'sandbox' && MP_TEST_PAYER_EMAIL !== '' ? MP_TEST_PAYER_EMAIL : $usuario['email'];
+    if (is_string($payerEmail) && $payerEmail !== '') {
+
+        $payer = mb_strtolower(trim($payerEmail));
+
+    } else {
+
+        $payer = (string) $usuario['email'];
+
+    }
+
+    if (MP_ENV === 'sandbox' && MP_TEST_PAYER_EMAIL !== '') {
+
+        $payer = MP_TEST_PAYER_EMAIL;
+
+    }
 
     $payload = [
         'reason' => 'Seurl Premium - R$ ' . number_format($price, 2, ',', '.') . '/mes',
@@ -3478,10 +3515,10 @@ function criar_assinatura_mp($usuario)
     }
 
     execute_sql(
-        'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, status, data_inicio, data_fim, criado_em, atualizado_em)
-         VALUES (?, ?, "pending", NULL, NULL, ?, ?)
-         ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), status = "pending", atualizado_em = ?',
-        [$usuario['id'], $preapprovalId, current_datetime(), current_datetime(), current_datetime()]
+        'INSERT INTO assinaturas (usuario_id, mp_preapproval_id, payer_email, status, data_inicio, data_fim, criado_em, atualizado_em)
+         VALUES (?, ?, ?, "pending", NULL, NULL, ?, ?)
+         ON DUPLICATE KEY UPDATE mp_preapproval_id = VALUES(mp_preapproval_id), payer_email = VALUES(payer_email), status = "pending", atualizado_em = ?',
+        [$usuario['id'], $preapprovalId, $payer, current_datetime(), current_datetime(), current_datetime()]
     );
 
     log_action('mp_criar_assinatura', 'assinaturas', $usuario['id'], ['preapproval_id' => $preapprovalId], $usuario['id']);
