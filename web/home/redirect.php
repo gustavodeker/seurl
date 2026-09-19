@@ -127,6 +127,7 @@ if (!empty($link['senha_hash'])) {
                         <p>Tentativas restantes: <?= (int) $remainingAttempts ?> de <?= (int) PASSWORD_LINK_MAX_ATTEMPTS ?>.</p>
                     <?php endif; ?>
                     <form method="post" class="grid">
+                        <?= csrf_field() ?>
                         <div>
                             <label>Senha</label>
                             <input type="password" name="senha" required>

@@ -66,6 +66,7 @@ $premiumPriceLabel = plan_price_display('premium');
             <p class="muted">Ative ou desative cada função para Free (grátis) e Premium.</p>
 
             <form method="post" class="inline-form" style="margin-bottom: 12px;">
+                <?= csrf_field() ?>
                 <input type="hidden" name="action" value="update_plan_price">
                 <div>
                     <label>Valor premium (R$)</label>
@@ -97,6 +98,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                 <td>
                                     <?php if (!empty($feature['is_limit'])): ?>
                                         <form method="post" class="plan-feature-form" style="display:block;">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="update_plan_limit">
                                             <input type="hidden" name="plano" value="gratis">
                                             <input type="number" name="limit_value" min="0" step="1" value="<?= e((string) $feature['gratis']) ?>" required style="width:100%;max-width:260px;margin-bottom:8px;">
@@ -104,6 +106,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                         </form>
                                     <?php else: ?>
                                         <form method="post" class="inline-form plan-feature-form">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="toggle_plan_feature">
                                             <input type="hidden" name="feature" value="<?= e($feature['feature']) ?>">
                                             <input type="hidden" name="plano" value="gratis">
@@ -118,6 +121,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                 <td>
                                     <?php if (!empty($feature['is_limit'])): ?>
                                         <form method="post" class="plan-feature-form" style="display:block;">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="update_plan_limit">
                                             <input type="hidden" name="plano" value="premium">
                                             <input type="number" name="limit_value" min="0" step="1" value="<?= e((string) $feature['premium']) ?>" required style="width:100%;max-width:260px;margin-bottom:8px;">
@@ -125,6 +129,7 @@ $premiumPriceLabel = plan_price_display('premium');
                                         </form>
                                     <?php else: ?>
                                         <form method="post" class="inline-form plan-feature-form">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="toggle_plan_feature">
                                             <input type="hidden" name="feature" value="<?= e($feature['feature']) ?>">
                                             <input type="hidden" name="plano" value="premium">

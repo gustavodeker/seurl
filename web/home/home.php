@@ -92,6 +92,7 @@ $premiumTrackingLabel = plan_public_tracking_label('premium');
                     <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
                 <?php endforeach; ?>
                 <form method="post" class="grid">
+                    <?= csrf_field() ?>
                     <div>
                         <label>URL de destino</label>
                         <input type="url" name="url" placeholder="Digite ou cole a URL para encurtar" maxlength="2048" required>

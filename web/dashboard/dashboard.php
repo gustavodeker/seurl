@@ -279,6 +279,7 @@ if ($linksView === 'links_rastreaveis') {
             </div>
             <?php if (plan_can('edit_destination', $usuario)): ?>
                 <form method="post" id="edit-link-form" class="hidden-form">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="action" value="edit_link">
                     <input type="hidden" name="links_view" value="links_ativos">
                     <input type="hidden" name="slug_alvo" value="">
@@ -287,6 +288,7 @@ if ($linksView === 'links_rastreaveis') {
             <?php endif; ?>
             <?php if (plan_can('categories', $usuario)): ?>
                 <form method="post" id="category-link-form" class="hidden-form">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="action" value="update_category">
                     <input type="hidden" name="links_view" value="links_ativos">
                     <input type="hidden" name="slug_categoria" value="">
@@ -294,8 +296,9 @@ if ($linksView === 'links_rastreaveis') {
                     <input type="hidden" name="nova_categoria_nome" value="">
                 </form>
             <?php endif; ?>
-            <form method="post" id="delete-link-form" class="hidden-form">
-                <input type="hidden" name="action" value="delete_link">
+<form method="post" id="delete-link-form" class="hidden-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="delete_link">
                 <input type="hidden" name="links_view" value="links_ativos">
                 <input type="hidden" name="slug_delete" value="">
             </form>

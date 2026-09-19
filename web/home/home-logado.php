@@ -79,6 +79,7 @@ $minExpirationInput = date('Y-m-d\TH:i', time() + LINK_EXPIRES_MIN_SECONDS);
                     <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
                 <?php endforeach; ?>
                 <form method="post" class="grid link-form-compact">
+                    <?= csrf_field() ?>
                     <div class="form-row">
                         <label>Tipo</label>
                         <select name="tipo_link" id="tipo_link">

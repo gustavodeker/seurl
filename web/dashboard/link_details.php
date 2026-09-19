@@ -270,6 +270,7 @@ $messages = consume_flash();
             </section>
 
             <form method="post" action="index.php?page=acompanhamento" id="delete-link-form-details" class="hidden-form">
+                <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete_link">
                 <input type="hidden" name="links_view" value="links_rastreaveis">
                 <input type="hidden" name="slug_delete" value="<?= e($link['url']) ?>">

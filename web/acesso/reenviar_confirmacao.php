@@ -53,7 +53,8 @@ $messages = consume_flash();
                 <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
             <?php endforeach; ?>
             <div id="cooldown-msg" class="flash info" style="display:none;"></div>
-            <form method="post" class="grid">
+<form method="post" class="grid">
+                <?= csrf_field() ?>
                 <div>
                     <label>E-mail</label>
                     <input type="email" name="email" required value="<?= e($emailValue) ?>">

@@ -35,6 +35,7 @@ $messages = consume_flash();
                 <div class="flash <?= e($message['type']) ?>"><?= e($message['message']) ?></div>
             <?php endforeach; ?>
             <form method="post" class="grid">
+                <?= csrf_field() ?>
                 <div>
                     <label>E-mail</label>
                     <input type="email" name="email" required>

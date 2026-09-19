@@ -63,6 +63,7 @@ $messages = consume_flash();
             <p>Você está contratando o plano <strong>Premium</strong> por <strong><?= e($premiumPrice) ?>/mês</strong>.</p>
             <p style="color:var(--grau);">Você será direcionado para o checkout do Mercado Pago e poderá pagar com a conta que preferir.</p>
             <form method="post" style="display:grid;gap:12px;text-align:left;">
+                <?= csrf_field() ?>
                 <button type="submit">Efetuar assinatura no Mercado Pago</button>
             </form>
             <p><a href="index.php?page=planos">Voltar para planos</a></p>

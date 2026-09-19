@@ -12,6 +12,14 @@ date_default_timezone_set('America/Sao_Paulo');
 
 
 
+if (is_post() && !defined('CSRF_WHITELISTED')) {
+
+    require_csrf();
+
+}
+
+
+
 function load_env($file)
 
 {
@@ -190,6 +198,62 @@ function is_post()
 
 
 
+function csrf_token()
+
+{
+
+    if (empty($_SESSION['csrf_token'])) {
+
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+    }
+
+    return $_SESSION['csrf_token'];
+
+}
+
+
+
+function csrf_field()
+
+{
+
+    return '<input type="hidden" name="_token" value="' . e(csrf_token()) . '">';
+
+}
+
+
+
+function csrf_valid()
+
+{
+
+    $sent = $_POST['_token'] ?? '';
+
+    $token = $_SESSION['csrf_token'] ?? '';
+
+    return $sent !== '' && $token !== '' && hash_equals($token, $sent);
+
+}
+
+
+
+function require_csrf()
+
+{
+
+    if (!csrf_valid()) {
+
+        http_response_code(419);
+
+        exit('Requisição inválida. Recarregue a página e tente novamente.');
+
+    }
+
+}
+
+
+
 function current_datetime()
 
 {
@@ -306,25 +370,109 @@ function uuid_v4()
 
 
 
-function client_ip()
+function is_trusted_proxy($ip)
 
 {
 
-    $keys = ['HTTP_X_FORWARDED_FOR', 'HTTP_CLIENT_IP', 'REMOTE_ADDR'];
+    if (is_private_ip($ip)) {
 
-    foreach ($keys as $key) {
+        return true;
 
-        if (!empty($_SERVER[$key])) {
+    }
 
-            $value = explode(',', $_SERVER[$key])[0];
+    $trusted = array_filter(array_map('trim', explode(',', (string) getenv('TRUSTED_PROXIES'))));
 
-            return trim($value);
+    foreach ($trusted as $range) {
+
+        if ($range !== '' && ip_in_range($ip, $range)) {
+
+            return true;
 
         }
 
     }
 
-    return '0.0.0.0';
+    return false;
+
+}
+
+
+
+function ip_in_range($ip, $range)
+
+{
+
+    $range = trim((string) $range);
+
+    if ($range === '') {
+
+        return false;
+
+    }
+
+    if (strpos($range, '/') === false) {
+
+        return $ip === $range;
+
+    }
+
+    [$subnet, $bits] = explode('/', $range, 2);
+
+    $bits = (int) $bits;
+
+    $ipLong = ip2long($ip);
+
+    $netLong = ip2long($subnet);
+
+    if ($ipLong === false || $netLong === false) {
+
+        return false;
+
+    }
+
+    $mask = $bits === 0 ? 0 : (0xFFFFFFFF << (32 - $bits)) & 0xFFFFFFFF;
+
+    return ($ipLong & $mask) === ($netLong & $mask);
+
+}
+
+
+
+function client_ip()
+
+{
+
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+
+    if (is_trusted_proxy($remote)) {
+
+        foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_CLIENT_IP'] as $key) {
+
+            if (empty($_SERVER[$key])) {
+
+                continue;
+
+            }
+
+            $parts = explode(',', $_SERVER[$key]);
+
+            foreach ($parts as $part) {
+
+                $candidate = trim($part);
+
+                if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP)) {
+
+                    return $candidate;
+
+                }
+
+            }
+
+        }
+
+    }
+
+    return $remote;
 
 }
 
@@ -3073,12 +3221,12 @@ function admin_update_plan_limit($admin, $plano, $chave, $valorBruto)
     $allowedPlans = ['gratis', 'premium'];
     $allowedKeys = ['links_com_acompanhamento', 'links_compartilhados'];
     if (!in_array($plano, $allowedPlans, true) || !in_array($chave, $allowedKeys, true)) {
-        return 'Par?metros inv?lidos.';
+        return 'Parâmetros inválidos.';
     }
 
     $valor = trim((string) $valorBruto);
     if ($valor === '' || !ctype_digit($valor)) {
-        return 'Limite inv?lido.';
+        return 'Limite inválido.';
     }
 
     $limit = (int) $valor;
@@ -3105,7 +3253,7 @@ function admin_update_plan_price($admin, $plano, $rawValue)
 
     $cents = parse_money_to_cents($rawValue);
     if ($cents === null) {
-        return 'Valor invalido. Use formato 0,00';
+        return 'Valor inválido. Use formato 0,00';
     }
 
     ensure_plan_prices_schema();

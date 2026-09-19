@@ -14,6 +14,11 @@ if ($planoAtual !== 'premium') {
     redirect_to('meu-plano');
 }
 
+if (!is_post()) {
+    flash('error', 'Ação inválida.');
+    redirect_to('meu-plano');
+}
+
 $assinatura = fetch_one('SELECT * FROM assinaturas WHERE usuario_id = ? AND status IN ("ativo", "pending", "autorizado", "active") ORDER BY id DESC LIMIT 1', [$usuario['id']]);
 
 if ($assinatura) {

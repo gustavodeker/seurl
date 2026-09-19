@@ -58,7 +58,10 @@ $statusLabel = [
                     <p><strong>Valor:</strong> <?= e($premiumPrice) ?>/mês</p>
                     <?php if ($planoInicio): ?><p><strong>Ativo desde:</strong> <?= e($planoInicio) ?></p><?php endif; ?>
                     <?php if ($proximaCobranca): ?><p><strong>Próxima cobrança:</strong> <?= e($proximaCobranca) ?></p><?php endif; ?>
-                    <p><a class="button secondary" href="index.php?page=cancelar-assinatura" onclick="return confirm('Deseja realmente cancelar sua assinatura? Você voltará ao plano grátis.');">Cancelar assinatura</a></p>
+                    <form method="post" action="index.php?page=cancelar-assinatura" onsubmit="return confirm('Deseja realmente cancelar sua assinatura? Você voltará ao plano grátis.');">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="button secondary">Cancelar assinatura</button>
+                    </form>
                 <?php else: ?>
                     <p>Você está no plano gratuito. Acesse recursos premium assinando agora.</p>
                     <p><a class="button" href="index.php?page=assinar-premium">Assinar Premium</a></p>

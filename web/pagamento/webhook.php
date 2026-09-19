@@ -1,4 +1,7 @@
 <?php
+if (!defined('CSRF_WHITELISTED')) {
+    define('CSRF_WHITELISTED', true);
+}
 include __DIR__ . '/../../config/auth.php';
 
 http_response_code(200);

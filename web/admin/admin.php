@@ -140,6 +140,7 @@ $queryBase = [
                                 <td class="actions-cell">
                                     <div class="row-actions admin-row-actions">
                                         <form method="post" class="inline-form admin-user-actions">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="update_plan">
                                             <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
                                             <select name="plano" aria-label="Plano">
@@ -154,6 +155,7 @@ $queryBase = [
                                         </form>
                                         <?php if (empty($usuario['email_confirmado_em'])): ?>
                                             <form method="post" class="admin-user-resend">
+                                                <?= csrf_field() ?>
                                                 <input type="hidden" name="action" value="resend_confirmation">
                                                 <input type="hidden" name="usuario_id" value="<?= e($usuario['id']) ?>">
                                                 <button type="submit" class="secondary" title="Reenviar confirmação">Reenviar</button>
